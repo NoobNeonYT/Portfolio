@@ -1230,7 +1230,11 @@ class MascotManager {
     this.toggleBtn.setAttribute("aria-pressed", dismissed ? "true" : "false");
     const labelEl = this.toggleBtn.querySelector(".mascot-toggle__label");
     if (labelEl) {
-      labelEl.textContent = dismissed ? "[ เรียกกลับมา ]" : "[ ไล่พวกนี้ไปไกล ๆ ]";
+      labelEl.textContent = dismissed ? "โหมดโฟกัส" : "โหมดครึกครื้น";
+    }
+    const subEl = this.toggleBtn.querySelector(".mascot-toggle__sub");
+    if (subEl) {
+      subEl.textContent = dismissed ? "คลิกเพื่อเข้าโหมดครึกครื้น" : "คลิกเพื่อเข้าโหมดโฟกัส";
     }
   }
 
