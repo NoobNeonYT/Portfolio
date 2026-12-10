@@ -1,7 +1,3 @@
-/**
- * Portfolio content data — single source of truth.
- * Edit values here to update projects, links, skills, awards, and profile info.
- */
 window.PORTFOLIO_DATA = {
   profile: {
     name: { en: "Weerapat Loungthong", th: "วีรภัทร เหลืองทอง" },
@@ -9,35 +5,38 @@ window.PORTFOLIO_DATA = {
     alias: "Josave / nloobneon",
     role: "Game Programmer",
     roleTag: "Game Programmer Intern",
-    intro: ["TODO_INTRO_LINE_1", "TODO_INTRO_LINE_2"],
-    // ประโยคแนะนำตัวสั้น ๆ บนหน้าแรก (ใช้เมื่อ intro ยังเป็น TODO) — ใส่ **คำ** เพื่อทำตัวหนา
-    pitch: "นักพัฒนาเกมสาย Gameplay & Systems ที่ลงมือทำเองตั้งแต่ระบบ AI, Multiplayer จนถึงม็อดที่มีผู้เล่นจริง — เจ้าของผลงาน **XOII (หอ 2)** เกมสยองขวัญที่ทำคนเดียวใน 48 ชั่วโมงและ**คว้าชนะเลิศอันดับ 1**",
-    avatar: "",                       // ยังไม่มีรูป → ระบบใช้กรอบ placeholder แทน
+    intro: [
+      "ผมชอบทำเกมแบบคิดไว้ก่อนว่าคนเล่นจะทำอะไร แล้วไปดักรอตรงนั้น",
+      "ถนัดเขียนระบบ ชอบทำ AI กับ NPC และอยากทำเกมกองทัพที่ยูนิตเยอะจนเครื่องร้อง"
+    ],
+    pitch: "ผมสมัครสาย Game Programmer เพราะเขียนโปรแกรมถนัดที่สุด แต่ก็ออกแบบเกมได้ และคุยกับ Artist รู้เรื่อง (ถึงจะลงมือวาดเองไม่ค่อยรอดก็ตาม) งานล่าสุดคือ **XOII (หอ 2)** เกมสยองขวัญ UE5 ที่ผมทำคนเดียวใน 48 ชั่วโมง และได้**อันดับ 1 สาขา \"ของโคตรดีทำต่อเถอะ\"** ที่ ICTJam 2026",
+    bio: "ผมทำเกมใน Roblox มาตั้งแต่ ม.1 ตอนนั้นทำเพราะสนุกอย่างเดียว ไม่เคยคิดจะเอาจริง จนได้ดูยูทูบเบอร์สายเทคคนหนึ่งที่เริ่มจากเกมเล็กๆ ศึกษาเองจนเอาเกมขึ้น Steam ได้ ผมดูเขามาตั้งแต่มัธยม แล้วก็เริ่มคิดว่า เขาทำได้ ทำไมผมจะทำไม่ได้ ตอนนี้เลยอยากทำเกมเป็นอาชีพจริงจัง เวลาเบื่อๆ ผมชอบหาอะไรใหม่ๆ มาลองทำ ส่วนของที่ง่ายเกินไปผมทำแล้วไม่ค่อยสนุก คนรอบตัวชอบบอกว่าผมเก่ง ซึ่งผมก็ยังงงอยู่ว่าตรงไหน",
+    philosophy: "ไปงานแจมทีไร ก็เจอไอเดียที่ผมคิดไม่ถึงทุกที บางอย่างผมยังทำไม่เป็นด้วยซ้ำ แต่ผมว่านั่นแหละดี แปลว่ายังมีอะไรให้ไปต่ออีกเยอะ",
+    avatar: "",
     availability: {
       status: "Seeking Internship",
       statusTh: "กำลังหาที่ฝึกงาน",
-      period: "TODO_INTERNSHIP_PERIOD", // เช่น "Apr–Jul 2027"
-      type: "General Internship · min. 320 hours",
-      typeTh: "ฝึกงานทั่วไป ขั้นต่ำ 320 ชั่วโมง",
+      period: "มี.ค. - เม.ย. 2027 (ภาคฤดูร้อน)",
+      type: "Summer Internship · min. 320 hours",
+      typeTh: "ฝึกงานภาคฤดูร้อน ขั้นต่ำ 320 ชั่วโมง",
       workMode: ["Onsite", "Hybrid", "Remote"],
-      location: "Thailand · Flexible"   // ยังไม่ระบุเมือง ระหว่างย้ายวิทยาเขต
+      location: "ไปได้ทุกจังหวัด · ถ้าอยู่กรุงเทพฯ และปริมณฑลจะสะดวกที่สุด"
     },
     education: {
       university: "Silpakorn University",
       universityTh: "มหาวิทยาลัยศิลปากร",
-      faculty: "TODO_FACULTY",
+      faculty: "คณะเทคโนโลยีสารสนเทศและการสื่อสาร (ICT)",
       major: "Digital Technology for Design (Game Design)",
       majorTh: "เทคโนโลยีดิจิทัลเพื่อการออกแบบ (การออกแบบเกม)",
-      year: "3rd Year",
-      expectedGraduation: "TODO_GRAD_YEAR", // น่าจะเป็น 2028 ตรวจอีกครั้ง
+      year: "ปี 3",
+      expectedGraduation: "2028",
       gpa: "",
       relevantCourses: []
     },
     languages: [
-      { name: "Thai", level: "Native" },
-      { name: "English", level: "TODO_ENGLISH_LEVEL" }
+      { name: "ไทย", level: "ภาษาแม่" },
+      { name: "อังกฤษ", level: "พอสื่อสารได้ ฟังออก แต่พูดยังติดๆ" }
     ],
-    philosophy: "TODO_PHILOSOPHY",
     favoriteGames: [],
     resume: "assets/docs/weerapat-loungthong-resume.pdf",
     email: "TODO_EMAIL",
@@ -46,7 +45,7 @@ window.PORTFOLIO_DATA = {
       youtube: "https://www.youtube.com/@NoobNeonYt",
       itchio: "https://nloobneon.itch.io/",
       curseforge: "https://www.curseforge.com/members/nloobneon_th/projects",
-      steam: "",                       // จะมีเดือน ก.พ. 2027 เว้นว่างไว้ก่อน ปุ่มจะไม่แสดง
+      steam: "",
       modrinth: "",
       linkedin: "",
       discord: "save4774"
@@ -56,15 +55,7 @@ window.PORTFOLIO_DATA = {
   categories: {
     unreal: {
       title: "Unreal Engine",
-      desc: "งานหลัก — Horror, AI Systems, Multiplayer Prototypes"
-    },
-    minecraft: {
-      title: "Minecraft Mods",
-      desc: "Live Product ที่มีผู้เล่นจริง — Modpack, Java Mods, Server Ops"
-    },
-    unity: {
-      title: "Unity & Tools",
-      desc: "ความยืดหยุ่นข้ามเอนจินและภาษา"
+      desc: "งานที่ทำด้วย UE5 ตอนนี้มีชิ้นเดียว กำลังทยอยเพิ่ม"
     }
   },
 
@@ -74,343 +65,102 @@ window.PORTFOLIO_DATA = {
       category: "unreal",
       featured: true,
       flagship: true,
-      flagshipLabel: "FLAGSHIP PROJECT #1 · โปรเจกต์ที่ภูมิใจที่สุด",
+      flagshipLabel: "งานที่ภูมิใจที่สุดตอนนี้",
       priority: "high",
       title: "XOII (หอ 2)",
       year: "2026",
-      status: "In Development for Steam",
-      roles: ["Solo Dev", "1st Place Winner", "48h Game Jam", "Coming to Steam"],
-      tech: ["Unreal Engine", "Horror Engine", "Unreal Engine Asset Store (Fab)"],
-      teamSize: "1 (Solo Developer 100%)",
-      award: "1st Place · ของโคตรดีทำต่อเถอะ",
-      awardFull: "ชนะเลิศอันดับ 1 รางวัลใหญ่ สาขา \"ของโคตรดีทำต่อเถอะ\"",
-      summary: "เกมสยองขวัญที่พัฒนาคนเดียวทั้งหมด 100% ภายใน 48 ชั่วโมง คว้ารางวัลชนะเลิศอันดับ 1 สาขาใหญ่ \"ของโคตรดีทำต่อเถอะ\" และกำลังยกเครื่องใหม่เพื่อวางจำหน่ายบน Steam",
+      status: "กำลังทำต่อเพื่อลง Steam",
+      roles: ["Solo Dev", "48h Game Jam", "อันดับ 1 รางวัลใหญ่", "กำลังทำต่อลง Steam"],
+      tech: ["Unreal Engine 5.8", "Blueprint", "Horror Engine", "Autodesk Maya", "Fab Assets"],
+      teamSize: "1 คน (ทำคนเดียวทั้งเกม)",
+      award: "อันดับ 1 · ของโคตรดีทำต่อเถอะ",
+      awardFull: "อันดับ 1 สาขา \"ของโคตรดีทำต่อเถอะ\" ซึ่งเป็นรางวัลใหญ่ของงาน เกมที่ได้รางวัลนี้จะได้คณะช่วยสนับสนุนให้ทำต่อจนลง Steam",
+      summary: "เกมสยองขวัญมุมมองบุคคลที่หนึ่ง เน้นบรรยากาศกับเนื้อเรื่องแบบเดียวกับ Chilla's Art ค่ายเกมผีที่ผมชอบ ผมทำคนเดียวใน 48 ชั่วโมงสำหรับ ICTJam 2026 ได้อันดับ 1 สาขา \"ของโคตรดีทำต่อเถอะ\" และตอนนี้กำลังทำต่อเพื่อลง Steam",
       storyPhases: [
         {
-          kicker: "ส่วนที่ 1 · จุดเริ่มต้น",
-          title: "48-Hour Game Jam Prototype",
+          kicker: "โจทย์ · Parallel",
+          title: "ทำไมต้องเป็นรถบรรทุกสองคัน",
           points: [
-            "พัฒนาขึ้นด้วยตัวคนเดียวทั้งหมด 100% ภายในเวลา 48 ชั่วโมง",
-            "สร้างบน Unreal Engine ร่วมกับระบบพื้นฐานจาก Horror Engine และ Asset/3D Models บางส่วนจาก Unreal Engine Asset Store (Fab)",
-            "คว้ารางวัลชนะเลิศอันดับ 1 รางวัลใหญ่ สาขา \"ของโคตรดีทำต่อเถอะ\" จากผลโหวตในงานแจม"
+            "ICTJam 2026 เป็นเกมแจมครั้งที่ 2 ของคณะ ICT ศิลปากร มีเวลาให้ 48 ชั่วโมง โจทย์คือ Parallel",
+            "พระเอกกำลังจะออกจากหอ แต่ทางเดินและทุกอย่างรอบตัวเริ่มไม่เหมือนเดิม",
+            "วิทยุในห้องแรกบอกข่าวว่าแถวหอเพิ่งเกิดอุบัติเหตุ รถบรรทุก 2 คันขนาบรถเก๋งจนบี้ หลังจากนั้นคนที่อยู่แถวนั้นก็เจอเรื่องแปลกๆ ทุกครั้งที่เจออะไรที่ขนาบข้างกันสองฝั่ง",
+            "ผมตีโจทย์ Parallel ออกมาเป็นของสองอย่างที่ขนานกัน แล้วเอามาผูกเป็นเรื่องผี"
           ]
         },
         {
-          kicker: "ส่วนที่ 2 · ก้าวต่อไป",
-          title: "Steam Full Release — Major Rework",
+          kicker: "ทำคนเดียว",
+          title: "ไม่มีใครอยากทำ UE5 ด้วย ก็เลยลุยเอง",
           points: [
-            "จากกระแสตอบรับในงานแจม ปัจจุบันกำลังพัฒนาต่อเพื่อวางจำหน่ายบน Steam",
-            "ไม่ได้แค่นำตัว Game Jam มาขยายต่อตรง ๆ แต่กำลังยกเครื่องโครงสร้างใหม่หลายส่วน (Major Rework)",
-            "ปรับปรุงทั้งการออกแบบเกมเพลย์หลัก โครงสร้างด่าน และเนื้อเรื่องใหม่ เพื่อให้สมบูรณ์ในระดับเกมวางจำหน่ายจริง"
+            "รุ่นน้องยังไม่ได้เรียน UE ส่วนเพื่อนกับรุ่นพี่ใช้มาจนเอียน อยากหาอะไรสนุกๆ ทำที่ไม่ปวดหัว แต่ผมอยากทำ UE5 มาก ก็เลยทำคนเดียว",
+            "ส่วนที่ทำเอง: เนื้อเรื่อง, ออกแบบด่าน, พากย์เสียง, ระบบเสียง, ระบบ Trigger, ระบบมุดกับจั๊มสแกร์, สวิตช์เปิดด่าน, ระบบห้องเปลี่ยนหลังทำภารกิจเสร็จ และงานกราฟิก",
+            "โมเดลตัวละครบางตัวกับ UV ทำใน Maya ส่วนอนิเมชันทำเองเฉพาะตัวที่ไม่ซับซ้อน เพราะเวลามีจำกัด",
+            "48 ชั่วโมงไม่พอให้ปั้นทุกอย่างเอง เลยใช้ Asset จาก Fab ค่อนข้างเยอะ แล้วแก้บางส่วนให้เข้ากับเกม ระบบพื้นฐานต่อยอดจาก Horror Engine"
+          ]
+        },
+        {
+          kicker: "ทำไมบั๊กน้อย",
+          title: "การบ้านที่ทำไว้ก่อนแจม",
+          points: [
+            "ผมศึกษา Horror Engine มานานก่อนเข้างาน พอถึงวันแจมเลยไม่เจอปัญหาใหญ่",
+            "ที่เจอส่วนใหญ่เป็น error ของ Trigger กับระบบที่เพิ่งทำขึ้นใหม่ ก็ทดสอบไล่หาไปเรื่อยๆ จนแก้ได้",
+            "บอกตรงๆ ว่าถ้าเจอบั๊กใหญ่จริง คงทำไม่ทัน 48 ชั่วโมง"
+          ]
+        },
+        {
+          kicker: "ก้าวต่อไป",
+          title: "ทำต่อเพื่อลง Steam",
+          points: [
+            "ตั้งใจจะลดระบบจาก Horror Engine ให้เหลือน้อยที่สุด แล้วแทนด้วยระบบที่ผมเขียนเอง",
+            "บางส่วนยังมีพื้นฐานจาก Horror Engine อยู่ แต่แกนหลักของเกมจะเป็นของผมเอง"
           ]
         }
       ],
       highlights: [
-        "Solo Developer 100% — ออกแบบ ระบบเกมเพลย์ ด่าน และการนำเสนอครบวงจร",
-        "48-Hour Prototype สู่ Major Rework สำหรับเวอร์ชันวางจำหน่ายบน Steam",
-        "ชนะเลิศอันดับ 1 รางวัลใหญ่ สาขา \"ของโคตรดีทำต่อเถอะ\" จากผลโหวต"
+        "**ห้องเปลี่ยนหน้าตา:** พอผู้เล่นใส่รหัสถูก ระบบจะซ่อนของชุดเก่าแล้วโชว์ของชุดใหม่ขึ้นมาแทน ห้องยังเป็นห้องเดิม แต่หน้าตาไม่เหมือนเดิมแล้ว",
+        "**ระบบมุด:** พอผู้เล่นเดินชน Trigger ระบบจะย่อ Capsule ให้เล็กลง แล้วล็อกมุมกล้องไม่ให้หันได้กว้าง เพราะในที่แคบๆ ไม่ควรหันหลังกลับได้",
+        "**จั๊มสแกร์ตอนมุด:** ระหว่างทางมุดจะมีจุดที่ทำให้เกิดจั๊มสแกร์ และกล้องของผู้เล่นจะถูกดึงให้หันไปทางนั้นนิดหน่อย"
       ],
       media: {
         youtubeId: "-Sa64yMsRIU",
-        youtubeCaption: "Gameplay — เวอร์ชัน Game Jam 48 ชั่วโมง",
+        youtubeCaption: "เล่นตั้งแต่เริ่มจนจบ ประมาณ 7 นาที (เวอร์ชัน Game Jam)",
         shortsId: "5vBscg22vjI",
-        shortsCaption: "Winning Moment — บรรยากาศตอนประกาศรางวัลอันดับ 1 (ถ่ายโดยเพื่อน)",
+        shortsCaption: "ตอนประกาศรางวัล (เพื่อนถ่ายให้)",
         image: "assets/img/projects/xo2.webp"
       },
       links: [
-        { label: "ดูผลโหวต Game Jam", url: "https://zardokar.github.io/ICTJam2026Vote/" }
+        { label: "เล่นบน itch.io", url: "https://nloobneon.itch.io/xoii" },
+        { label: "ดูผลโหวต ICTJam 2026", url: "https://zardokar.github.io/ICTJam2026Vote/" }
       ]
-    },
-    {
-      id: "boss-fight",
-      category: "unreal",
-      featured: true,
-      priority: "high",
-      title: "3-AI Co-op Boss Fight",
-      year: "TODO_YEAR",
-      status: "Technical Showcase",
-      roles: ["Game Programmer"],
-      tech: ["Unreal Engine", "Behavior Tree", "Blueprint"],
-      teamSize: 1,
-      summary: "ระบบ AI 3 ตัวที่ประสานงานกันสู้บอส พร้อมระบบสลับ Commander แบบ Token-based",
-      highlights: [
-        "Token-based commander handoff between 3 AI agents",
-        "Coordinated attack roles to prevent ability overlap",
-        "Gameplay clip shown side-by-side with live AI debug view"
-      ],
-      media: {
-        youtubeId: "TODO_YOUTUBE_ID",
-        image: "assets/img/projects/boss-fight.webp"
-      },
-      links: [
-        { label: "Source / Breakdown", url: "TODO_URL" }
-      ]
-    },
-    {
-      id: "this-order",
-      category: "unreal",
-      priority: "normal",
-      title: "THIS ORDER",
-      year: "TODO_YEAR",
-      status: "System Prototype",
-      roles: ["Systems Designer", "Game Programmer"],
-      tech: ["Unreal Engine", "Blueprint"],
-      teamSize: "TODO",
-      summary: "Prototype แนวสั่งการหน่วยรบและการปิดล้อม (Tactical Squad & Siege)",
-      highlights: [
-        "Core systems & Blueprint architecture for squad command",
-        "Siege-oriented unit orders and state handling"
-      ],
-      media: {
-        youtubeId: "TODO_YOUTUBE_ID",
-        image: "assets/img/projects/this-order.webp"
-      },
-      links: []
-    },
-    {
-      id: "smackdog",
-      category: "unreal",
-      priority: "normal",
-      title: "Smackdog",
-      year: "TODO_YEAR",
-      status: "Prototype",
-      roles: ["Game Programmer", "3D Artist"],
-      tech: ["Unreal Engine", "Autodesk Maya", "Multiplayer"],
-      teamSize: "TODO",
-      summary: "เกมยิงปืนใหญ่ผลัดตา 3D แบบ Multiplayer พร้อมพื้นที่ทำลายได้",
-      highlights: [
-        "Voxel / destructible terrain system",
-        "Self-made character models and rigs in Maya"
-      ],
-      media: {
-        youtubeId: "TODO_YOUTUBE_ID",
-        image: "assets/img/projects/smackdog.webp"
-      },
-      links: []
-    },
-    {
-      id: "case",
-      category: "unreal",
-      priority: "normal",
-      title: "C.A.S.E.",
-      year: "TODO_YEAR",
-      status: "Prototype",
-      roles: ["Game Designer", "Game Programmer"],
-      tech: ["Unreal Engine", "Multiplayer", "Blueprint"],
-      teamSize: "TODO",
-      summary: "เกมล่าผีแบบ Multiplayer ที่ผีแต่ละตัวมีบุคลิกต่างกันตามหลัก MBTI",
-      highlights: [
-        "16 ghost classes driven by MBTI-based behavior profiles",
-        "Detection equipment system for evidence gathering"
-      ],
-      media: {
-        youtubeId: "TODO_YOUTUBE_ID",
-        image: "assets/img/projects/case.webp"
-      },
-      links: []
-    },
-    {
-      id: "apocalypse-outbreak",
-      category: "minecraft",
-      featured: true,
-      priority: "high",
-      title: "Apocalypse Outbreak",
-      year: "TODO_YEAR",
-      status: "Live — Public Modpack",
-      roles: ["Modpack Developer", "Live Ops"],
-      tech: ["Minecraft", "CurseForge", "Modrinth", "Server Pack"],
-      teamSize: 1,
-      summary: "Modpack แนว Zombie Apocalypse พร้อม Dedicated Server Pack เผยแพร่บน CurseForge และ Modrinth",
-      highlights: [
-        "Curated + balanced modpack with custom in-house mods",
-        "Dedicated ServerPack release pipeline",
-        "Ongoing updates based on player feedback"
-      ],
-      stats: {
-        downloads: "TODO_DOWNLOADS",
-        platforms: ["CurseForge", "Modrinth"],
-        modrinthSlug: "TODO_MODRINTH_SLUG"
-      },
-      media: {
-        youtubeId: "TODO_YOUTUBE_ID",
-        image: "assets/img/projects/apocalypse-outbreak.webp"
-      },
-      links: [
-        { label: "CurseForge", url: "TODO_CURSEFORGE_URL" },
-        { label: "Modrinth", url: "TODO_MODRINTH_URL" }
-      ]
-    },
-    {
-      id: "custom-mods",
-      category: "minecraft",
-      priority: "normal",
-      title: "Custom Java Mods",
-      year: "TODO_YEAR",
-      status: "Live",
-      roles: ["Java Mod Developer"],
-      tech: ["Java", "Forge 1.20.1", "NeoForge 1.21.1"],
-      teamSize: 1,
-      summary: "ม็อดเฉพาะทาง เช่น SimpleHorde, DayTimeControl, Made In Sleep, FarmlandProtection",
-      highlights: [
-        "Gameplay mods across Forge 1.20.1 and NeoForge 1.21.1",
-        "Config-driven design for server admins"
-      ],
-      stats: {
-        downloads: "TODO_DOWNLOADS",
-        platforms: ["Modrinth", "GitHub"],
-        modrinthSlug: ""
-      },
-      media: {
-        youtubeId: "TODO_YOUTUBE_ID",
-        image: "assets/img/projects/custom-mods.webp"
-      },
-      links: [
-        { label: "GitHub", url: "TODO_URL" },
-        { label: "Modrinth", url: "TODO_URL" }
-      ]
-    },
-    {
-      id: "server-pipeline",
-      category: "minecraft",
-      priority: "normal",
-      title: "Linux Dedicated Server Pipeline",
-      year: "TODO_YEAR",
-      status: "Production",
-      roles: ["Server Ops"],
-      tech: ["Linux (Pop!_OS)", "Tunneling", "Shell"],
-      teamSize: 1,
-      summary: "วางระบบเซิร์ฟเวอร์ Minecraft จริงบน Pop!_OS พร้อม Tunneling ให้ผู้เล่นภายนอกเข้าได้",
-      highlights: [
-        "Self-hosted dedicated server on Pop!_OS",
-        "Tunneling setup for public access without port forwarding"
-      ],
-      media: {
-        youtubeId: "TODO_YOUTUBE_ID",
-        image: "assets/img/projects/server-pipeline.webp"
-      },
-      links: []
-    },
-    {
-      id: "splash-x",
-      category: "unity",
-      priority: "normal",
-      title: "Splash X",
-      year: "TODO_YEAR",
-      status: "Game",
-      roles: ["Game Programmer"],
-      tech: ["Unity", "C#", "2D Action Platformer"],
-      teamSize: "TODO",
-      summary: "เกม 2D Action Platformer พร้อมระบบคอมโบ, Perk และบอสหลายเฟส",
-      highlights: [
-        "Combo system",
-        "Perk progression",
-        "Multi-phase boss state machine"
-      ],
-      media: {
-        youtubeId: "TODO_YOUTUBE_ID",
-        image: "assets/img/projects/splash-x.webp"
-      },
-      links: []
-    },
-    {
-      id: "steering-lab",
-      category: "unity",
-      priority: "normal",
-      title: "Steering Behaviors AI Lab",
-      year: "TODO_YEAR",
-      status: "AI Study",
-      roles: ["AI Programmer"],
-      tech: ["Unity", "C#"],
-      teamSize: 1,
-      summary: "ห้องทดลอง Steering Behaviors สำหรับ AI การเคลื่อนที่",
-      highlights: [
-        "Arrive, Wander, Collision Avoidance implementations",
-        "Tunable parameters for live comparison"
-      ],
-      media: {
-        youtubeId: "TODO_YOUTUBE_ID",
-        image: "assets/img/projects/steering-lab.webp"
-      },
-      links: []
-    },
-    {
-      id: "boardgamebot",
-      category: "unity",
-      priority: "normal",
-      title: "BoardGameBot",
-      year: "TODO_YEAR",
-      status: "In production use",
-      roles: ["Tools Developer"],
-      tech: ["Python", "discord.py", "Google Sheets API"],
-      teamSize: 1,
-      summary: "Discord bot จัดการแคมเปญ D&D ที่ร้านบอร์ดเกมใช้งานจริง",
-      highlights: [
-        "Campaign management commands on Discord",
-        "Google Sheets as a live data backend"
-      ],
-      media: {
-        youtubeId: "TODO_YOUTUBE_ID",
-        image: "assets/img/projects/boardgamebot.webp"
-      },
-      links: []
-    },
-    {
-      id: "quiz-engine",
-      category: "unity",
-      priority: "normal",
-      title: "Quiz Engine",
-      year: "TODO_YEAR",
-      status: "Roblox",
-      roles: ["Game Programmer"],
-      tech: ["Roblox Studio", "Luau", "Rojo"],
-      teamSize: "TODO",
-      summary: "ระบบเกมตอบคำถามบน Roblox ที่มีคลังคำถามมากกว่า 12,000 ข้อ",
-      highlights: [
-        "12,000+ question bank",
-        "Fisher-Yates shuffle anti-repeat system",
-        "Rojo-based external code workflow"
-      ],
-      media: {
-        youtubeId: "TODO_YOUTUBE_ID",
-        image: "assets/img/projects/quiz-engine.webp"
-      },
-      links: []
     }
   ],
 
   skills: {
-    "Game Engines": [
-      "Unreal Engine 5",
-      "Unity",
-      "Roblox Studio",
-      "Minecraft Forge / NeoForge"
+    "ถนัด": [
+      "Roblox Studio · Luau",
+      "Unreal Engine 5 · Blueprint"
     ],
-    "Programming": [
-      "Blueprint",
-      "C#",
+    "ใช้งานได้": [
+      "Unity · C#",
       "Java",
-      "Python",
-      "Luau"
-    ],
-    "3D & Tools": [
       "Autodesk Maya",
-      "Git / GitHub",
-      "Rojo",
-      "Linux (Pop!_OS)",
-      "Google Sheets API"
+      "Git / GitHub"
+    ],
+    "กำลังฝึก / เคยลอง": [
+      "C++",
+      "Godot",
+      "Ren'Py",
+      "RPG Maker",
+      "GameMaker"
     ]
+    // ของเดิมที่ยังไม่ได้ยืนยัน ถ้าใช้จริงก็ย้ายขึ้นไปใส่กลุ่มด้านบนได้:
+    // "Python", "Rojo", "Linux (Pop!_OS)", "Minecraft Forge / NeoForge"
   },
 
   awards: [
     {
       date: "2026",
-      title: "ชนะเลิศอันดับ 1 — สาขา \"ของโคตรดีทำต่อเถอะ\"",
-      text: "XOII (หอ 2) · ICTJam 2026 (48-Hour Game Jam)"
-    },
-    {
-      date: "Ongoing",
-      title: "Game Dev YouTube Channel",
-      text: "Devlogs & showcases"
+      title: "อันดับ 1 สาขา \"ของโคตรดีทำต่อเถอะ\"",
+      text: "XOII (หอ 2) · ICTJam 2026 (Game Jam 48 ชั่วโมง)"
     }
   ]
 };

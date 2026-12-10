@@ -1,0 +1,242 @@
+# คู่มือการแก้ไขและออกแบบเว็บ Portfolio (`WebPort`)
+
+เอกสารนี้สรุปตำแหน่งไฟล์และจุดที่ควรแก้ไขทั้งหมด แบ่งตามสิ่งที่ต้องการทำ:
+1. [แผนผังไฟล์แบบสรุป (Quick Map)](#แผนผังไฟล์แบบสรุป-quick-map)
+2. [การเพิ่ม / แก้ไขผลงาน (Projects)](#1-การเพิ่ม--แก้ไขผลงาน-projects)
+3. [การเปลี่ยนประวัติส่วนตัว, สกิล, รางวัล และช่องทางติดต่อ](#2-การเปลี่ยนประวัติส่วนตัว-สกิล-รางวัล-และช่องทางติดต่อ)
+4. [การเปลี่ยนคำพูด / ข้อความบนเว็บและมาสคอต](#3-การเปลี่ยนคำพูด--ข้อความบนเว็บและมาสคอต)
+5. [การเปลี่ยนหน้า UI / ออกแบบ UI ใหม่](#4-การเปลี่ยนหน้า-ui--ออกแบบ-ui-ใหม่)
+6. [ข้อควรระวังเมื่อออกแบบ UI ใหม่ (จุดที่ห้ามลบ)](#5-ข้อควรระวังเมื่อออกแบบ-ui-ใหม่-จุดที่ระบบผูกไว้)
+7. [วิธีทดสอบหลังแก้ไข](#6-วิธีทดสอบหลังแก้ไข)
+
+---
+
+## แผนผังไฟล์แบบสรุป (Quick Map)
+
+| สิ่งที่ต้องการแก้ | ไฟล์ที่ต้องเปิดแก้ |
+| :--- | :--- |
+| เพิ่ม/ลบ/แก้ผลงาน, ประวัติ, การศึกษา, สกิล, รางวัล, ลิงก์โซเชียล | `js/projects-data.js` |
+| คำพูดของมาสคอต (เซบาส, เดียโบ, เอคโค่) และบทสนทนา (Banter) | `js/mascot-dialogues.js` |
+| ชื่อ, สี, ขนาด, ความถี่การโผล่ และท่าทางสไปรต์ของมาสคอต | `js/mascot-config.js` |
+| โลโก้, เมนูด้านบน, ฟอนต์ Google Fonts, ชื่อแท็บ/Meta SEO | `index.html` |
+| เปลี่ยนสีทั้งเว็บ, ฟอนต์, ขนาดการ์ด, ปุ่ม, Layout และ Responsive | `css/style.css` |
+| หน้าตาของกล่องคำพูดและแอนิเมชันมาสคอต | `css/mascots.css` |
+| โครงสร้าง HTML ของแต่ละหน้า (Hero, การ์ดผลงาน, About, Footer) และข้อความหัวข้อที่ฝังในโค้ด | `js/app.js` |
+| ไฟล์รูปภาพผลงาน, รูปโปรไฟล์, ปกแชร์ลิงก์, Favicon, Resume PDF | `assets/img/` และ `assets/docs/` |
+
+> **หมายเหตุ:** ไฟล์ `css/minimal.css` เป็นไฟล์สไตล์เก่าที่ไม่ได้ถูกเรียกใช้ใน `index.html` แล้ว ไม่ต้องไปแก้ไข
+
+---
+
+## 1. การเพิ่ม / แก้ไขผลงาน (Projects)
+
+ข้อมูลผลงานทั้งหมดอยู่ที่ **`js/projects-data.js`** ในอาเรย์ `window.PORTFOLIO_DATA.projects` (บรรทัด 71–379)
+
+### โครงสร้างข้อมูลของผลงาน 1 ชิ้น (Template ก๊อปปี้ไปเพิ่มได้เลย)
+
+นำไปวางต่อท้ายในอาเรย์ `projects: [ ... ]` ของไฟล์ `js/projects-data.js`:
+
+```js
+{
+  id: "my-new-game",                 // ห้ามซ้ำ ใช้ทำลิงก์และชื่อไฟล์รูป
+  category: "unreal",                // เลือกได้: "unreal" | "minecraft" | "unity"
+  featured: false,                   // true = โชว์ในหน้า Home (ส่วนผลงานเด่น)
+  flagship: false,                   // true = โชว์เป็นการ์ดใหญ่พิเศษ (Spotlight)
+  priority: "normal",                // "high" = มาสคอตจะสนใจและทักเมื่อเลื่อนผ่าน
+  title: "ชื่อโปรเจกต์",
+  year: "2026",                      // ถ้าใส่ "TODO_..." หรือ "" ระบบจะซ่อนไว้
+  status: "Prototype",               // เช่น "In Development", "Live", "Game Jam"
+  roles: ["Game Programmer", "Solo Dev"],
+  tech: ["Unreal Engine 5", "C++", "Blueprint"],
+  teamSize: 1,                       // ใส่เลข 1 = โชว์ "Solo", ใส่เลขอื่น = โชว์ "ทีม X คน"
+  award: "",                         // (ไม่บังคับ) ถ้าใส่จะมีแถบริบบิ้นรางวัลมุมรูป
+  summary: "คำอธิบายสั้น ๆ 1–2 บรรทัดว่าเกม/ระบบนี้คืออะไร",
+  highlights: [
+    "จุดเด่นทางเทคนิคข้อที่ 1",
+    "จุดเด่นทางเทคนิคข้อที่ 2"
+  ],
+  media: {
+    youtubeId: "TODO_YOUTUBE_ID",    // ใส่เฉพาะรหัส 11 ตัวท้ายของลิงก์ YouTube
+    image: "assets/img/projects/my-new-game.webp"
+  },
+  links: [
+    { label: "GitHub", url: "https://github.com/..." },
+    { label: "Play on Itch.io", url: "https://..." }
+  ]
+}
+```
+
+### รายละเอียดเพิ่มเติมสำหรับการใส่สื่อและฟีเจอร์พิเศษ
+- **วิดีโอ YouTube:** ใส่เฉพาะ Video ID (เช่น ลิงก์ `https://youtu.be/-Sa64yMsRIU` ให้ใส่ `"-Sa64yMsRIU"`) ระบบจะดึงภาพปกและทำปุ่มกดเล่นให้เอง
+- **รูปภาพผลงาน:** นำไฟล์ `.webp` (หรือ `.png`/`.jpg`) ไปวางใน `assets/img/projects/` แล้วระบุ path ใน `media.image`
+  - ระบบจะแสดง **YouTube เป็นหลัก** ถ้า `youtubeId` ยังเป็น `TODO_...` จะสลับไปแสดง `media.image` และถ้ายังไม่มีรูป ระบบจะแสดงภาพ `guide-video.png` แทนให้อัตโนมัติ
+- **กฎของคำว่า `TODO`:** ค่าใดก็ตามที่เป็นค่าว่าง `""` หรือขึ้นต้นด้วย `"TODO"` (เช่น `"TODO_URL"`, `"TODO_YEAR"`) ระบบใน `js/app.js` จะซ่อนปุ่มหรือข้อมูลส่วนนั้นให้อัตโนมัติ ไม่แสดงให้หน้าเว็บพัง
+- **การ์ดแบบ Flagship Spotlight (แบบ `XOII (หอ 2)`):**
+  - ตั้ง `flagship: true`
+  - เพิ่ม `flagshipLabel`, `awardFull`, `media.youtubeCaption`, `media.shortsId` (คลิปแนวตั้ง 9:16), `media.shortsCaption` และ `storyPhases` (เนื้อหาแบ่ง 2 คอลัมน์)
+- **สถิติสำหรับหมวด Minecraft (`category: "minecraft"`):**
+  - เพิ่มบล็อก `stats: { downloads: "10K+", platforms: ["CurseForge", "Modrinth"], modrinthSlug: "ชื่อ-slug-บน-modrinth" }`
+  - ถ้าใส่ `modrinthSlug` เว็บจะดึงยอดดาวน์โหลดสดจาก Modrinth API มาอัปเดตให้เอง
+
+### ถ้าต้องการ "เพิ่มแท็บหมวดหมู่ใหม่" (เช่น แท็บ `Roblox` หรือ `3D Art`)
+ต้องแก้ 4 จุด:
+1. **`js/projects-data.js`** → เพิ่มคีย์ใหม่ใน `categories: { ... }` (บรรทัด 56–69)
+2. **`index.html`** → เพิ่มลิงก์เมนูใน `<ul class="site-nav__list">` (บรรทัด 54–60) และเพิ่ม `<section class="route-section" id="route-ชื่อหมวด" data-route="ชื่อหมวด" hidden></section>` (บรรทัด 87–91)
+3. **`js/app.js`** →
+   - เพิ่มชื่อหมวดใน `VALID_ROUTES` (บรรทัด 8)
+   - เพิ่มชื่อแท็บใน `titleMap` (บรรทัด 1236–1242)
+   - เรียก `renderCategory(document.getElementById("route-ชื่อหมวด"), "ชื่อหมวด", data);` ใน `initApp()` (บรรทัด 1275–1288)
+4. **`js/mascot-dialogues.js`** → เพิ่มบทพูดใน `tab: { ชื่อหมวด: ["..."] }` ของแต่ละตัวละคร (ถ้าต้องการให้มาสคอตทักตอนเข้าแท็บนี้)
+
+---
+
+## 2. การเปลี่ยนประวัติส่วนตัว, สกิล, รางวัล และช่องทางติดต่อ
+
+### 2.1 ข้อมูลหลักใน `js/projects-data.js`
+
+- **ข้อมูลโปรไฟล์ (`profile`, บรรทัด 6–54):**
+  - `name: { en, th }`, `nickname`, `alias`, `role`, `roleTag`: ชื่อและตำแหน่งที่แสดงบนหน้า Home และ About
+  - `intro` vs `pitch`:
+    - ถ้ายังไม่ได้แก้ `intro` (ยังเป็น `TODO_...`) หน้า Home จะใช้ข้อความจาก **`pitch`** (บรรทัด 14) ซึ่งรองรับการใส่ `**ข้อความ**` เพื่อให้เป็นตัวหนา
+    - ถ้ากรอก `intro: ["ย่อหน้าที่ 1", "ย่อหน้าที่ 2"]` หน้า Home และหน้า About จะแสดง `intro` แทน `pitch`
+    - สามารถเพิ่ม `bio: ["..."]` แยกต่างหากได้ถ้าอยากให้หน้า About ยาวกว่าหน้า Home
+  - `avatar`: ใส่ path รูปโปรไฟล์ เช่น `"assets/img/avatar.webp"` (ถ้าปล่อยว่างจะแสดงตัวอักษรย่อ `WL`)
+  - `availability`: สถานะการหาที่ฝึกงาน/งาน, ช่วงเวลา (`period`), ประเภท (`type`/`typeTh`), รูปแบบการทำงาน (`workMode`), สถานที่ (`location`)
+  - `education`: มหาวิทยาลัย, คณะ (`faculty`), สาขา (`major`), ชั้นปี (`year`), ปีที่คาดว่าจะจบ (`expectedGraduation`), `gpa`, `relevantCourses` (ใส่เป็นอาเรย์ เช่น `["Game AI", "Computer Graphics"]`)
+  - `languages`: ภาษาและระดับความสามารถ
+  - `philosophy`: คติ/แนวคิดในการพัฒนาเกม (จะแสดงเป็นกรอบ Quote ในหน้า About)
+  - `favoriteGames`: อาเรย์ชื่อเกมที่ชอบ (ถ้าปล่อยว่าง `[]` บล็อกนี้จะถูกซ่อน)
+  - `resume`: path ไฟล์ PDF (ค่าเริ่มต้น `"assets/docs/weerapat-loungthong-resume.pdf"`)
+  - `email` และ `socials`: อีเมลและลิงก์ GitHub, YouTube, Itch.io, CurseForge, Steam, Modrinth, LinkedIn, Discord (ช่องที่ปล่อยว่างจะถูกซ่อนอัตโนมัติ)
+- **ทักษะ (`skills`, บรรทัด 381–402):**
+  - แก้ชื่อกลุ่มหรือเพิ่ม/ลบรายการใน `"Game Engines"`, `"Programming"`, `"3D & Tools"` (กลุ่ม `"Game Engines"` จะถูกดึงไปแสดงในกล่อง Quick Facts หน้า Home ด้วย)
+- **รางวัลและกิจกรรม (`awards`, บรรทัด 404–415):**
+  - เพิ่ม/แก้รายการ `{ date, title, text }` โดย **รายการแรก (`awards[0]`)** จะถูกดึงไปแสดงเป็น "รางวัลล่าสุด" บนหน้า Home ด้วย
+
+### 2.2 ข้อมูลที่ต้องแก้เพิ่มใน `index.html` และโฟลเดอร์ `assets/`
+
+- **`index.html`:**
+  - บรรทัด 7–22: `<title>`, `<meta name="description">`, และ Open Graph / Twitter Card (ข้อความและรูปปกเวลาส่งลิงก์เว็บใน Discord/Facebook/Line)
+  - บรรทัด 48–50: โลโก้มุมซ้ายบน (`SAVE // nloobneon`)
+  - บรรทัด 78–83: ข้อมูลสำรองใน `<noscript>` (สำหรับเบราว์เซอร์ที่ปิด JS)
+- **ไฟล์เอกสารและรูปภาพ:**
+  - วางไฟล์เรซูเม่ที่ `assets/docs/weerapat-loungthong-resume.pdf`
+  - วางรูปปกแชร์ลิงก์ขนาด 1200×630 ที่ `assets/img/og-cover.png`
+  - วางไอคอนแท็บเบราว์เซอร์ที่ `assets/img/favicon.png`
+
+---
+
+## 3. การเปลี่ยนคำพูด / ข้อความบนเว็บและมาสคอต
+
+### 3.1 คำพูดของมาสคอต (`js/mascot-dialogues.js`)
+แก้ไขทั้งหมดใน `window.MASCOT_DIALOGUES` แยกตามตัวละคร:
+- `butler` = เซบาส, `demon` = เดียโบ, `coolgirl` = เอคโค่
+- สามารถเพิ่มประโยคในอาเรย์ `[ ... ]` ได้ไม่จำกัด ระบบสุ่มจะไม่ซ้ำประโยคเดิมติดกัน
+- เหตุการณ์ที่มีให้แก้: `welcome` (เข้าเว็บ), `visit` (แวะมาทัก), `tab` (สลับแท็บ), `fastScroll` (เลื่อนเร็ว), `hoverCard` (เอาเมาส์ชี้การ์ด — ใช้ `{project}` แทนชื่อผลงานได้), `xo2Leave` (เลื่อนผ่าน XO2), `videoPlay` (กดเล่นคลิป), `hoverResume`, `hoverGithub`, `cursorStalk`, `eatCursorCatch`, `eatCursorDodge`, `chaseRun`, `chaseEcho`, `idle`, `returnFromIdle`, `dismiss`, `recall`
+- `banter` (บรรทัด 133–149): บทสนทนาโต้ตอบ 3 ตัวละครตอนเปิดเว็บทิ้งไว้
+
+### 3.2 ชื่อ, สี และจังหวะเวลาของมาสคอต (`js/mascot-config.js`)
+- บรรทัด 17–45: ปรับความถี่การโผล่ (`GLOBAL_COOLDOWN_MS`, `CHAR_COOLDOWN_MS`, `DIRECTOR_MIN_GAP_MS`, `TYPE_SPEED_MS`, `BUBBLE_HOLD_MS`, ฯลฯ)
+- บรรทัด 51–104: ปรับชื่อตัวละคร (`name`), สีประจำตัว (`color`), ตำแหน่งยืน (`xRange`), และท่าทางสไปรต์ (`states`)
+
+### 3.3 ข้อความ/คำพูดที่ฝังอยู่ในหน้า UI (`index.html` และ `js/app.js`)
+บางข้อความไม่ได้อยู่ใน `projects-data.js` แต่อยู่ในไฟล์โครงสร้างโดยตรง:
+- **`index.html`:**
+  - บรรทัด 55–59: ชื่อเมนูบนแถบนำทาง (`Home`, `Unreal Engine`, `Minecraft Mods`, `Unity & Tools`, `About & Resume`)
+  - บรรทัด 69–70: ข้อความปุ่มสลับโหมดมาสคอต (`โหมดครึกครื้น` / `คลิกเพื่อเข้าโหมดโฟกัส`) — *หมายเหตุ: ข้อความตอนสลับสถานะถูกอัปเดตใน `js/mascot-manager.js` ด้วย*
+- **`js/app.js`:**
+  - บรรทัด 367: หัวข้อ `"Key Technical Highlights"` ในการ์ดผลงาน
+  - บรรทัด 500–511: ป้ายข้อมูล 4 ช่องในการ์ด Flagship (`บทบาท (Role)`, `เวอร์ชันต้นแบบ`, `รางวัลที่ได้รับ`, `สถานะปัจจุบัน`)
+  - บรรทัด 637, 654, 659: ปุ่มบนหน้าแรก (`ดูผลงานทั้งหมด`, `Resume (PDF)`, `GitHub ↗`)
+  - บรรทัด 720–734: ป้ายหัวข้อในกล่อง Quick Facts (`รางวัลล่าสุด`, `การศึกษา`, `เอนจินที่ใช้`, `รูปแบบการทำงาน`)
+  - บรรทัด 758–760, 777, 815: หัวข้อหน้า Home (`ผลงานเด่น · Featured Work`, `โปรเจกต์ที่ภูมิใจที่สุด`, `ผลงานเด่นอื่น ๆ`, `ดูรายละเอียด`)
+  - บรรทัด 1172: ข้อความท้ายเว็บ (`Built with vanilla HTML/CSS/JS · ...`)
+
+---
+
+## 4. การเปลี่ยนหน้า UI / ออกแบบ UI ใหม่
+
+แบ่งการแก้ไขออกเป็น 3 ระดับ ตั้งแต่เปลี่ยนแค่ธีม ไปจนถึงรื้อโครงสร้างใหม่ทั้งหมด:
+
+### ระดับที่ 1: เปลี่ยนโทนสี ฟอนต์ และระยะห่าง (เร็วและปลอดภัยที่สุด)
+1. **`css/style.css` (บรรทัด 6–56 — บล็อก `:root`)**:
+   - **ชุดสี:** แก้ค่าตัวแปรสีได้เลยทั้งเว็บจะเปลี่ยนตามทันที เช่น
+     - `--parchment` (สีพื้นหลังหน้าเว็บ)
+     - `--parchment-2` (สีพื้นหลังการ์ด)
+     - `--parchment-dark` (สีเส้นขอบ)
+     - `--ink`, `--ink-soft`, `--ink-mute` (สีตัวอักษร หลัก/รอง/จาง)
+     - `--oxblood`, `--oxblood-dark`, `--oxblood-tint` (สีหลักของปุ่มและจุดเน้น)
+     - `--gold`, `--gold-tint` (สีป้ายรางวัล)
+     - `--wood`, `--wood-dark` (สีพื้นหลัง Header และ Footer)
+   - **ฟอนต์:** แก้ `--font-head-en`, `--font-head-th`, `--font-body`
+   - **ความโค้งมนและเงา:** แก้ `--radius`, `--radius-sm`, `--shadow-sm/md/lg`
+   - **ความกว้างเว็บ:** แก้ `--container` (ค่าเริ่มต้น `1140px`)
+2. **`index.html` (บรรทัด 6 และ 29)**:
+   - เปลี่ยน `<meta name="theme-color" content="...">` ให้ตรงกับสี Header ใหม่
+   - เปลี่ยนลิงก์ Google Fonts ใน `<link href="https://fonts.googleapis.com/css2?...">` หากต้องการเปลี่ยนฟอนต์ใหม่
+
+### ระดับที่ 2: เปลี่ยนดีไซน์แต่ละส่วน (Layout / Cards / Buttons / Responsive)
+เปิด **`css/style.css`** แล้วแก้ไขตามหมวดที่จัดไว้ชัดเจน:
+- **Header & Navigation:** บรรทัด 174–334 (`.site-header`, `.site-logo`, `.site-nav__link`, `.mascot-toggle`)
+- **แอนิเมชันตอนสลับหน้า:** บรรทัด 335–372 (`.site-main`, `.route-section.is-entering`)
+- **ปุ่ม (Buttons):** บรรทัด 373–448 (`.btn--primary`, `.btn--secondary`, `.btn--ghost`, `.btn--lg`)
+- **พื้นผิวการ์ด (Card Surface):** บรรทัด 449–467 (`.hud-card`)
+- **ป้าย Role & Tech Chips:** บรรทัด 468–541 (`.role-badge--red/cyan/amber`, `.tech-chip`)
+- **หัวข้อแต่ละหน้า:** บรรทัด 542–600 (`.section-header`)
+- **หน้า Home — Hero & Quick Facts:** บรรทัด 601–785 (`.hero`, `.hero__main`, `.hero-facts`)
+- **หน้า Home — การ์ดผลงานเด่นรอง:** บรรทัด 786–835 (`.featured-grid`, `.featured-card`)
+- **การ์ด Flagship Spotlight (`XOII`):** บรรทัด 836–1014 (`.flagship-card`, `.flagship-media-row`, `.flagship-phases`)
+- **กรอบวิดีโอและปุ่ม Play YouTube:** บรรทัด 1015–1135 (`.media-box`, `.yt-facade`, `.award-ribbon`)
+- **การ์ดผลงานในแท็บหมวดหมู่:** บรรทัด 1136–1244 (`.projects-list`, `.project-card`)
+- **หน้า About & Resume:** บรรทัด 1245–1521 (`.availability-banner`, `.about-grid`, `.timeline`, `.skills-groups`, `.contact-grid`)
+- **Footer:** บรรทัด 1522–1558 (`.site-footer`)
+- **Responsive (มือถือ/แท็บเล็ต):** บรรทัด 1559–1678
+
+และถ้าอยากปรับหน้าตาของมาสคอต/กล่องคำพูดให้เข้ากับธีมใหม่ ให้แก้ที่ **`css/mascots.css`**:
+- บรรทัด 72–86: เส้นขอบสไปรต์ (`.mascot__sprite` `drop-shadow`)
+- บรรทัด 158–229: กล่องคำพูดมาสคอต (`.mascot__bubble` พื้นหลัง, ความมน, ฟอนต์, สี)
+
+### ระดับที่ 3: เปลี่ยนโครงสร้าง HTML / Layout ใหม่ทั้งหมด
+เพราะเว็บนี้สร้าง HTML ของแต่ละหน้าด้วย JavaScript (SPA) หากต้องการสลับลำดับองค์ประกอบ เพิ่ม Section ใหม่ หรือเปลี่ยนโครงสร้างการ์ด:
+- **`index.html`:** แก้โครงสร้างส่วนที่อยู่ตลอดทุกหน้า ได้แก่ `<header>`, `<nav>`, `<main>`, `<footer>`
+- **`js/app.js`:** แก้ฟังก์ชันที่สร้าง HTML ของแต่ละหน้าโดยตรง:
+  - `ROLE_COLOR_RULES` (บรรทัด 9–22) → กฎการจับคู่สีของป้าย Role
+  - `createMediaBox()` (บรรทัด 138–218) → โครงสร้างกรอบรูป/วิดีโอ YouTube
+  - `createProjectCard()` (บรรทัด 291–409) → โครงสร้างการ์ดผลงานปกติ
+  - `createFlagshipCard()` (บรรทัด 419–577) → โครงสร้างการ์ด Flagship ใหญ่
+  - `renderHome()` (บรรทัด 584–825) → โครงสร้างหน้า Home
+  - `renderCategory()` (บรรทัด 833–864) → โครงสร้างหน้า Unreal / Minecraft / Unity
+  - `renderAbout()` (บรรทัด 871–1135) → โครงสร้างหน้า About & Resume
+  - `renderFooter()` (บรรทัด 1141–1174) → โครงสร้าง Footer
+
+---
+
+## 5. ข้อควรระวังเมื่อออกแบบ UI ใหม่ (จุดที่ระบบผูกไว้)
+
+หากออกแบบ UI ใหม่แต่ยังต้องการให้ **ระบบเปลี่ยนหน้า (Router)** และ **ระบบมาสคอต** ทำงานได้ปกติ **ห้ามลบหรือเปลี่ยนชื่อ** สิ่งต่อไปนี้:
+
+1. **ตัวแปร CSS ที่ `css/mascots.css` ยืมไปใช้จาก `css/style.css`:**
+   - `--parchment-2`, `--ink`, `--ink-soft`, `--oxblood`, `--font-body`, `--font-head-en`
+   - *แนะนำ:* ให้คงชื่อตัวแปรเหล่านี้ไว้ใน `:root` แล้วเปลี่ยนแค่ค่าสี/ฟอนต์ หรือถ้าเปลี่ยนชื่อตัวแปร ให้ตามไปแก้ใน `css/mascots.css` ด้วย
+2. **ID และ Attribute ที่ `js/app.js` ใช้สลับหน้า:**
+   - `<section class="route-section" id="route-home" data-route="home">` (และ `unreal`, `minecraft`, `unity`, `about`)
+   - `.site-nav__link` ที่มี `data-nav="..."` และ `href="#/..."`
+   - `<footer id="site-footer">`
+3. **ID, Class และ Attribute ที่ `js/mascot-manager.js` ดักจับเหตุการณ์:**
+   - ปุ่มเปิด/ปิดมาสคอต: `#mascot-toggle` พร้อมลูก `.mascot-toggle__label` และ `.mascot-toggle__sub`
+   - การ์ดผลงาน: class `.project-card`, attribute `data-project-title="..."`, และ `data-priority="high"` (ใช้ให้มาสคอตทักตอนเอาเมาส์ชี้หรือเลื่อนผ่าน)
+   - การ์ด XO2: `id="project-xo2"` (ใช้ให้เดียโบทักเมื่อเลื่อนผ่าน XO2)
+   - ปุ่ม Resume และ GitHub: `data-mascot-hover="resume"` และ `data-mascot-hover="github"` (ใช้ให้เอคโค่ทักเมื่อเอาเมาส์ชี้)
+   - Custom Events: `route:change` และ `video:play` ใน `js/app.js`
+
+---
+
+## 6. วิธีทดสอบหลังแก้ไข
+
+1. เปิดเทอร์มินัลในโฟลเดอร์โปรเจกต์แล้วรันเซิร์ฟเวอร์จำลอง:
+   ```bash
+   python -m http.server 8000
+   ```
+2. เปิดเบราว์เซอร์ไปที่ `http://localhost:8000` (หรือเปิดไฟล์ `index.html` โดยตรงก็ได้)
+3. หากต้องการทดสอบหรือเช็กสถานะมาสคอต ให้เติม `?mascotDebug=1` ต่อท้าย URL เช่น `http://localhost:8000/?mascotDebug=1`
+4. กด `F12` เปิด Console เพื่อตรวจว่าไม่มี Error สีแดง และลองย่อขนาดหน้าจอเช็กการแสดงผลบนมือถือหลังแก้ CSS ทุกครั้ง

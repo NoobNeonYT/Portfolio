@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const VALID_ROUTES = ["home", "unreal", "minecraft", "unity", "about"];
+  const VALID_ROUTES = ["home", "unreal", "about"];
   const ROLE_COLOR_RULES = [
     {
       cls: "role-badge--red",
