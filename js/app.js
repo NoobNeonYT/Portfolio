@@ -335,25 +335,25 @@
       }
     }
 
-    // Info Column
+    // Info Column — reading order: title → meta → roles → summary → highlights → tech → links
     const infoCol = document.createElement("div");
     infoCol.className = "project-card__info-col";
 
     const head = document.createElement("div");
     head.className = "project-card__head";
-    const yearText = isTodo(project.year) ? "" : ` · ${project.year}`;
+    const metaParts = [project.status, project.year].filter((v) => !isTodo(v));
+    if (!isTodo(project.teamSize)) {
+      const n = Number(project.teamSize);
+      metaParts.push(n === 1 ? "Solo" : Number.isFinite(n) ? `ทีม ${n} คน` : String(project.teamSize));
+    }
     head.innerHTML =
       `<h2 class="project-card__title">${escapeHtml(project.title)}</h2>` +
-      `<span class="project-card__meta">${escapeHtml(project.status || "")}${escapeHtml(yearText)}</span>`;
+      (metaParts.length
+        ? `<span class="project-card__meta">${escapeHtml(metaParts.join(" · "))}</span>`
+        : "");
     infoCol.appendChild(head);
 
-    infoCol.appendChild(createBadgesFragment(project.roles, project.tech));
-
-    const team = document.createElement("p");
-    team.className = "project-card__team";
-    const teamVal = isTodo(project.teamSize) ? "TBD" : String(project.teamSize);
-    team.textContent = `TEAM SIZE: ${teamVal}`;
-    infoCol.appendChild(team);
+    infoCol.appendChild(createBadgesFragment(project.roles, null));
 
     const summary = document.createElement("p");
     summary.className = "project-card__summary";
@@ -375,6 +375,13 @@
       hlWrap.appendChild(hlTitle);
       hlWrap.appendChild(ul);
       infoCol.appendChild(hlWrap);
+    }
+
+    if (project.tech && project.tech.length) {
+      const techWrap = document.createElement("div");
+      techWrap.className = "project-card__tech";
+      techWrap.appendChild(createBadgesFragment(null, project.tech));
+      infoCol.appendChild(techWrap);
     }
 
     // Hide any link whose URL starts with TODO
@@ -431,6 +438,13 @@
       `</div>` +
       `<span class="flagship-card__status">${escapeHtml(project.status || "")}${escapeHtml(yearText)}</span>`;
     card.appendChild(banner);
+
+    if (!isTodo(project.summary)) {
+      const summary = document.createElement("p");
+      summary.className = "flagship-card__summary";
+      summary.textContent = project.summary;
+      card.appendChild(summary);
+    }
 
     // Dual Media Row: 16:9 Gameplay + 9:16 Winning Moment
     const mediaRow = document.createElement("div");
@@ -571,16 +585,12 @@
     const { profile, projects } = data;
     section.innerHTML = "";
 
-    // Hero
+    // ---------- Hero (primary focal point) ----------
     const hero = document.createElement("div");
     hero.className = "hero";
 
-    const avatarWrap = document.createElement("div");
-    avatarWrap.className = "hero__avatar-wrap";
-    const avatarInner = document.createElement("div");
-    avatarInner.className = "hero__avatar-inner";
-
     const profileNameEn = getProfileName(profile, "en");
+    const profileNameTh = getProfileName(profile, "th");
     const initials = profileNameEn
       .split(/\s+/)
       .filter(Boolean)
@@ -589,6 +599,89 @@
       .slice(0, 2)
       .toUpperCase();
 
+    // Left: status → alias → name → role → pitch → CTAs
+    const main = document.createElement("div");
+    main.className = "hero__main";
+
+    const avail = profile.availability || {};
+    const statusText = [avail.statusTh, avail.status].filter((v) => !isTodo(v)).join(" · ");
+    const aliasParts = [profile.nickname, profile.alias].filter((v) => !isTodo(v));
+    const roleDisplay = !isTodo(profile.roleTag) ? profile.roleTag : profile.role;
+
+    const introLines = (profile.intro || []).filter((line) => !isTodo(line));
+    let leadHtml = "";
+    if (introLines.length) {
+      leadHtml = `<div class="hero__intro">${introLines.map((l) => `<p>${escapeHtml(l)}</p>`).join("")}</div>`;
+    } else if (!isTodo(profile.pitch)) {
+      // Allow **bold** emphasis in pitch text (escaped first, then marked up)
+      const pitchHtml = escapeHtml(profile.pitch).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      leadHtml = `<p class="hero__pitch">${pitchHtml}</p>`;
+    }
+
+    main.innerHTML =
+      (statusText
+        ? `<p class="hero__status"><span class="hero__status-dot" aria-hidden="true"></span>${escapeHtml(statusText)}</p>`
+        : "") +
+      (aliasParts.length ? `<p class="hero__alias">${escapeHtml(aliasParts.join(" · "))}</p>` : "") +
+      `<h1 class="hero__title" tabindex="-1">${escapeHtml(profileNameEn)}</h1>` +
+      (!isTodo(roleDisplay) ? `<p class="hero__role">${escapeHtml(roleDisplay)}</p>` : "") +
+      leadHtml;
+
+    const actions = document.createElement("div");
+    actions.className = "hero__actions";
+
+    const flagship = projects.find((p) => p.flagship);
+    const viewBtn = document.createElement("a");
+    viewBtn.className = "btn btn--primary btn--lg";
+    viewBtn.href = "#/unreal";
+    viewBtn.innerHTML = `ดูผลงานทั้งหมด <span class="btn__arrow" aria-hidden="true">→</span>`;
+    if (flagship) {
+      viewBtn.addEventListener("click", (e) => {
+        const target = document.getElementById(`flagship-${flagship.id}`);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+
+    const resumeBtn = document.createElement("a");
+    resumeBtn.className = "btn btn--secondary btn--lg";
+    resumeBtn.href = toRelativeAsset(profile.resume);
+    resumeBtn.target = "_blank";
+    resumeBtn.rel = "noopener noreferrer";
+    resumeBtn.dataset.mascotHover = "resume";
+    resumeBtn.textContent = "Resume (PDF)";
+
+    const githubBtn = document.createElement("a");
+    githubBtn.className = "btn btn--ghost btn--lg";
+    githubBtn.dataset.mascotHover = "github";
+    githubBtn.textContent = "GitHub ↗";
+    if (!isTodo(profile.socials && profile.socials.github)) {
+      githubBtn.href = profile.socials.github;
+      githubBtn.target = "_blank";
+      githubBtn.rel = "noopener noreferrer";
+    } else {
+      githubBtn.href = "#/about";
+    }
+
+    actions.appendChild(viewBtn);
+    actions.appendChild(resumeBtn);
+    actions.appendChild(githubBtn);
+    main.appendChild(actions);
+
+    // Right: quick-facts card (what a recruiter scans first)
+    const facts = document.createElement("aside");
+    facts.className = "hero-facts hud-card";
+    facts.setAttribute("aria-label", "Quick facts");
+
+    const factsHead = document.createElement("div");
+    factsHead.className = "hero-facts__head";
+
+    const avatarWrap = document.createElement("div");
+    avatarWrap.className = "hero__avatar-wrap";
+    const avatarInner = document.createElement("div");
+    avatarInner.className = "hero__avatar-inner";
     const makeAvatarFallback = () => {
       const fb = document.createElement("span");
       fb.className = "hero__avatar-fallback";
@@ -596,94 +689,75 @@
       fb.textContent = initials;
       return fb;
     };
-
     if (!isTodo(profile.avatar)) {
       const img = document.createElement("img");
       img.className = "hero__avatar";
       img.src = toRelativeAsset(profile.avatar);
       img.alt = `${profileNameEn} avatar`;
-      img.width = 120;
-      img.height = 120;
+      img.width = 64;
+      img.height = 64;
       img.decoding = "async";
-      img.addEventListener("error", () => {
-        if (!img.dataset.triedGuide) {
-          img.dataset.triedGuide = "1";
-          img.src = "./assets/img/guide-image.png";
-        } else {
-          img.replaceWith(makeAvatarFallback());
-        }
-      });
+      img.addEventListener("error", () => img.replaceWith(makeAvatarFallback()));
       avatarInner.appendChild(img);
     } else {
       avatarInner.appendChild(makeAvatarFallback());
     }
     avatarWrap.appendChild(avatarInner);
 
-    const content = document.createElement("div");
-    const introLines = (profile.intro || []).filter((line) => !isTodo(line));
-    const introHtml = introLines
-      .map((line) => `<p>${escapeHtml(line)}</p>`)
+    const factsId = document.createElement("div");
+    factsId.innerHTML =
+      `<p class="hero-facts__name">${escapeHtml(profileNameTh || profileNameEn)}</p>` +
+      (!isTodo(profile.nickname) ? `<p class="hero-facts__sub">${escapeHtml(profile.nickname)}</p>` : "");
+    factsHead.appendChild(avatarWrap);
+    factsHead.appendChild(factsId);
+    facts.appendChild(factsHead);
+
+    const edu = profile.education || {};
+    const topAward = (data.awards || [])[0];
+    const engines = (data.skills && data.skills["Game Engines"]) || [];
+    const workMode = Array.isArray(avail.workMode) ? avail.workMode.filter((m) => !isTodo(m)) : [];
+    const factRows = [
+      topAward && { icon: "🏆", label: "รางวัลล่าสุด", value: `${topAward.title}${isTodo(topAward.text) ? "" : ` — ${topAward.text}`}` },
+      (!isTodo(edu.universityTh) || !isTodo(edu.university)) && {
+        icon: "🎓",
+        label: "การศึกษา",
+        value: [isTodo(edu.universityTh) ? edu.university : edu.universityTh, isTodo(edu.year) ? "" : edu.year]
+          .filter(Boolean)
+          .join(" · ")
+      },
+      engines.length && { icon: "🎮", label: "เอนจินที่ใช้", value: engines.join(" · ") },
+      workMode.length && {
+        icon: "📍",
+        label: "รูปแบบการทำงาน",
+        value: [workMode.join(" / "), isTodo(avail.location) ? "" : avail.location].filter(Boolean).join(" · ")
+      }
+    ].filter(Boolean);
+
+    const list = document.createElement("ul");
+    list.className = "hero-facts__list";
+    list.innerHTML = factRows
+      .map(
+        (f) =>
+          `<li class="hero-facts__item">` +
+          `<span class="hero-facts__icon" aria-hidden="true">${f.icon}</span>` +
+          `<span><span class="hero-facts__label">${escapeHtml(f.label)}</span>` +
+          `<span class="hero-facts__value">${escapeHtml(f.value)}</span></span>` +
+          `</li>`
+      )
       .join("");
+    facts.appendChild(list);
 
-    const aliasParts = [profile.nickname, profile.alias].filter((v) => !isTodo(v));
-    const roleDisplay = !isTodo(profile.roleTag)
-      ? profile.roleTag
-      : profile.role;
-
-    content.innerHTML =
-      (aliasParts.length
-        ? `<p class="hero__alias">${escapeHtml(aliasParts.join(" · "))}</p>`
-        : "") +
-      `<h1 class="hero__title" tabindex="-1">${escapeHtml(profileNameEn)}</h1>` +
-      (!isTodo(roleDisplay)
-        ? `<p class="hero__role">${escapeHtml(roleDisplay)}</p>`
-        : "") +
-      (introHtml ? `<div class="hero__intro">${introHtml}</div>` : "");
-
-    const actions = document.createElement("div");
-    actions.className = "hero__actions";
-
-    const viewBtn = document.createElement("a");
-    viewBtn.className = "btn btn--primary";
-    viewBtn.href = "#/unreal";
-    viewBtn.textContent = "View Projects";
-
-    const resumeBtn = document.createElement("a");
-    resumeBtn.className = "btn btn--secondary";
-    resumeBtn.href = toRelativeAsset(profile.resume);
-    resumeBtn.target = "_blank";
-    resumeBtn.rel = "noopener noreferrer";
-    resumeBtn.dataset.mascotHover = "resume";
-    resumeBtn.textContent = "Download Resume PDF";
-
-    const githubBtn = document.createElement("a");
-    githubBtn.className = "btn btn--ghost";
-    githubBtn.dataset.mascotHover = "github";
-    githubBtn.textContent = "GitHub";
-    if (!isTodo(profile.socials && profile.socials.github)) {
-      githubBtn.href = profile.socials.github;
-      githubBtn.target = "_blank";
-      githubBtn.rel = "noopener noreferrer";
-    } else {
-      githubBtn.href = "#/about";
-      githubBtn.title = "GitHub URL pending (TODO_GITHUB_URL)";
-    }
-
-    actions.appendChild(viewBtn);
-    actions.appendChild(resumeBtn);
-    actions.appendChild(githubBtn);
-    content.appendChild(actions);
-
-    hero.appendChild(avatarWrap);
-    hero.appendChild(content);
+    hero.appendChild(main);
+    hero.appendChild(facts);
     section.appendChild(hero);
 
-    // Featured Showcase
+    // ---------- Featured Work ----------
     const featHead = document.createElement("div");
     featHead.className = "featured-header";
     featHead.innerHTML =
-      `<h2 class="featured-header__title">Featured Showcase</h2>` +
-      `<span class="featured-header__hint">// FLAGSHIP #1 &amp; TOP WORKS</span>`;
+      `<div><span class="eyebrow">ผลงานเด่น · Featured Work</span>` +
+      `<h2 class="featured-header__title">โปรเจกต์ที่ภูมิใจที่สุด</h2></div>` +
+      `<span class="featured-header__hint">เริ่มอ่านจากตรงนี้ได้เลย</span>`;
     section.appendChild(featHead);
 
     const flagshipProjects = projects.filter((p) => p.flagship);
@@ -698,6 +772,11 @@
 
     const otherFeatured = projects.filter((p) => p.featured && !p.flagship);
     if (otherFeatured.length) {
+      const subhead = document.createElement("h3");
+      subhead.className = "home-subhead";
+      subhead.textContent = "ผลงานเด่นอื่น ๆ";
+      section.appendChild(subhead);
+
       const grid = document.createElement("div");
       grid.className =
         otherFeatured.length === 2
@@ -721,7 +800,7 @@
         title.textContent = project.title;
         body.appendChild(title);
 
-        body.appendChild(createBadgesFragment(project.roles, project.tech.slice(0, 3)));
+        body.appendChild(createBadgesFragment(project.roles, null));
 
         const summary = document.createElement("p");
         summary.className = "featured-card__summary";
@@ -733,7 +812,7 @@
         const detailLink = document.createElement("a");
         detailLink.className = "btn btn--secondary";
         detailLink.href = `#/${project.category}?project=${encodeURIComponent(project.id)}`;
-        detailLink.textContent = "View details";
+        detailLink.innerHTML = `ดูรายละเอียด <span class="btn__arrow" aria-hidden="true">→</span>`;
         footer.appendChild(detailLink);
         body.appendChild(footer);
 
@@ -761,9 +840,10 @@
     const header = document.createElement("header");
     header.className = "section-header";
     header.innerHTML =
-      `<span class="section-header__kicker">// ${escapeHtml(categoryKey.toUpperCase())}</span>` +
+      `<span class="section-header__kicker">ผลงาน · Projects</span>` +
       `<h1 class="section-header__title" tabindex="-1">${escapeHtml(cat.title)}</h1>` +
-      `<p class="section-header__desc">${escapeHtml(cat.desc)}</p>`;
+      `<p class="section-header__desc">${escapeHtml(cat.desc)}</p>` +
+      `<span class="section-header__count">${items.length} โปรเจกต์</span>`;
     section.appendChild(header);
 
     const list = document.createElement("div");
@@ -804,7 +884,7 @@
     const header = document.createElement("header");
     header.className = "section-header";
     header.innerHTML =
-      `<span class="section-header__kicker">// PROFILE &amp; RESUME</span>` +
+      `<span class="section-header__kicker">โปรไฟล์ · Profile</span>` +
       `<h1 class="section-header__title" tabindex="-1">About &amp; Resume</h1>` +
       `<p class="section-header__desc">${escapeHtml(headerParts.join(" · "))}</p>`;
     section.appendChild(header);

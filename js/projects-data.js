@@ -10,6 +10,8 @@ window.PORTFOLIO_DATA = {
     role: "Game Programmer",
     roleTag: "Game Programmer Intern",
     intro: ["TODO_INTRO_LINE_1", "TODO_INTRO_LINE_2"],
+    // ประโยคแนะนำตัวสั้น ๆ บนหน้าแรก (ใช้เมื่อ intro ยังเป็น TODO) — ใส่ **คำ** เพื่อทำตัวหนา
+    pitch: "นักพัฒนาเกมสาย Gameplay & Systems ที่ลงมือทำเองตั้งแต่ระบบ AI, Multiplayer จนถึงม็อดที่มีผู้เล่นจริง — เจ้าของผลงาน **XOII (หอ 2)** เกมสยองขวัญที่ทำคนเดียวใน 48 ชั่วโมงและ**คว้าชนะเลิศอันดับ 1**",
     avatar: "",                       // ยังไม่มีรูป → ระบบใช้กรอบ placeholder แทน
     availability: {
       status: "Seeking Internship",
