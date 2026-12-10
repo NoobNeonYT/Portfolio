@@ -1,0 +1,39 @@
+:root {
+  --parchment: #EFE4CC;
+  --ink: #2A1E14;
+  --ink-soft: #5A4632;
+  --oxblood: #8E1B1B;
+  --gold: #B8862B;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--parchment);
+  color: var(--ink);
+  font: 400 17px/1.7 "Sarabun", system-ui, sans-serif;
+}
+.page { max-width: 560px; margin: 0 auto; padding: 96px 24px 64px; }
+.logo {
+  margin: 0;
+  font: 400 64px/1 "UnifrakturMaguntia", serif;
+  color: var(--oxblood);
+}
+.role { margin: 12px 0 0; font-family: "Cinzel", serif; letter-spacing: .08em; }
+.status { margin: 4px 0 0; color: var(--ink-soft); font-size: 15px; }
+.rule { border: 0; border-top: 1px solid var(--gold); margin: 48px 0; opacity: .6; }
+.label {
+  margin: 0 0 32px;
+  font: 600 13px "Cinzel", serif;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.work { margin-bottom: 40px; }
+.work h3 { margin: 0 0 6px; font: 600 22px "Cinzel", serif; color: var(--oxblood); }
+.work h3 span { font: 400 15px "Sarabun", sans-serif; color: var(--ink-soft); margin-left: 6px; }
+.work p { margin: 0 0 6px; }
+.meta { font-size: 14px; color: var(--ink-soft); }
+a { color: var(--oxblood); text-decoration: none; border-bottom: 1px solid transparent; }
+a:hover, a:focus-visible { border-bottom-color: currentColor; }
+.soon { color: var(--ink-soft); font-style: italic; font-size: 15px; }
+.links { display: flex; gap: 24px; font-size: 15px; }
