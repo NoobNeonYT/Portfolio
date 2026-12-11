@@ -1,0 +1,494 @@
+/* ==========================================================
+   SAVE // nloobneon : Medieval Theme Layer
+   โหลดหลัง style.css และ mascots.css
+   ไม่อยากใช้แล้ว ลบลิงก์ใน index.html บรรทัดเดียวก็กลับเป็นแบบเดิม
+   ========================================================== */
+
+:root {
+  /* หนังและเหล็ก */
+  --m-ink:        #120B08;
+  --m-leather-9:  #1A110C;
+  --m-leather-8:  #22160F;
+  --m-leather-7:  #2C1D14;
+  --m-leather-6:  #3A271B;
+  --m-leather-5:  #4F3524;
+
+  /* ผมแดง / ตราครั่ง */
+  --m-blood:      #7A1616;
+  --m-crimson:    #A8231B;
+  --m-ember:      #D2492A;
+  --m-ember-lt:   #E5764F;
+
+  /* ทองเหลือง / มอส */
+  --m-brass:      #B88A44;
+  --m-brass-dim:  #7D5E30;
+  --m-moss:       #7E9A3A;
+
+  /* กระดาษ */
+  --m-parch:      #EADBC0;
+  --m-parch-dim:  #B9A584;
+  --m-parch-mute: #8C7A60;
+  --m-paper:      #EFE2C6;
+  --m-paper-ink:  #2A1A10;
+
+  --m-font-display: "Pirata One", "Trirong", serif;
+  --m-font-head:    "Trirong", Georgia, serif;
+  --m-font-body:    "IBM Plex Sans Thai Looped", "IBM Plex Sans Thai", sans-serif;
+
+  --m-radius: 3px;
+  --m-shadow: inset 0 1px 0 rgba(234, 219, 192, .04), 0 12px 24px -14px rgba(0, 0, 0, .8);
+
+  --m-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- 1. พื้นฐาน ---------- */
+#realm body {
+  background-color: var(--m-leather-9);
+  background-image:
+    var(--m-grain),
+    radial-gradient(ellipse 80% 50% at 50% -5%, rgba(168, 35, 27, .14), transparent 70%),
+    radial-gradient(ellipse 100% 60% at 50% 110%, rgba(0, 0, 0, .6), transparent 70%);
+  background-size: 180px 180px, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-attachment: fixed;
+  color: var(--m-parch);
+  font-family: var(--m-font-body);
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+#realm .site-main,
+#realm .route-section {
+  background: transparent;
+  color: inherit;
+}
+
+#realm h1, #realm h2, #realm h3, #realm h4 {
+  font-family: var(--m-font-head);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--m-parch);
+}
+
+#realm a:not([class]) {
+  color: var(--m-brass);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+#realm a:not([class]):hover { color: var(--m-ember-lt); }
+
+#realm ::selection { background: var(--m-crimson); color: var(--m-parch); }
+#realm :focus-visible { outline: 2px solid var(--m-brass); outline-offset: 3px; }
+#realm { scrollbar-color: var(--m-leather-5) var(--m-ink); }
+
+/* ---------- 2. Header ---------- */
+#realm .site-header {
+  background: linear-gradient(180deg, #0E0806 0%, var(--m-ink) 100%);
+  border-bottom: 1px solid var(--m-brass-dim);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .6), 0 8px 20px -10px rgba(0, 0, 0, .8);
+}
+
+#realm .site-logo {
+  font-family: var(--m-font-head);
+  color: var(--m-parch);
+  text-decoration: none;
+}
+#realm .site-logo__accent {
+  font-family: var(--m-font-display);
+  font-weight: 400;
+  font-size: 1.5em;
+  line-height: 1;
+  letter-spacing: .02em;
+  color: var(--m-ember);
+}
+#realm .site-logo__sep   { color: var(--m-brass-dim); }
+#realm .site-logo__alias { font-style: italic; color: var(--m-parch-dim); }
+
+#realm .site-nav__link {
+  font-family: var(--m-font-head);
+  font-weight: 600;
+  color: var(--m-parch-dim);
+  text-decoration: none;
+  background: none;
+  border-radius: 0;
+}
+#realm .site-nav__link:hover { color: var(--m-parch); }
+#realm .site-nav__link.is-active,
+#realm .site-nav__link.active,
+#realm .site-nav__link[aria-current="page"] {
+  color: var(--m-parch);
+  box-shadow: inset 0 -2px 0 var(--m-crimson);
+}
+
+#realm #mascot-toggle {
+  background: transparent;
+  border: 1px solid var(--m-brass-dim);
+  border-radius: var(--m-radius);
+  color: var(--m-parch);
+  font-family: var(--m-font-body);
+}
+#realm #mascot-toggle:hover {
+  border-color: var(--m-brass);
+  background: rgba(184, 138, 68, .08);
+}
+
+/* ---------- 3. ปุ่ม ---------- */
+#realm .btn {
+  font-family: var(--m-font-head);
+  font-weight: 600;
+  border-radius: var(--m-radius);
+  text-decoration: none;
+  transition: background .15s, border-color .15s, color .15s, transform .15s;
+}
+#realm .btn--primary {
+  background: linear-gradient(180deg, var(--m-crimson), var(--m-blood));
+  color: var(--m-parch);
+  border: 1px solid #4A0D0D;
+  box-shadow: inset 0 1px 0 rgba(255, 200, 170, .18), 0 2px 0 #3A0A0A;
+}
+#realm .btn--primary:hover {
+  background: linear-gradient(180deg, var(--m-ember), var(--m-crimson));
+  color: #FFF4E4;
+  transform: translateY(-1px);
+}
+#realm .btn--secondary {
+  background: transparent;
+  color: var(--m-brass);
+  border: 1px solid var(--m-brass-dim);
+  box-shadow: none;
+}
+#realm .btn--secondary:hover {
+  background: rgba(184, 138, 68, .1);
+  border-color: var(--m-brass);
+  color: var(--m-parch);
+}
+#realm .btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--m-parch-dim);
+  box-shadow: none;
+}
+#realm .btn--ghost:hover { color: var(--m-parch); }
+
+/* ---------- 4. การ์ด (กรอบทองเหลืองสองชั้น) ---------- */
+#realm .hud-card,
+#realm .project-card,
+#realm .flagship-card,
+#realm .featured-card,
+#realm .project-card-mini,
+#realm .hero-facts,
+#realm .about-panel,
+#realm .availability-banner,
+#realm .contact-card {
+  background:
+    linear-gradient(180deg, rgba(234, 219, 192, .025), transparent 40%),
+    var(--m-leather-8);
+  border: 1px solid var(--m-leather-5);
+  border-radius: var(--m-radius);
+  box-shadow: var(--m-shadow);
+  outline: 1px solid rgba(184, 138, 68, .14);
+  outline-offset: -6px;
+  color: var(--m-parch);
+}
+#realm .hud-card::before,
+#realm .hud-card::after { border-color: var(--m-brass); }
+
+#realm .featured-card:hover,
+#realm .contact-card:hover {
+  border-color: var(--m-brass-dim);
+}
+
+/* ---------- 5. หัวข้อเล็ก (kicker) มีกางเขนมอลตา ---------- */
+#realm .section-header__kicker,
+#realm .flagship-card__kicker,
+#realm .flagship-phase__kicker {
+  font-family: var(--m-font-head);
+  font-weight: 600;
+  font-size: .85rem;
+  letter-spacing: .04em;
+  text-transform: none;
+  color: var(--m-ember-lt);
+}
+#realm .section-header__kicker::before,
+#realm .flagship-card__kicker::before {
+  content: "\2720";
+  margin-right: .45em;
+  color: var(--m-brass);
+}
+
+/* ---------- 6. ชื่อหัวข้อ ---------- */
+#realm .section-header__title,
+#realm .featured-header__title,
+#realm .flagship-card__title,
+#realm .project-card__title,
+#realm .featured-card__title,
+#realm .flagship-phase__title,
+#realm .hero-facts__name,
+#realm .about-panel__title,
+#realm .about-subblock__title,
+#realm .timeline__title,
+#realm .home-subhead {
+  font-family: var(--m-font-head);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--m-parch);
+}
+
+#realm .section-header {
+  border-bottom: 1px solid var(--m-leather-5);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .5);
+  padding-bottom: 1rem;
+}
+#realm .section-header__count {
+  font-family: var(--m-font-head);
+  color: var(--m-brass);
+}
+#realm .featured-header { border-bottom: 1px solid var(--m-leather-5); }
+#realm .featured-header__hint {
+  font-family: var(--m-font-head);
+  font-style: italic;
+  color: var(--m-parch-mute);
+}
+
+/* ---------- 7. ตัวหนังสือรอง ---------- */
+#realm .section-header__desc,
+#realm .project-card__summary,
+#realm .flagship-card__summary,
+#realm .featured-card__summary,
+#realm .project-card__meta,
+#realm .hero__intro,
+#realm .hero-facts__sub,
+#realm .about-bio,
+#realm .about-edu__meta,
+#realm .timeline__text,
+#realm .media-caption,
+#realm .media-guide__caption,
+#realm .availability-banner__type {
+  color: var(--m-parch-dim);
+}
+
+#realm .hero__pitch strong,
+#realm .project-card__highlights strong,
+#realm .flagship-card__summary strong {
+  color: var(--m-ember-lt);
+  font-weight: 600;
+}
+#realm .project-card__highlights li,
+#realm .flagship-phase__list li {
+  color: var(--m-parch);
+}
+#realm .project-card__highlights li::before,
+#realm .flagship-phase__list li::before {
+  background: var(--m-brass);
+}
+#realm .flagship-phase--next .flagship-phase__list li::before {
+  background: var(--m-moss);
+}
+#realm .project-card__highlights li::marker,
+#realm .flagship-phase__list li::marker { color: var(--m-brass-dim); }
+
+/* ---------- 8. ป้าย / ชิป / ริบบิ้น ---------- */
+#realm .role-badge {
+  font-family: var(--m-font-body);
+  font-weight: 600;
+  border: 1px solid;
+  border-radius: 2px;
+}
+#realm .role-badge--red   { color: #F0B9A8; background: rgba(168, 35, 27, .22);  border-color: rgba(210, 73, 42, .45); }
+#realm .role-badge--cyan  { color: #C9D2D4; background: rgba(139, 154, 160, .14); border-color: rgba(139, 154, 160, .4); }
+#realm .role-badge--amber { color: #E6C68E; background: rgba(184, 138, 68, .16);  border-color: rgba(184, 138, 68, .45); }
+
+#realm .tech-chip,
+#realm .skill-chip {
+  background: var(--m-leather-7);
+  color: var(--m-parch-dim);
+  border: 1px solid var(--m-leather-5);
+  border-radius: 2px;
+  font-family: var(--m-font-body);
+  font-weight: 500;
+}
+
+#realm .award-ribbon {
+  background: linear-gradient(180deg, var(--m-crimson), var(--m-blood));
+  color: #F3D9A4;
+  border: 1px solid #4A0D0D;
+  border-radius: 2px;
+  font-family: var(--m-font-head);
+  font-weight: 700;
+}
+
+/* ---------- 9. ช่องข้อมูล / ตัวเลข ---------- */
+#realm .stats-strip {
+  background: rgba(0, 0, 0, .18);
+  border-top: 1px solid var(--m-leather-5);
+  border-bottom: 1px solid var(--m-leather-5);
+}
+#realm .flagship-meta-item,
+#realm .availability-item {
+  background: var(--m-leather-7);
+  border: 1px solid var(--m-leather-6);
+  border-radius: var(--m-radius);
+}
+#realm .stats-strip__label,
+#realm .flagship-meta-item__label,
+#realm .availability-item__label,
+#realm .hero-facts__label,
+#realm .contact-card__label {
+  font-family: var(--m-font-body);
+  font-size: .8rem;
+  letter-spacing: .03em;
+  color: var(--m-parch-mute);
+}
+#realm .stats-strip__value,
+#realm .flagship-meta-item__value,
+#realm .availability-item__value,
+#realm .hero-facts__value,
+#realm .contact-card__value {
+  font-family: var(--m-font-head);
+  font-weight: 600;
+  color: var(--m-parch);
+}
+
+/* ---------- 10. Flagship (XOII) ---------- */
+#realm .flagship-card { border-top: 3px solid var(--m-crimson); }
+#realm .flagship-card__banner {
+  background: linear-gradient(90deg, rgba(122, 22, 22, .35), transparent 70%);
+  border-bottom: 1px solid var(--m-leather-5);
+}
+#realm .flagship-card__status {
+  font-family: var(--m-font-head);
+  font-style: italic;
+  color: var(--m-brass);
+}
+#realm .flagship-phase {
+  background: var(--m-leather-7);
+  border: 1px solid var(--m-leather-6);
+  border-left: 3px solid var(--m-crimson);
+  border-radius: var(--m-radius);
+}
+#realm .flagship-phase--origin { border-left-color: var(--m-brass); }
+#realm .flagship-phase--next {
+  border-left-color: var(--m-moss);
+  background: linear-gradient(90deg, rgba(95, 107, 46, .14), transparent 60%), var(--m-leather-7);
+}
+
+/* ---------- 11. วิดีโอ / รูป ---------- */
+#realm .media-box,
+#realm .media-placeholder,
+#realm .yt-facade {
+  background-color: var(--m-ink);
+  border: 1px solid var(--m-leather-5);
+  border-radius: var(--m-radius);
+}
+#realm .yt-facade__play {
+  background: var(--m-crimson);
+  border: 2px solid rgba(243, 217, 164, .7);
+  box-shadow: 0 0 0 4px rgba(122, 22, 22, .35), 0 6px 18px rgba(0, 0, 0, .6);
+}
+#realm .yt-facade:hover .yt-facade__play { background: var(--m-ember); }
+#realm .media-placeholder__tag { font-family: var(--m-font-head); color: var(--m-brass); }
+#realm .media-placeholder__sub { color: var(--m-parch-mute); }
+
+/* ---------- 12. Hero ---------- */
+#realm .hero__title {
+  font-family: var(--m-font-head);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--m-parch);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .5);
+}
+#realm .hero__alias {
+  font-family: var(--m-font-display);
+  font-size: 1.35rem;
+  letter-spacing: .02em;
+  color: var(--m-brass);
+}
+#realm .hero__role {
+  font-family: var(--m-font-head);
+  font-weight: 600;
+  color: var(--m-ember-lt);
+}
+#realm .hero__pitch { color: var(--m-parch); }
+#realm .hero__status {
+  background: rgba(95, 107, 46, .15);
+  border: 1px solid rgba(126, 154, 58, .45);
+  border-radius: 2px;
+  color: #CFDCA6;
+  font-weight: 600;
+}
+#realm .hero__status-dot {
+  background: #8FB044;
+  box-shadow: 0 0 0 3px rgba(143, 176, 68, .2);
+}
+#realm .hero__avatar-wrap {
+  background: var(--m-ink);
+  border: 2px solid var(--m-brass-dim);
+  box-shadow: 0 0 0 4px var(--m-leather-8), 0 0 0 5px var(--m-leather-5);
+}
+#realm .hero__avatar-fallback {
+  background: var(--m-leather-7);
+  font-family: var(--m-font-display);
+  color: var(--m-ember);
+}
+#realm .hero-facts__icon { color: var(--m-brass); }
+#realm .hero-facts__item { border-color: var(--m-leather-6); }
+
+/* ---------- 13. About ---------- */
+#realm .about-philosophy {
+  font-family: var(--m-font-head);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--m-parch);
+  background: none;
+  border-left: 3px solid var(--m-crimson);
+  padding-left: 1rem;
+}
+#realm .about-edu__uni   { font-family: var(--m-font-head); font-weight: 700; color: var(--m-parch); }
+#realm .about-edu__major { color: var(--m-brass); }
+#realm .about-philosophy { color: var(--m-parch); border-left-color: var(--m-brass); }
+#realm .skill-group__title { color: var(--m-brass); }
+#realm .skill-group__title {
+  font-family: var(--m-font-head);
+  font-weight: 700;
+  color: var(--m-brass);
+}
+
+#realm .timeline { border-color: var(--m-brass-dim); }
+#realm .timeline::before { background: var(--m-brass-dim); }
+#realm .timeline__item::before {
+  background: var(--m-crimson);
+  border-color: var(--m-brass);
+}
+#realm .timeline__date {
+  font-family: var(--m-font-head);
+  font-weight: 600;
+  color: var(--m-brass);
+}
+
+/* ---------- 14. Footer ---------- */
+#realm .site-footer {
+  background: var(--m-ink);
+  border-top: 1px solid var(--m-brass-dim);
+  color: var(--m-parch-mute);
+}
+#realm .site-footer a { color: var(--m-parch-dim); }
+#realm .site-footer a:hover { color: var(--m-brass); }
+
+/* ---------- 15. มาสคอต: กล่องคำพูดเป็นกระดาษ parchment ---------- */
+#realm .mascot__bubble,
+#realm .mascot-portal__bubble {
+  background: linear-gradient(180deg, #F3E8CF, var(--m-paper));
+  color: var(--m-paper-ink);
+  border: 1px solid #9C7B4A;
+  border-radius: 4px;
+  font-family: var(--m-font-body);
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .7), inset 0 0 18px rgba(140, 100, 50, .18);
+}
+#realm .mascot__name {
+  font-family: var(--m-font-head);
+  font-weight: 700;
+  color: var(--char-color, var(--m-blood));
+}
+#realm .mascot__text { color: var(--m-paper-ink); }

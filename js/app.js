@@ -5,7 +5,31 @@
 (function () {
   "use strict";
 
-  const VALID_ROUTES = ["home", "unreal", "about"];
+  let currentRoute = null;
+  const modrinthCache = new Map();
+
+  /**
+   * Compute category keys that actually have at least one project.
+   * @param {object} data
+   * @returns {string[]}
+   */
+  function getActiveCategoryKeys(data) {
+    const categories = (data && data.categories) || {};
+    const projects = (data && data.projects) || [];
+    return Object.keys(categories).filter((key) =>
+      projects.some((p) => p.category === key)
+    );
+  }
+
+  /**
+   * Compute valid SPA routes dynamically from active categories.
+   * @param {object} data
+   * @returns {string[]}
+   */
+  function getValidRoutes(data) {
+    return ["home", ...getActiveCategoryKeys(data), "about"];
+  }
+
   const ROLE_COLOR_RULES = [
     {
       cls: "role-badge--red",
@@ -20,9 +44,6 @@
       match: ["level", "tools", "live ops", "server ops", "3d artist", "winner", "1st", "game jam", "48h"]
     }
   ];
-
-  let currentRoute = null;
-  const modrinthCache = new Map();
 
   /**
    * Check whether a value is missing or an explicit TODO placeholder.
@@ -498,15 +519,15 @@
     const metaGrid = document.createElement("div");
     metaGrid.className = "flagship-meta-grid";
     const metaItems = [
-      { label: "บทบาท (Role)", value: project.teamSize || "Solo Developer 100%" },
-      { label: "เวอร์ชันต้นแบบ", value: "48 ชั่วโมง (Game Jam)" },
+      { label: "บทบาท (Role)", value: project.teamSize || "Solo Developer" },
+      { label: "งานที่ส่งประกวด", value: project.event || "48 ชั่วโมง (Game Jam)" },
       {
         label: "รางวัลที่ได้รับ",
         value: project.awardFull || project.award || "1st Place Winner"
       },
       {
         label: "สถานะปัจจุบัน",
-        value: "กำลังพัฒนาต่อเพื่อวางจำหน่ายบน Steam"
+        value: project.status || "กำลังพัฒนาต่อเพื่อวางจำหน่ายบน Steam"
       }
     ];
     metaGrid.innerHTML = metaItems
@@ -544,6 +565,75 @@
       });
 
       card.appendChild(phasesGrid);
+    }
+
+    // Detailed Breakdown Blocks (Synopsis, Solo Context, What I Did, Technical Highlights, Steam Plan & Takeaways)
+    const detailBlocks = [];
+    if (!isTodo(project.synopsis) || !isTodo(project.soloContext)) {
+      const storyPoints = [];
+      if (!isTodo(project.synopsis)) storyPoints.push(project.synopsis);
+      if (!isTodo(project.soloContext)) storyPoints.push(`เหตุผลที่ลุยเดี่ยว: ${project.soloContext}`);
+      detailBlocks.push({
+        kicker: "เรื่องย่อ & เบื้องหลัง · Parallel",
+        title: "แนวคิดและที่มาของโปรเจกต์",
+        isNext: false,
+        points: storyPoints
+      });
+    }
+    if (Array.isArray(project.whatIDid) && project.whatIDid.length) {
+      detailBlocks.push({
+        kicker: "ขอบเขตงาน · Solo 100%",
+        title: "สิ่งที่ลงมือทำเองทั้งหมด",
+        isNext: false,
+        points: project.whatIDid
+      });
+    }
+    if (Array.isArray(project.highlights) && project.highlights.length) {
+      detailBlocks.push({
+        kicker: "Technical Highlights",
+        title: "จุดเด่นทางเทคนิค",
+        isNext: true,
+        points: project.highlights
+      });
+    }
+    if (!isTodo(project.steamPlan) || !isTodo(project.takeaways)) {
+      const nextPoints = [];
+      if (!isTodo(project.steamPlan)) nextPoints.push(`แผนพัฒนาต่อ (Steam Rework): ${project.steamPlan}`);
+      if (!isTodo(project.takeaways)) nextPoints.push(`สิ่งที่ได้เรียนรู้: ${project.takeaways}`);
+      detailBlocks.push({
+        kicker: "Roadmap & Takeaways",
+        title: "ก้าวต่อไปและบทเรียนจากสนามจริง",
+        isNext: true,
+        points: nextPoints
+      });
+    }
+    if (Array.isArray(project.challenges) && project.challenges.length) {
+      detailBlocks.push({
+        kicker: "Challenges & Solutions",
+        title: "ปัญหาและวิธีแก้",
+        isNext: false,
+        points: project.challenges
+      });
+    }
+
+    if (detailBlocks.length) {
+      const detailGrid = document.createElement("div");
+      detailGrid.className = "flagship-phases";
+      detailBlocks.forEach((blk) => {
+        const box = document.createElement("section");
+        box.className = `flagship-phase ${
+          blk.isNext ? "flagship-phase--next" : "flagship-phase--origin"
+        }`;
+        const pointsHtml = blk.points
+          .map((pt) => `<li>${escapeHtml(pt)}</li>`)
+          .join("");
+        box.innerHTML =
+          `<span class="flagship-phase__kicker">${escapeHtml(blk.kicker)}</span>` +
+          `<h3 class="flagship-phase__title">${escapeHtml(blk.title)}</h3>` +
+          `<ul class="flagship-phase__list">${pointsHtml}</ul>`;
+        detailGrid.appendChild(box);
+      });
+      card.appendChild(detailGrid);
     }
 
     // Action Links (Voting Results + Optional Detail Jump)
@@ -714,7 +804,10 @@
 
     const edu = profile.education || {};
     const topAward = (data.awards || [])[0];
-    const engines = (data.skills && data.skills["Game Engines"]) || [];
+    const engines =
+      (Array.isArray(profile.enginesHighlight) && profile.enginesHighlight.length && profile.enginesHighlight) ||
+      (data.skills && data.skills["Game Engines"]) ||
+      [];
     const workMode = Array.isArray(avail.workMode) ? avail.workMode.filter((m) => !isTodo(m)) : [];
     const factRows = [
       topAward && { icon: "🏆", label: "รางวัลล่าสุด", value: `${topAward.title}${isTodo(topAward.text) ? "" : ` — ${topAward.text}`}` },
@@ -956,7 +1049,7 @@
       const metaParts = [
         !isTodo(edu.faculty) ? edu.faculty : "",
         !isTodo(edu.year) ? edu.year : "",
-        !isTodo(edu.expectedGraduation) ? `Expected ${edu.expectedGraduation}` : "",
+        !isTodo(edu.expectedGraduation) ? `คาดว่าจะจบปี ${edu.expectedGraduation}` : "",
         !isTodo(edu.gpa) ? `GPA ${edu.gpa}` : ""
       ].filter(Boolean);
       const courses = Array.isArray(edu.relevantCourses)
@@ -1086,15 +1179,15 @@
       { key: "curseforge", label: "CurseForge", display: "CurseForge Profile" },
       { key: "steam", label: "Steam", display: "Steam Profile" },
       { key: "modrinth", label: "Modrinth", display: "Modrinth Profile" },
-      { key: "linkedin", label: "LinkedIn", display: "LinkedIn Profile" },
       { key: "discord", label: "Discord" }
     ];
 
     const contacts = [];
     if (!isTodo(profile.email)) {
+      const isEmailAddr = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(profile.email).trim());
       contacts.push({
         label: "Email",
-        href: `mailto:${profile.email}`,
+        href: isEmailAddr ? `mailto:${profile.email}` : null,
         display: profile.email
       });
     }
@@ -1146,7 +1239,12 @@
 
     const links = [];
     if (!isTodo(profile.email)) {
-      links.push(`<a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a>`);
+      const isEmailAddr = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(profile.email).trim());
+      if (isEmailAddr) {
+        links.push(`<a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a>`);
+      } else {
+        links.push(`<span>Email: ${escapeHtml(profile.email)}</span>`);
+      }
     }
     const socials = profile.socials || {};
     Object.entries(socials).forEach(([key, val]) => {
@@ -1177,11 +1275,12 @@
    * Parse location.hash into { route, projectId }.
    * @returns {{ route: string, projectId: string|null }}
    */
-  function parseHash() {
+  function parseHash(validRoutes) {
     const raw = (window.location.hash || "#/home").replace(/^#\/?/, "");
     const [routePart, queryPart] = raw.split("?");
     const normalized = (routePart || "home").toLowerCase();
-    const route = VALID_ROUTES.includes(normalized) ? normalized : "home";
+    const routes = Array.isArray(validRoutes) ? validRoutes : ["home", "unreal", "about"];
+    const route = routes.includes(normalized) ? normalized : "home";
 
     let projectId = null;
     if (queryPart) {
@@ -1198,7 +1297,8 @@
    */
   function applyRoute(isInitial) {
     const data = window.PORTFOLIO_DATA;
-    const { route, projectId } = parseHash();
+    const validRoutes = getValidRoutes(data);
+    const { route, projectId } = parseHash(validRoutes);
     const prev = currentRoute;
     currentRoute = route;
 
@@ -1232,15 +1332,15 @@
       }
     });
 
-    // Update document.title
+    // Update document.title dynamically
     const titleMap = {
       home: "Home",
-      unreal: data.categories.unreal.title,
-      minecraft: data.categories.minecraft.title,
-      unity: data.categories.unity.title,
       about: "About & Resume"
     };
-    document.title = `${titleMap[route]} · ${getProfileName(data.profile, "en")} (${data.profile.alias})`;
+    Object.entries(data.categories || {}).forEach(([key, cat]) => {
+      titleMap[key] = cat.title;
+    });
+    document.title = `${titleMap[route] || "Portfolio"} · ${getProfileName(data.profile, "en")} (${data.profile.alias})`;
 
     // Scroll & Focus management
     if (projectId) {
@@ -1277,9 +1377,12 @@
     if (!data) return;
 
     renderHome(document.getElementById("route-home"), data);
-    renderCategory(document.getElementById("route-unreal"), "unreal", data);
-    renderCategory(document.getElementById("route-minecraft"), "minecraft", data);
-    renderCategory(document.getElementById("route-unity"), "unity", data);
+    getActiveCategoryKeys(data).forEach((catKey) => {
+      const sec = document.getElementById(`route-${catKey}`);
+      if (sec) {
+        renderCategory(sec, catKey, data);
+      }
+    });
     renderAbout(document.getElementById("route-about"), data);
     renderFooter(data);
 
