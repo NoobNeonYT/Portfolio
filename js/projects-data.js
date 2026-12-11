@@ -228,7 +228,7 @@ window.PORTFOLIO_DATA = {
 
   skills: {
     "ถนัด": [
-      "Roblox Studio · Lua (ทำมาตั้งแต่ ม.1)",
+      "Roblox Studio · Lua (ทำมาตั้งแต่ ม.ต้น)",
       "Unreal Engine 5 · Blueprint",
       "Unity · C#",
       "Java"
@@ -254,11 +254,6 @@ window.PORTFOLIO_DATA = {
       date: "2026",
       title: "ชนะเลิศอันดับ 1 — สาขา \"ของโคตรดีทำต่อเถอะ\"",
       text: "XOII (หอ 2) · ICTJam 2026 (48-Hour Game Jam) พร้อมสิทธิ์สนับสนุนต่อยอดลง Steam"
-    },
-    {
-      date: "Ongoing",
-      title: "YouTube Channel (@NoobNeonYt)",
-      text: "ลงคลิป Devlog และ Showcase ระบบเกมที่ลองทำ"
     }
   ]
 };
