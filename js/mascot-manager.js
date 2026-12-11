@@ -1263,10 +1263,22 @@ class MascotManager {
     window.addEventListener(
       "route:change",
       (e) => {
-        const route = e.detail && e.detail.route;
+        const detail = e.detail || {};
+        const route = detail.route;
         this.lastTrigger = `route:${route}`;
         this._setupXo2Observer();
-        this._handleRouteChange(route);
+        this._handleRouteChange(route, detail);
+      },
+      { signal }
+    );
+
+    window.addEventListener(
+      "projects:filter",
+      (e) => {
+        const category = e.detail && e.detail.category;
+        if (!category) return;
+        this.lastTrigger = `filter:${category}`;
+        this._triggerCategoryLine(category);
       },
       { signal }
     );
@@ -1290,7 +1302,7 @@ class MascotManager {
     document.addEventListener(
       "click",
       (e) => {
-        const link = e.target.closest(".project-card a");
+        const link = e.target.closest(".project-card a, .spotlight-card a[target='_blank'], .pinned-card a[target='_blank']");
         if (link) {
           this.lastTrigger = "project:link";
           this._triggerVideoReaction();
@@ -1300,6 +1312,7 @@ class MascotManager {
     );
 
     if (this.hoverCapableQuery.matches) {
+      const cardSelector = ".project-card, .spotlight-card, .pinned-card, .catalog-card, .teaser-card";
       document.addEventListener(
         "mouseover",
         (e) => {
@@ -1308,7 +1321,7 @@ class MascotManager {
             this._scheduleHoverLink(hoverTarget.dataset.mascotHover);
           }
 
-          const card = e.target.closest(".project-card");
+          const card = e.target.closest(cardSelector);
           if (card && !card.contains(e.relatedTarget)) {
             this._scheduleCardDwell(card);
           }
@@ -1324,7 +1337,7 @@ class MascotManager {
             window.clearTimeout(this.hoverLinkTimer);
           }
 
-          const card = e.target.closest(".project-card");
+          const card = e.target.closest(cardSelector);
           if (card && !card.contains(e.relatedTarget)) {
             window.clearTimeout(this.hoverDwellTimer);
           }
@@ -1431,7 +1444,34 @@ class MascotManager {
     }, 900);
   }
 
-  _handleRouteChange(route) {
+  _triggerCategoryLine(category) {
+    const key = `tab.${category}`;
+    const opts = { priority: this.PRIORITY.CHATTER, vars: { tab: category }, stayMs: 9500 };
+
+    if (category === "unity") {
+      const choices = [
+        { char: "butler", state: "point" },
+        { char: "demon", state: "hype" },
+        { char: "coolgirl", state: "cheer" }
+      ];
+      const pick = choices[Math.floor(Math.random() * choices.length)];
+      this.say(pick.char, key, { ...opts, state: pick.state });
+    } else if (category === "unreal") {
+      const choices = [
+        { char: "demon", state: "hype" },
+        { char: "butler", state: "point" },
+        { char: "coolgirl", state: "cheer" }
+      ];
+      const pick = choices[Math.floor(Math.random() * choices.length)];
+      this.say(pick.char, key, { ...opts, state: pick.state });
+    } else if (category === "minecraft") {
+      this.say("coolgirl", key, { ...opts, state: "point" });
+    } else {
+      this.say("butler", key, { ...opts, state: "point" });
+    }
+  }
+
+  _handleRouteChange(route, detail = {}) {
     const key = `tab.${route}`;
     const opts = { priority: this.PRIORITY.CHATTER, vars: { tab: route }, stayMs: 9500 };
 
@@ -1443,12 +1483,20 @@ class MascotManager {
       ];
       const pick = choices[Math.floor(Math.random() * choices.length)];
       this.say(pick.char, key, { ...opts, state: pick.state });
-    } else if (route === "unreal") {
-      this.say("demon", key, { ...opts, state: "hype" });
-    } else if (route === "minecraft") {
-      this.say("coolgirl", key, { ...opts, state: "point" });
-    } else if (route === "unity") {
-      this.say("butler", key, { ...opts, state: "point" });
+    } else if (route === "projects") {
+      const choices = [
+        { char: "butler", state: "point" },
+        { char: "demon", state: "present" },
+        { char: "coolgirl", state: "cheer" }
+      ];
+      const pick = choices[Math.floor(Math.random() * choices.length)];
+      this.say(pick.char, key, { ...opts, state: pick.state });
+    } else if (route === "project-detail") {
+      if (detail && detail.category) {
+        this._triggerCategoryLine(detail.category);
+      }
+    } else if (route === "unreal" || route === "minecraft" || route === "unity") {
+      this._triggerCategoryLine(route);
     } else if (route === "about") {
       this.say("butler", key, { ...opts, state: "bow" });
     }
@@ -1510,7 +1558,9 @@ class MascotManager {
     this.xo2SeenAt = null;
     this.xo2TriggeredForVisit = false;
 
-    const xo2 = document.getElementById("project-xo2");
+    const xo2 =
+      document.querySelector('.route-section:not([hidden]) [data-project-id="xo2"]') ||
+      document.getElementById("project-xo2");
     if (!xo2 || typeof IntersectionObserver !== "function") return;
 
     this.xo2Observer = new IntersectionObserver(
