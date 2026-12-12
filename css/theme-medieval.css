@@ -495,6 +495,7 @@
 #realm .teaser-card,
 #realm .spotlight-card,
 #realm .pinned-card,
+#realm .notable-card,
 #realm .catalog-card,
 #realm .detail-hero,
 #realm .detail-section,
@@ -581,6 +582,13 @@
   border-radius: 2px;
 }
 
+#realm .tier-badge--notable {
+  background: rgba(126, 154, 58, .16);
+  color: #C5D98E;
+  border: 1px solid rgba(126, 154, 58, .45);
+  border-radius: 2px;
+}
+
 #realm .category-pill {
   background: var(--m-leather-7);
   color: var(--m-parch-dim);
@@ -627,6 +635,18 @@
 #realm .pinned-card__summary { color: var(--m-parch-dim); }
 #realm .pinned-card__actions { border-top-color: var(--m-leather-5); }
 
+#realm .notable-card__media {
+  border: 0;
+  border-bottom: 1px solid var(--m-leather-5);
+  border-radius: 0;
+}
+#realm .notable-card__title { color: var(--m-parch); }
+#realm .notable-card__year { color: var(--m-parch-mute); }
+#realm .notable-card__downloads { color: var(--m-brass); }
+#realm .notable-card__summary { color: var(--m-parch-dim); }
+#realm .notable-card__cta { color: var(--m-brass); }
+#realm .notable-card:hover .notable-card__cta { color: var(--m-ember-lt); }
+
 /* General Zone (Calmer hierarchy) */
 #realm .filter-pill {
   background: var(--m-leather-8);
@@ -654,6 +674,7 @@
 }
 #realm .catalog-card__title { color: var(--m-parch); }
 #realm .catalog-card__year { color: var(--m-parch-mute); }
+#realm .catalog-card__downloads { color: var(--m-brass); }
 #realm .catalog-card__summary { color: var(--m-parch-dim); }
 #realm .catalog-card__cta { color: var(--m-brass); }
 #realm .catalog-card:hover .catalog-card__cta { color: var(--m-ember-lt); }

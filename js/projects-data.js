@@ -61,15 +61,15 @@ window.PORTFOLIO_DATA = {
     unreal: {
       title: "Unreal Engine",
       desc: "โปรเจกต์ที่ทำจริง — เน้นวางระบบ Gameplay, Trigger และบรรยากาศ"
-  },
+    },
+    minecraft: {
+      title: "Minecraft Mods",
+      desc: "ม็อด Minecraft 1.20.1 Forge ที่ผมทำคนเดียวทุกตัว ยอดโหลดรวมกันกว่า 25,000 ครั้ง"
+    },
     unity: {
-
       title: "Unity",
-
       desc: "งานที่ทำด้วย Unity และ C#"
-
     }
-
   },
 
   
@@ -276,6 +276,270 @@ window.PORTFOLIO_DATA = {
       links: [
         { label: "เล่นบน itch.io", url: "https://micaki.itch.io/my-pet-is-a-very-very-normal-pet" },
         { label: "ดูโค้ดบน GitHub", url: "https://github.com/NoobNeonYT/ICTGameJam" }
+      ]
+    },
+
+    // ================= ระดับน่าสนใจ (notable) =================
+    {
+      id: "daytimecontrol",
+      category: "minecraft",
+      tier: "notable",
+      title: "DayTimeControl",
+      year: "2026",
+      status: "เปิดให้โหลดบน CurseForge",
+      roles: ["Solo Dev", "Server Utility"],
+      tech: ["Java", "Minecraft Forge 1.20.1", "Forge Events"],
+      teamSize: "1 คน",
+      stats: { downloads: 8465 },
+      curseforgeSlug: "daytimecontrol",
+      summary: "ม็อดที่ให้ตั้งความยาวกลางวันกับกลางคืนแยกกันได้ อยากได้กลางวันยาวๆ หรือกลางคืนยาวจนหลอนก็ปรับใน config ได้เลย แล้วยังมีคำสั่งหยุดเวลาไว้ให้แอดมินใช้ตอนรอคนหรือจัดอีเวนต์ด้วย",
+      highlights: [
+        "**แยกกลางวันกับกลางคืน:** ผมปิดการเดินเวลาของเกม (doDaylightCycle) แล้วเดินเวลาเองทุก tick ผ่าน LevelTickEvent โดยคำนวณความเร็วจาก 12000 หารด้วยจำนวน tick ที่ตั้งไว้ เศษทศนิยมที่เหลือจะเก็บสะสมไว้ (Accumulator) จนครบ 1 แล้วค่อยขยับเวลา",
+        "**ทำไมไม่ใช้ Mixin:** การใช้ Event ชนกับม็อดอื่นน้อยกว่า อัปเดตแพตช์ย่อยแล้วไม่พัง และเอาไปต่อยอดเป็น Made In Sleep ได้ง่าย",
+        "**คำสั่ง /daytime pause:** หยุดดวงอาทิตย์กับดวงจันทร์ไว้กับที่ได้ทันที"
+      ],
+      challenges: [
+        "**เวลาเดินเร็วเป็น 2 เท่า:** ตั้งให้กลางวันยาว 10 นาที แต่ในเกมหมดใน 5 นาที เหมือนมีคนสองคนช่วยกันไขลานนาฬิกาเรือนเดียว สาเหตุคือผมเผลอลงทะเบียนตัวเดินเวลาไว้สองที่ เลยลบที่ซ้ำออกให้เหลือที่เดียว (Double Event Registration)",
+        "**สั่งหยุดเวลาแล้ว พอรีสตาร์ทเซิร์ฟเวอร์ เวลากลับมาเดินเอง:** ตอนแรกม็อดจำสถานะหยุดไว้ในหน่วยความจำ ปิดเครื่องแล้วก็ลืม ผมเลยให้มันบันทึกค่านี้ลงไฟล์เซฟของโลกแทน (SavedData)",
+        "**สั่งหยุดเวลาไว้ แต่พอทุกคนนอน เกมก็ข้ามไปเช้าอยู่ดี:** ระบบนอนเดิมของเกมทำงานทับคำสั่งของผม ผมเลยดักจังหวะที่เกมกำลังจะข้ามเวลาแล้วยกเลิกมัน จุดนี้กลายเป็นทางเชื่อมให้ Made In Sleep มาคุมการนอนต่อด้วย (SleepFinishedTimeEvent)"
+      ],
+      media: { image: "assets/img/thumbnail/daytimecontrol.png", imageFit: "contain" },
+      links: [
+        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/daytimecontrol" }
+      ]
+    },
+    {
+      id: "madeinsleep",
+      category: "minecraft",
+      tier: "notable",
+      title: "Made In Sleep",
+      year: "2026",
+      status: "เปิดให้โหลดบน CurseForge",
+      roles: ["Solo Dev", "Add-on ของ DayTimeControl"],
+      tech: ["Java", "Minecraft Forge 1.20.1", "Forge Config"],
+      teamSize: "1 คน",
+      stats: { downloads: 6920 },
+      curseforgeSlug: "made-in-sleep-smooth-sleep-time-lapse-and-health",
+      summary: "ส่วนเสริมของ DayTimeControl ที่เปลี่ยนการนอนจากหลับปุ๊บเช้าปั๊บ เป็นการเร่งเวลาให้เห็นพระอาทิตย์ค่อยๆ ขึ้น นอนแล้วเลือดก็ค่อยๆ เพิ่ม และถ้าในเซิร์ฟมีคนนอนเยอะ เวลาก็ยิ่งเร่งเร็ว",
+      highlights: [
+        "**เร่งเวลาตามจำนวนคนนอน:** ใช้ตัวคำนวณเวลาของ DayTimeControl เช่น ออนไลน์อยู่ 10 คน นอน 6 คน เวลาจะเร่ง 60% ของความเร็วสูงสุด (ค่าเริ่มต้น 10 เท่า) ไม่ต้องเถียงกันแล้วว่าใครต้องไปนอน",
+        "**งีบตอนกลางวันได้:** นอนกลางวันจะไม่เร่งเวลา แต่เลือดจะค่อยๆ ฟื้น (ค่าเริ่มต้นคือ 1 HP ทุก 10 วินาที)",
+        "**คุมเวลาเองทั้งหมด:** ปิดกฎ playersSleepingPercentage ของเกม แล้วใช้ระบบของ DayTimeControl แทน ความยาวกลางวันกลางคืนที่ตั้งไว้เลยไม่เพี้ยน"
+      ],
+      challenges: [
+        "**กดงีบตอนเช้า แล้วโดนดีดออกจากเตียงทันที:** ระบบปลุกตอนเช้าไม่รู้ว่าคนนี้เพิ่งล้มตัวลงนอน เลยปลุกทุกคนที่อยู่บนเตียง ผมแก้ให้ระบบจำไว้ว่าใครนอนข้ามคืนมาจริง แล้วปลุกเฉพาะคนกลุ่มนั้น (wasNightSleeping)",
+        "**แอดมินที่บินดูอยู่ทำให้เวลาเร่งช้าลง:** ระบบนับแอดมินที่อยู่ในโหมดผู้ชม (Spectator) เป็นผู้เล่นที่ไม่ยอมนอน เหมือนนับคนดูเกมเป็นผู้เล่น ผมเลยตัดโหมดผู้ชมออกจากการนับ",
+        "**นอนข้ามคืนแล้ว ตื่นมาฝนยังตกอยู่:** ปกติเกมจะล้างฝนให้ตอนวาร์ปไปเช้า แต่ม็อดผมใช้วิธีเร่งเวลาแทนการวาร์ป ฝนเลยไม่หยุด ผมแก้โดยสั่งรีเซ็ตสภาพอากาศตอนปลุกผู้เล่น",
+        "**ฟื้นเลือดไม่เท่ากัน:** บางคนนอนแค่ 1 วินาทีก็ได้เลือด อีกคนต้องรอครบ 10 วินาที เพราะระบบไปนับตามนาฬิกาของโลก ไม่ได้นับจากตอนที่แต่ละคนเริ่มนอน ผมเลยเปลี่ยนให้จับเวลาแยกรายคน (นับตาม UUID)"
+      ],
+      media: { image: "assets/img/thumbnail/madeinsleep.png", imageFit: "contain" },
+      links: [
+        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/made-in-sleep-smooth-sleep-time-lapse-and-health" },
+        { label: "ต้องลง DayTimeControl ด้วย", url: "https://www.curseforge.com/minecraft/mc-mods/daytimecontrol" }
+      ]
+    },
+    {
+      id: "simplehorde",
+      category: "minecraft",
+      tier: "notable",
+      title: "NLNZAO NloobNeon Simple Horde",
+      year: "2026",
+      status: "เปิดให้โหลดบน CurseForge",
+      roles: ["Solo Dev", "Survival / Difficulty"],
+      tech: ["Java", "Minecraft Forge 1.20.1", "Forge Config"],
+      teamSize: "1 คน",
+      stats: { downloads: 1170 },
+      curseforgeSlug: "nlnzao-nloobneon-simple-horde",
+      summary: "ม็อดที่ทำให้กลางคืนน่ากลัวขึ้นด้วยจำนวน ไม่ต้องมีบอสใหญ่ แค่ซอมบี้กับโครงกระดูกตาแดงมาเป็นฝูงก็พอ เจอ 20 ตัวแทนที่จะเจอแค่ 2 ตัว ใส่เกราะดีแค่ไหนก็โดนรุมได้",
+      highlights: [
+        "**แอดมินจัดตารางฝูงได้เอง:** ตั้งใน config ได้ว่าวันไหนจะมีมอนอะไรมาบ้าง",
+        "**นับวันได้ 2 แบบ:** นับตามเวลาของเซิร์ฟเวอร์ หรือนับแยกตามเวลาของผู้เล่นแต่ละคนก็ได้",
+        "**ใช้มอนจากม็อดอื่นได้:** ไม่ได้จำกัดแค่มอนของเกมเดิม",
+        "**เสกขึ้นมาเป็นฝูง:** ฝูงไม่ได้เกิดตามกฎธรรมชาติของเกม แต่ม็อดเป็นคนเสกขึ้นมาเอง"
+      ],
+      challenges: [
+        "**ฝูงไปเกิดในบ้านหรือโผล่ตรงหน้าผู้เล่น:** เพราะฝูงไม่ได้เกิดตามกฎธรรมชาติของเกม มันเลยไม่สนว่าตรงนั้นคือห้องนอนของใคร ผมเลยให้ม็อดตรวจจุดเกิดทุกครั้งก่อนเสก เช่น ตรงนั้นมองเห็นท้องฟ้าไหม มีแสงไฟไหม และเช็กเงื่อนไขอื่นอีกหลายข้อ ฝูงจะได้ไม่ไปโผล่ในถ้ำหรือในบ้าน"
+      ],
+      media: { image: "assets/img/thumbnail/simplehorde.png", imageFit: "contain" },
+      links: [
+        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/nlnzao-nloobneon-simple-horde" }
+      ]
+    },
+    {
+      id: "loadstep",
+      category: "minecraft",
+      tier: "notable",
+      title: "LoadStep",
+      year: "2026",
+      status: "เปิดให้โหลดบน CurseForge",
+      roles: ["Solo Dev", "Optimization"],
+      tech: ["Java", "Minecraft Forge 1.20.1"],
+      teamSize: "1 คน",
+      stats: { downloads: 937 },
+      curseforgeSlug: "loadstep",
+      summary: "ม็อดที่ช่วยให้เข้าโลกหรือเข้าเซิร์ฟได้เร็วขึ้น ไม่ได้เพิ่ม FPS แต่จะโหลดเฉพาะของที่จำเป็นก่อน ให้ผู้เล่นได้เข้าไปเล่นเลย ส่วน chunk ที่เหลือก็ค่อยๆ โหลดต่อในพื้นหลัง และไม่เปลี่ยนอะไรในเกมเพลย์",
+      highlights: [
+        "**จัดลำดับการโหลดใหม่:** แยกงานตอนสร้างโลกเป็นงานที่ต้องเสร็จก่อนเข้าเล่น กับงานที่รอได้",
+        "**เล่นได้เร็วขึ้น:** ลดเวลาที่เกมค้างรอตอนเริ่ม แล้วให้ chunk รอบๆ ตัวโหลดตามมาทีหลัง"
+      ],
+      challenges: [
+        "**ไม่รู้ว่าอะไรต้องโหลดก่อนหรือโหลดทีหลังได้:** ถ้าเลื่อนผิดอย่าง เกมจะค้าง เหมือนตอนจัดกระเป๋าแล้วเอากุญแจบ้านไว้ใบที่จะส่งตามไปทีหลัง ไปถึงหน้าบ้านก็เข้าไม่ได้ ผมเลยต้องลองไล่ทีละส่วนว่าส่วนไหนเลื่อนได้จริง"
+      ],
+      media: { image: "assets/img/thumbnail/loadstep.jpg", imageFit: "contain" },
+      links: [
+        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/loadstep" }
+      ]
+    },
+    {
+      id: "loadleak",
+      category: "minecraft",
+      tier: "notable",
+      title: "LoadLeak",
+      year: "2026",
+      status: "เปิดให้โหลดบน CurseForge",
+      roles: ["Solo Dev", "Optimization"],
+      tech: ["Java", "Minecraft Forge 1.20.1"],
+      teamSize: "1 คน",
+      stats: { downloads: 588 },
+      curseforgeSlug: "loadleak",
+      summary: "ม็อดคู่กับ LoadStep แต่ตัวนี้เน้นช่วงเปิดเกม จะโหลดเฉพาะของที่จำเป็นให้ถึงหน้าเมนูก่อน ส่วนที่ยังไม่ต้องใช้ก็ค่อยโหลดต่อในพื้นหลัง พอโหลดครบแล้ว เกมจะทำงานเหมือนเดิมทุกอย่าง",
+      highlights: [
+        "**ถึงหน้าเมนูเร็วขึ้น:** เลื่อนงานที่ยังไม่ต้องใช้ไปทำตอนที่ต้องใช้จริง",
+        "**ไม่ยุ่งกับเกมเพลย์:** ไม่เปลี่ยนการสร้างโลกหรือกลไกในเกม และออกแบบให้ลงคู่กับม็อด optimize ตัวอื่นได้"
+      ],
+      challenges: [
+        "**ทำง่ายกว่า LoadStep เยอะ:** เพราะทำทีหลัง ผมเลยรู้แล้วว่าอะไรเลื่อนได้และอะไรห้ามเลื่อน ปัญหาที่เคยเจอตอนทำ LoadStep ก็รู้วิธีแก้แล้ว"
+      ],
+      media: { image: "assets/img/thumbnail/loadleak.png", imageFit: "contain" },
+      links: [
+        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/loadleak" }
+      ]
+    },
+
+    // ================= ระดับธรรมดา (general) =================
+    {
+      id: "arcaneessence",
+      category: "minecraft",
+      tier: "general",
+      title: "Craftable Arcane Essence",
+      year: "2026",
+      status: "เปิดให้โหลดบน CurseForge",
+      roles: ["Solo Dev", "Add-on"],
+      tech: ["JSON Recipe", "Minecraft Forge 1.20.1"],
+      teamSize: "1 คน",
+      stats: { downloads: 6388 },
+      curseforgeSlug: "craftable-arcane-essence",
+      summary: "ส่วนเสริมของ Iron's Spells 'n Spellbooks ที่เพิ่มสูตรคราฟต์ Arcane Essence จาก Lapis Lazuli คู่กับ Amethyst Shard หรือ Diamond ทำด้วย JSON ล้วน เป็นม็อดเล็กๆ แต่ยอดโหลดสูงเป็นอันดับ 2 ของผม",
+      media: { image: "assets/img/thumbnail/arcaneessence.png" },
+      links: [
+        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/craftable-arcane-essence" }
+      ]
+    },
+    {
+      id: "craftablevillager",
+      category: "minecraft",
+      tier: "general",
+      title: "CraftableVillageregg",
+      year: "2025",
+      status: "เปิดให้โหลดบน CurseForge",
+      roles: ["Solo Dev"],
+      tech: ["JSON Recipe", "Minecraft Forge 1.20.1"],
+      teamSize: "1 คน",
+      stats: { downloads: 2656 },
+      curseforgeSlug: "craftablevillageregg",
+      summary: "คราฟต์ชาวบ้านได้จากมรกตกับฟางมัด เหมาะกับโลกเอาชีวิตรอดที่หาหมู่บ้านไม่เจอ ทำด้วย JSON ล้วน",
+      media: { image: "assets/img/thumbnail/craftablevillager.png" },
+      links: [
+        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/craftablevillageregg" }
+      ]
+    },
+    {
+      id: "fixpotion",
+      category: "minecraft",
+      tier: "general",
+      title: "FixPotionInventory",
+      year: "2026",
+      status: "เปิดให้โหลดบน CurseForge",
+      roles: ["Solo Dev", "Quality of Life"],
+      tech: ["Java", "Minecraft Forge 1.20.1", "Forge Config"],
+      teamSize: "1 คน",
+      stats: { downloads: 2533 },
+      curseforgeSlug: "fixpotioninventory",
+      summary: "ให้น้ำยาซ้อนกันได้สูงสุด 16 ขวด ปรับจำนวนได้ใน config และใช้ได้ทั้งน้ำยาของเกมเดิมกับน้ำยาจากม็อดอื่น",
+      challenges: [
+        "**ดูง่ายแต่แก้ยาก:** เกมออกแบบมาให้น้ำยาอยู่ทีละขวด ดื่มแล้วก็แค่เปลี่ยนขวดนั้นเป็นขวดเปล่า พอซ้อนได้ 16 ขวด เกมเลยไม่รู้ว่าดื่มไปขวดเดียวแล้วต้องทำยังไงกับที่เหลือ ผมเลยดักจังหวะดื่มแล้วคำนวณใหม่เอง ให้กองน้ำยาลดลงทีละขวดและได้ขวดเปล่าออกมาถูกจำนวน"
+      ],
+      media: { image: "assets/img/thumbnail/fixpotion.png" },
+      links: [
+        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/fixpotioninventory" }
+      ]
+    },
+    {
+      id: "hogpig",
+      category: "minecraft",
+      tier: "general",
+      title: "Hog and Pig in Overworld",
+      year: "2026",
+      status: "เปิดให้โหลดบน CurseForge",
+      roles: ["Solo Dev"],
+      tech: ["Java", "Minecraft Forge 1.20.1", "Biome Modifier", "Data Tags"],
+      teamSize: "1 คน",
+      stats: { downloads: 1636 },
+      curseforgeSlug: "hog-and-pig-in-overworld-hoglin-and-piglin-in",
+      summary: "ให้ Piglin กับ Hoglin เกิดและอยู่ใน Overworld ได้โดยไม่กลายเป็นซอมบี้ เกิดเฉพาะกลางคืน คืนละ 1-2 ตัวแบบนานๆ เจอที",
+      challenges: [
+        "**หมูยังกลายเป็นซอมบี้อยู่ดี:** ชื่อม็อดที่ผมเขียนไว้ในไฟล์ย่อยไม่ตรงกับไฟล์หลัก เหมือนจ่าหน้าซองผิดบ้านเลขที่ Forge เลยไม่เรียกโค้ดนั้นมาใช้เลย ผมแก้ชื่อให้ตรงกัน แล้วเพิ่ม Tag กันกลายร่างไว้อีกชั้น",
+        "**เกมไม่อ่านไฟล์ตั้งค่า:** ผมสร้างโฟลเดอร์เป็นชื่อเดียวยาวๆ คั่นด้วยจุด แต่เกมต้องการโฟลเดอร์ซ้อนกันทีละชั้น เลยแก้ให้ซ้อนกันให้ถูกต้อง",
+        "**เกิดเยอะเกินไปและเกิดตอนกลางวันด้วย:** ผมลดอัตราการเกิดลงจนเหลือแค่ทีละ 1-2 ตัว แล้วเพิ่มโค้ดยกเลิกการเกิดตอนกลางวัน"
+      ],
+      media: { image: "assets/img/thumbnail/hogpig.png" },
+      links: [
+        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/hog-and-pig-in-overworld-hoglin-and-piglin-in" }
+      ]
+    },
+    {
+      id: "neonsword",
+      category: "minecraft",
+      tier: "general",
+      title: "NEpicloob NeonSword",
+      year: "2025",
+      status: "เปิดให้โหลดบน CurseForge",
+      roles: ["Solo Dev", "Add-on ของ Epic Fight"],
+      tech: ["Minecraft Forge 1.20.1", "Epic Fight"],
+      teamSize: "1 คน",
+      stats: { downloads: 962 },
+      curseforgeSlug: "nepicloob-neonsword",
+      summary: "ปรับเส้นแสงตอนฟันดาบ (Swing Trail) ใน Epic Fight ให้สว่างขึ้น โดยคำนวณจาก hitbox ของดาบแต่ละเล่มว่าเส้นแสงควรลากออกมาจากตรงไหน",
+      challenges: [
+        "**สีเพี้ยน:** สีของเส้นแสงออกมาไม่ตรงกับที่ตั้งไว้นิดหน่อย ผมต้องค่อยๆ จูนจนได้สีที่ต้องการ"
+      ],
+      media: { image: "assets/img/thumbnail/neonsword.png" },
+      links: [
+        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/nepicloob-neonsword" }
+      ]
+    },
+    {
+      id: "offlineavatar",
+      category: "minecraft",
+      tier: "general",
+      title: "Offline Avatar",
+      year: "2026",
+      status: "เปิดให้โหลดบน CurseForge",
+      roles: ["Solo Dev", "Multiplayer"],
+      tech: ["Java", "Minecraft Forge 1.20.1", "Custom Entity", "Custom Renderer"],
+      teamSize: "1 คน",
+      stats: { downloads: 335 },
+      curseforgeSlug: "offline-avatar",
+      summary: "ออกจากเกมเมื่อไหร่ จะมีร่างโคลนของเรานอนหลับอยู่ตรงนั้นพร้อมของในกระเป๋า ถ้ามีคนฆ่าร่างนี้ ของในกระเป๋าก็จะดรอป เพื่อนจะปกป้องหรือจะแอบปล้นก็ได้",
+      challenges: [
+        "**บั๊กปั๊มของ:** ถ้ามีคนกำลังค้นกระเป๋าร่างโคลนอยู่ แล้วเจ้าของล็อกอินกลับมาพอดี ร่างโคลนจะหายไป แต่หน้าต่างกระเป๋าของคนค้นไม่ปิดตาม เลยหยิบของออกมาได้อีกรอบ ผมแก้ให้หน้าต่างปิดเองทันทีเมื่อร่างหายไป หรือเมื่อคนค้นเดินออกห่างเกิน 8 บล็อก",
+        "**ร่างโคลนตายเพราะติดกำแพง:** ท่านอนทำให้กล่องรับการชน (hitbox) เล็กเหลือแค่จุดเดียว คลิกโดนยากมาก แต่ถ้าขยายใหญ่ ร่างก็ไปเกยบล็อกข้างๆ จนโดนดาเมจจากการจมในกำแพง ผมเลยล็อกขนาด hitbox ให้คงที่ แล้วปิดดาเมจจากการติดกำแพงสำหรับร่างนี้โดยเฉพาะ",
+        "**ของหายเพราะกระเป๋าใหญ่เกิน:** ตอนแรกผมทำกระเป๋าร่างโคลนไว้ 54 ช่อง แต่กระเป๋าผู้เล่นจริงมีแค่ 36 ช่อง ของที่คนอื่นยัดเพิ่มเข้าไปเลยหายตอนเจ้าของกลับมา ผมลดกระเป๋าเหลือ 36 ช่อง แล้วให้ชุดเกราะอยู่กับตัวผู้เล่นจริงแทน",
+        "**เกมแครชตอนมองเห็นร่างโคลน:** ฝั่งเซิร์ฟเวอร์สร้างร่างได้แล้ว แต่ฝั่งผู้เล่นไม่มีคำสั่งวาดร่างนี้ขึ้นจอ ผมเลยเขียนตัววาดร่างเพิ่ม โดยใช้โมเดลกับสกินของผู้เล่น (Custom Renderer)"
+      ],
+      media: { image: "assets/img/thumbnail/offlineavatar.jpg" },
+      links: [
+        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/offline-avatar" }
       ]
     }
 

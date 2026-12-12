@@ -10,6 +10,10 @@
   let currentProjectId = null;
   let activeTocObserver = null;
   const modrinthCache = new Map();
+  const curseforgePending = new Map();
+  const CF_CACHE_PREFIX = "webport_cf_dl_";
+  const CF_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+  const CF_FETCH_TIMEOUT_MS = 6000;
 
   const ROLE_COLOR_RULES = [
     {
@@ -77,13 +81,13 @@
   }
 
   /**
-   * Normalize project tier: "flagship" | "pinned" | "general".
+   * Normalize project tier: "flagship" | "pinned" | "notable" | "general".
    * @param {object} project
-   * @returns {"flagship"|"pinned"|"general"}
+   * @returns {"flagship"|"pinned"|"notable"|"general"}
    */
   function getProjectTier(project) {
     const raw = project && typeof project.tier === "string" ? project.tier.toLowerCase().trim() : "";
-    if (raw === "flagship" || raw === "pinned" || raw === "general") {
+    if (raw === "flagship" || raw === "pinned" || raw === "notable" || raw === "general") {
       return raw;
     }
     if (project && project.flagship) return "flagship";
@@ -425,6 +429,98 @@
     }
 
     return frag;
+  }
+
+  function formatDownloadCount(val) {
+    if (typeof val === "number" && Number.isFinite(val)) {
+      return val.toLocaleString("en-US");
+    }
+    const num = Number(String(val).replace(/,/g, "").trim());
+    if (String(val).trim() !== "" && Number.isFinite(num)) {
+      return num.toLocaleString("en-US");
+    }
+    return String(val);
+  }
+
+  function readCurseForgeCache(slug) {
+    try {
+      const raw = window.localStorage.getItem(CF_CACHE_PREFIX + slug);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (
+        parsed &&
+        typeof parsed.total === "number" &&
+        typeof parsed.ts === "number" &&
+        Date.now() - parsed.ts < CF_CACHE_TTL_MS
+      ) {
+        return parsed.total;
+      }
+    } catch (_err) {
+      // Ignore storage errors (private mode / quota / file://).
+    }
+    return null;
+  }
+
+  function writeCurseForgeCache(slug, total) {
+    try {
+      window.localStorage.setItem(
+        CF_CACHE_PREFIX + slug,
+        JSON.stringify({ total, ts: Date.now() })
+      );
+    } catch (_err) {
+      // Ignore storage errors.
+    }
+  }
+
+  function fetchCurseForgeDownloads(slug) {
+    const cached = readCurseForgeCache(slug);
+    if (cached !== null) {
+      return Promise.resolve(cached);
+    }
+    if (curseforgePending.has(slug)) {
+      return curseforgePending.get(slug);
+    }
+
+    const req = (async () => {
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = controller
+        ? setTimeout(() => controller.abort(), CF_FETCH_TIMEOUT_MS)
+        : null;
+      try {
+        const res = await fetch(
+          `https://api.cfwidget.com/minecraft/mc-mods/${encodeURIComponent(slug)}`,
+          controller ? { signal: controller.signal } : undefined
+        );
+        // 202 = cfwidget is queuing/preparing data; keep fallback silently.
+        if (res.status === 202 || !res.ok) return null;
+        const json = await res.json();
+        const total = json && json.downloads && json.downloads.total;
+        if (typeof total === "number" && Number.isFinite(total)) {
+          writeCurseForgeCache(slug, total);
+          return total;
+        }
+        return null;
+      } catch (_err) {
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+        curseforgePending.delete(slug);
+      }
+    })();
+
+    curseforgePending.set(slug, req);
+    return req;
+  }
+
+  async function hydrateCurseForgeDownloads(slug, valueEl, containerEl, opts = {}) {
+    if (isTodo(slug) || !valueEl) return;
+    const total = await fetchCurseForgeDownloads(slug);
+    if (typeof total === "number") {
+      const formatted = formatDownloadCount(total);
+      valueEl.textContent = opts.withSuffix ? `${formatted} ดาวน์โหลด` : formatted;
+      if (containerEl) containerEl.hidden = false;
+      if (opts.stripEl) opts.stripEl.hidden = false;
+    }
   }
 
   async function hydrateModrinthDownloads(slug, valueEl) {
@@ -975,6 +1071,100 @@
   }
 
   /**
+   * Build a Notable Project card (3-column grid: larger than general row, smaller than pinned card).
+   * Shows cover image, "น่าสนใจ" badge, category, year, title, optional downloads stat, summary, and 2-3 tech tags.
+   * @param {object} project
+   * @param {object} data
+   * @returns {HTMLElement}
+   */
+  function createNotableCard(project, data) {
+    const card = document.createElement("article");
+    card.className = "notable-card hud-card";
+    card.id = `project-${project.id}`;
+    card.dataset.projectId = project.id;
+    card.dataset.projectTitle = project.title;
+    card.dataset.category = project.category || "other";
+
+    const link = document.createElement("a");
+    link.className = "notable-card__link";
+    link.href = `#/projects/${encodeURIComponent(project.id)}`;
+
+    const mediaWrap = document.createElement("div");
+    mediaWrap.className = "notable-card__media media-box";
+    mediaWrap.appendChild(createCoverImage(project, { containerEl: mediaWrap }));
+    link.appendChild(mediaWrap);
+
+    const body = document.createElement("div");
+    body.className = "notable-card__body";
+
+    const topRow = document.createElement("div");
+    topRow.className = "notable-card__top";
+    topRow.innerHTML =
+      `<span class="tier-badge tier-badge--notable">น่าสนใจ</span>` +
+      `<span class="category-pill category-pill--quiet">${escapeHtml(getCategoryLabel(data, project.category))}</span>` +
+      (!isTodo(project.year) ? `<span class="notable-card__year">${escapeHtml(project.year)}</span>` : "");
+    body.appendChild(topRow);
+
+    const title = document.createElement("h3");
+    title.className = "notable-card__title";
+    title.textContent = project.title;
+    body.appendChild(title);
+
+    const hasManualDl = project.stats && !isTodo(project.stats.downloads);
+    const hasCfSlug = !isTodo(project.curseforgeSlug);
+    const hasModrinthSlug = project.stats && !isTodo(project.stats.modrinthSlug);
+
+    if (hasManualDl || hasCfSlug || hasModrinthSlug) {
+      const dlEl = document.createElement("p");
+      dlEl.className = "notable-card__downloads";
+      const dlVal = document.createElement("span");
+      dlVal.className = "notable-card__downloads-val";
+      if (hasManualDl) {
+        dlVal.textContent = formatDownloadCount(project.stats.downloads);
+      } else {
+        dlEl.hidden = true;
+      }
+      dlEl.append("⬇ ", dlVal, " ดาวน์โหลด");
+      body.appendChild(dlEl);
+
+      if (hasCfSlug) {
+        hydrateCurseForgeDownloads(project.curseforgeSlug, dlVal, dlEl);
+      } else if (hasModrinthSlug) {
+        hydrateModrinthDownloads(project.stats.modrinthSlug, dlVal);
+      }
+    }
+
+    if (!isTodo(project.summary)) {
+      const summary = document.createElement("p");
+      summary.className = "notable-card__summary";
+      summary.textContent = project.summary;
+      body.appendChild(summary);
+    }
+
+    const techList = Array.isArray(project.tech) ? project.tech.slice(0, 3) : [];
+    if (techList.length) {
+      const techRow = document.createElement("div");
+      techRow.className = "badge-row notable-card__tags";
+      techList.forEach((t) => {
+        const chip = document.createElement("span");
+        chip.className = "tech-chip";
+        chip.textContent = t;
+        techRow.appendChild(chip);
+      });
+      body.appendChild(techRow);
+    }
+
+    const cta = document.createElement("span");
+    cta.className = "notable-card__cta";
+    cta.innerHTML = `ดูรายละเอียด <span class="btn__arrow" aria-hidden="true">→</span>`;
+    body.appendChild(cta);
+
+    link.appendChild(body);
+    card.appendChild(link);
+    return card;
+  }
+
+  /**
    * Build a compact Steam-style horizontal row for General tier projects (e.g., Minecraft mods, tools).
    * Supports both landscape banners and 1:1 square icons without stretching.
    * @param {object} project
@@ -1022,6 +1212,25 @@
     metaRow.innerHTML =
       `<span class="category-pill category-pill--quiet">${escapeHtml(getCategoryLabel(data, project.category))}</span>` +
       (!isTodo(project.year) ? `<span class="catalog-card__year">${escapeHtml(project.year)}</span>` : "");
+
+    const hasManualDl = project.stats && !isTodo(project.stats.downloads);
+    const hasCfSlug = !isTodo(project.curseforgeSlug);
+    if (hasManualDl || hasCfSlug) {
+      const dlSpan = document.createElement("span");
+      dlSpan.className = "catalog-card__downloads";
+      const dlVal = document.createElement("span");
+      if (hasManualDl) {
+        dlVal.textContent = formatDownloadCount(project.stats.downloads);
+      } else {
+        dlSpan.hidden = true;
+      }
+      dlSpan.append("⬇ ", dlVal, " ดาวน์โหลด");
+      metaRow.appendChild(dlSpan);
+
+      if (hasCfSlug) {
+        hydrateCurseForgeDownloads(project.curseforgeSlug, dlVal, dlSpan);
+      }
+    }
     body.appendChild(metaRow);
 
     const aside = document.createElement("div");
@@ -1053,6 +1262,9 @@
     );
     const pinnedProjects = sortProjectsByOrder(
       projects.filter((p) => getProjectTier(p) === "pinned")
+    );
+    const notableProjects = sortProjectsByOrder(
+      projects.filter((p) => getProjectTier(p) === "notable")
     );
     const generalProjects = sortProjectsByOrder(
       projects.filter((p) => getProjectTier(p) === "general")
@@ -1106,6 +1318,33 @@
 
       pinnedZone.appendChild(pinnedGrid);
       section.appendChild(pinnedZone);
+    }
+
+    // ---------- Tier 2.5: Notable Projects (3-Column Medium-Small Grid) ----------
+    if (notableProjects.length) {
+      const notableZone = document.createElement("section");
+      notableZone.className = "storefront-zone storefront-zone--notable";
+      notableZone.setAttribute("aria-label", "โปรเจกต์น่าสนใจ");
+
+      const zoneHead = document.createElement("div");
+      zoneHead.className = "zone-header";
+      zoneHead.innerHTML =
+        `<div>` +
+        `<span class="eyebrow">น่าสนใจ · Notable</span>` +
+        `<h2 class="zone-header__title">ผลงานน่าสนใจ</h2>` +
+        `</div>` +
+        `<span class="zone-header__count">${notableProjects.length} โปรเจกต์</span>`;
+      notableZone.appendChild(zoneHead);
+
+      const notableGrid = document.createElement("div");
+      notableGrid.className = "notable-grid";
+
+      notableProjects.forEach((project) => {
+        notableGrid.appendChild(createNotableCard(project, data));
+      });
+
+      notableZone.appendChild(notableGrid);
+      section.appendChild(notableZone);
     }
 
     // ---------- Tier 3: General Catalog + Filter Bar (Auto-hidden when empty) ----------
@@ -1504,8 +1743,13 @@
         mediaBody.appendChild(imgGrid);
       }
 
-      // Optional Modrinth / Minecraft stats strip if present on future projects
-      if (project.stats) {
+      // Optional CurseForge / Modrinth / Minecraft stats strip
+      const hasDetailManualDl = project.stats && !isTodo(project.stats.downloads);
+      const hasDetailCfSlug = !isTodo(project.curseforgeSlug);
+      const hasDetailModrinthSlug = project.stats && !isTodo(project.stats.modrinthSlug);
+      const hasPlatforms = Boolean(project.stats && project.stats.platforms && project.stats.platforms.length);
+
+      if (hasDetailManualDl || hasDetailCfSlug || hasDetailModrinthSlug || hasPlatforms) {
         const strip = document.createElement("div");
         strip.className = "stats-strip";
 
@@ -1516,14 +1760,17 @@
         dlLabel.textContent = "Downloads";
         const dlValue = document.createElement("span");
         dlValue.className = "stats-strip__value";
-        dlValue.textContent = isTodo(project.stats.downloads)
-          ? "TBD"
-          : String(project.stats.downloads);
+        if (hasDetailManualDl) {
+          dlValue.textContent = `${formatDownloadCount(project.stats.downloads)} ดาวน์โหลด`;
+        } else {
+          dlItem.hidden = true;
+          if (!hasPlatforms) strip.hidden = true;
+        }
         dlItem.appendChild(dlLabel);
         dlItem.appendChild(dlValue);
         strip.appendChild(dlItem);
 
-        if (project.stats.platforms && project.stats.platforms.length) {
+        if (hasPlatforms) {
           const platItem = document.createElement("div");
           platItem.className = "stats-strip__item";
           platItem.innerHTML =
@@ -1534,7 +1781,12 @@
 
         mediaBody.appendChild(strip);
 
-        if (!isTodo(project.stats.modrinthSlug)) {
+        if (hasDetailCfSlug) {
+          hydrateCurseForgeDownloads(project.curseforgeSlug, dlValue, dlItem, {
+            withSuffix: true,
+            stripEl: strip
+          });
+        } else if (hasDetailModrinthSlug) {
           hydrateModrinthDownloads(project.stats.modrinthSlug, dlValue);
         }
       }

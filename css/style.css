@@ -1939,6 +1939,11 @@ a.contact-card .contact-card__value::after {
   color: #6B4A10;
 }
 
+.tier-badge--notable {
+  background: rgba(126, 154, 58, 0.14);
+  color: #3F5716;
+}
+
 .category-pill {
   display: inline-flex;
   align-items: center;
@@ -2220,6 +2225,108 @@ a.contact-card .contact-card__value::after {
   border-top: 1px solid var(--parchment-dark);
 }
 
+/* ----- Tier 2.5: Notable Projects (3-Column Grid: Larger than General, Smaller than Pinned) ----- */
+.notable-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.notable-card {
+  display: flex;
+  overflow: hidden;
+}
+
+.notable-card:hover {
+  transform: translateY(-2px);
+}
+
+.notable-card__link {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+
+.notable-card__link:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.notable-card__media {
+  aspect-ratio: 16 / 10;
+  border-radius: 0;
+  border-bottom: 1px solid var(--parchment-dark);
+}
+
+.notable-card__link:hover .media-box__img {
+  transform: scale(1.03);
+}
+
+.notable-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  flex: 1 1 auto;
+}
+
+.notable-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.notable-card__year {
+  margin-left: auto;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ink-mute);
+}
+
+.notable-card__title {
+  font-size: 1.12rem;
+  line-height: 1.3;
+}
+
+.notable-card__downloads {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.notable-card__summary {
+  font-size: var(--fs-xs);
+  line-height: 1.65;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notable-card__tags {
+  margin-top: 2px;
+}
+
+.notable-card__cta {
+  margin-top: auto;
+  padding-top: 8px;
+  font-family: var(--font-head);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--oxblood);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notable-card:hover .btn__arrow {
+  transform: translateX(3px);
+}
+
 /* ----- Tier 3: General Catalog + Filter Bar (Quieter Visual Hierarchy) ----- */
 .filter-bar {
   display: flex;
@@ -2333,6 +2440,12 @@ a.contact-card .contact-card__value::after {
 .catalog-card__year {
   font-size: var(--fs-xs);
   color: var(--ink-mute);
+}
+
+.catalog-card__downloads {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 
 .catalog-card__title {
@@ -2751,6 +2864,10 @@ a.contact-card .contact-card__value::after {
     gap: var(--space-3);
   }
 
+  .notable-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   /* Compact Sticky Horizontal TOC Bar on Tablet & Mobile */
   .detail-toc-col {
     order: 0;
@@ -2809,7 +2926,8 @@ a.contact-card .contact-card__value::after {
     padding: var(--space-3);
   }
 
-  .pinned-grid {
+  .pinned-grid,
+  .notable-grid {
     grid-template-columns: 1fr;
   }
 
