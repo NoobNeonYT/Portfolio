@@ -171,7 +171,7 @@
 }
 #realm .btn--ghost:hover { color: var(--m-parch); }
 
-/* ---------- 4. การ์ด (กรอบทองเหลืองสองชั้น) ---------- */
+/* ---------- 4. การ์ด (Beveled / Raised UI) ---------- */
 #realm .hud-card,
 #realm .project-card,
 #realm .flagship-card,
@@ -180,23 +180,21 @@
 #realm .hero-facts,
 #realm .about-panel,
 #realm .availability-banner,
-#realm .contact-card {
-  background:
-    linear-gradient(180deg, rgba(234, 219, 192, .025), transparent 40%),
-    var(--m-leather-8);
-  border: 1px solid var(--m-leather-5);
-  border-radius: var(--m-radius);
-  box-shadow: var(--m-shadow);
-  outline: 1px solid rgba(184, 138, 68, .14);
-  outline-offset: -6px;
+#realm .contact-card,
+#realm .skill-group {
+  background: var(--m-leather-8);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-right: 1px solid rgba(0, 0, 0, 0.6);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.6);
+  border-radius: 2px;
+  outline: none;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.12),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.6),
+    0 10px 24px rgba(0, 0, 0, 0.75),
+    0 3px 6px rgba(0, 0, 0, 0.85);
   color: var(--m-parch);
-}
-#realm .hud-card::before,
-#realm .hud-card::after { border-color: var(--m-brass); }
-
-#realm .featured-card:hover,
-#realm .contact-card:hover {
-  border-color: var(--m-brass-dim);
 }
 
 /* ---------- 5. หัวข้อเล็ก (kicker) มีกางเขนมอลตา ---------- */
@@ -352,7 +350,6 @@
 }
 
 /* ---------- 10. Flagship (XOII) ---------- */
-#realm .flagship-card { border-top: 3px solid var(--m-crimson); }
 #realm .flagship-card__banner {
   background: linear-gradient(90deg, rgba(122, 22, 22, .35), transparent 70%);
   border-bottom: 1px solid var(--m-leather-5);
@@ -503,19 +500,19 @@
 #realm .detail-section,
 #realm .detail-toc,
 #realm .detail-not-found {
-  background:
-    linear-gradient(180deg, rgba(234, 219, 192, .025), transparent 40%),
-    var(--m-leather-8);
-  border: 1px solid var(--m-leather-5);
-  border-radius: var(--m-radius);
-  box-shadow: var(--m-shadow);
-  outline: 1px solid rgba(184, 138, 68, .14);
-  outline-offset: -6px;
+  background: var(--m-leather-8);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-right: 1px solid rgba(0, 0, 0, 0.6);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.6);
+  border-radius: 2px;
+  outline: none;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.12),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.6),
+    0 10px 24px rgba(0, 0, 0, 0.75),
+    0 3px 6px rgba(0, 0, 0, 0.85);
   color: var(--m-parch);
-}
-
-#realm .home-hero {
-  border-top: 3px solid var(--m-crimson);
 }
 
 #realm .home-hero__bg-img {
@@ -527,6 +524,9 @@
   background:
     radial-gradient(ellipse 60% 70% at 88% 25%, rgba(168, 35, 27, .24), transparent 68%),
     linear-gradient(100deg, rgba(18, 11, 8, .96) 0%, rgba(26, 17, 12, .88) 54%, rgba(26, 17, 12, .56) 100%);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.12),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.6);
 }
 
 #realm .home-hero__identity { color: var(--m-parch-dim); }
@@ -588,9 +588,6 @@
   border-radius: 2px;
 }
 
-#realm .spotlight-card {
-  border-top: 3px solid var(--m-crimson);
-}
 #realm .spotlight-stage {
   background: var(--m-ink);
   border: 1px solid var(--m-leather-5);
@@ -629,7 +626,6 @@
 #realm .pinned-card__year { color: var(--m-parch-mute); }
 #realm .pinned-card__summary { color: var(--m-parch-dim); }
 #realm .pinned-card__actions { border-top-color: var(--m-leather-5); }
-#realm .pinned-card:hover { border-color: var(--m-brass-dim); }
 
 /* General Zone (Calmer hierarchy) */
 #realm .filter-pill {
@@ -650,16 +646,10 @@
 
 #realm .catalog-card {
   background: var(--m-leather-8);
-  outline: none;
-  box-shadow: none;
-}
-#realm .catalog-card:hover {
-  border-color: var(--m-brass-dim);
-  box-shadow: var(--m-shadow);
 }
 #realm .catalog-card__thumb {
   border: 0;
-  border-bottom: 1px solid var(--m-leather-5);
+  border-right: 1px solid var(--m-leather-5);
   border-radius: 0;
 }
 #realm .catalog-card__title { color: var(--m-parch); }
@@ -673,9 +663,6 @@
 #realm .detail-breadcrumb a { color: var(--m-parch-dim); }
 #realm .detail-breadcrumb a:hover { color: var(--m-brass); }
 
-#realm .detail-hero {
-  border-top: 3px solid var(--m-crimson);
-}
 #realm .detail-hero__title { color: var(--m-parch); }
 #realm .detail-hero__summary { color: var(--m-parch-dim); }
 
@@ -760,8 +747,6 @@
 @media (max-width: 960px) {
   #realm .detail-toc {
     background: var(--m-leather-8);
-    outline: none;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, .75);
   }
   #realm .detail-toc__link {
     border-color: var(--m-leather-5);

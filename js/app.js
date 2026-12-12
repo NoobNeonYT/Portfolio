@@ -169,7 +169,39 @@
   }
 
   /**
+   * Apply non-distorting thumbnail framing (crop by default, contain if explicitly requested,
+   * and optional square/landscape detection for mixed-aspect catalog icons such as Minecraft mods).
+   * @param {HTMLImageElement} img
+   * @param {object} [media]
+   * @param {HTMLElement|null} [containerEl]
+   * @param {object} [opts]
+   */
+  function applyThumbnailFraming(img, media = {}, containerEl = null, opts = {}) {
+    if (media && media.imageFit === "contain") {
+      img.classList.add("is-contain");
+      if (containerEl) containerEl.classList.add("is-contain");
+    }
+    if (media && media.imagePosition) {
+      img.style.objectPosition = media.imagePosition;
+    }
+
+    if (opts.detectAspect && containerEl) {
+      const checkRatio = () => {
+        if (!img.naturalWidth || !img.naturalHeight) return;
+        const ratio = img.naturalWidth / img.naturalHeight;
+        containerEl.classList.toggle("is-square", ratio <= 1.2);
+      };
+      if (img.complete && img.naturalWidth > 0) {
+        checkRatio();
+      } else {
+        img.addEventListener("load", checkRatio, { once: true });
+      }
+    }
+  }
+
+  /**
    * Create a cover thumbnail image (for teaser banners, catalog cards, thumbnails).
+   * Prioritizes custom project thumbnail (media.image) before YouTube thumbnail.
    * @param {object} project
    * @param {object} [opts]
    * @returns {HTMLElement}
@@ -183,15 +215,17 @@
     img.loading = opts.eager ? "eager" : "lazy";
     img.decoding = "async";
 
-    if (!isTodo(media.youtubeId)) {
-      img.src = getYoutubeThumbUrl(media.youtubeId, preferHd ? "maxresdefault" : "hqdefault");
+    applyThumbnailFraming(img, media, opts.containerEl || null, opts);
+
+    if (!isTodo(media.image)) {
+      img.src = toRelativeAsset(media.image);
       img.addEventListener("error", () => {
-        if (img.dataset.fallbackStep !== "hq") {
-          img.dataset.fallbackStep = "hq";
+        if (!isTodo(media.youtubeId) && img.dataset.fallbackStep !== "yt-max" && img.dataset.fallbackStep !== "yt-hq") {
+          img.dataset.fallbackStep = preferHd ? "yt-max" : "yt-hq";
+          img.src = getYoutubeThumbUrl(media.youtubeId, preferHd ? "maxresdefault" : "hqdefault");
+        } else if (!isTodo(media.youtubeId) && img.dataset.fallbackStep === "yt-max") {
+          img.dataset.fallbackStep = "yt-hq";
           img.src = getYoutubeThumbUrl(media.youtubeId, "hqdefault");
-        } else if (!isTodo(media.image) && img.dataset.fallbackStep !== "local") {
-          img.dataset.fallbackStep = "local";
-          img.src = toRelativeAsset(media.image);
         } else {
           img.replaceWith(createMediaPlaceholder(project.title, "image"));
         }
@@ -199,10 +233,15 @@
       return img;
     }
 
-    if (!isTodo(media.image)) {
-      img.src = toRelativeAsset(media.image);
+    if (!isTodo(media.youtubeId)) {
+      img.src = getYoutubeThumbUrl(media.youtubeId, preferHd ? "maxresdefault" : "hqdefault");
       img.addEventListener("error", () => {
-        img.replaceWith(createMediaPlaceholder(project.title, "image"));
+        if (img.dataset.fallbackStep !== "hq") {
+          img.dataset.fallbackStep = "hq";
+          img.src = getYoutubeThumbUrl(media.youtubeId, "hqdefault");
+        } else {
+          img.replaceWith(createMediaPlaceholder(project.title, "image"));
+        }
       });
       return img;
     }
@@ -278,20 +317,31 @@
 
       const thumb = document.createElement("img");
       thumb.className = "media-box__img";
-      thumb.src = getYoutubeThumbUrl(ytId, options.preferHd && !options.isVertical ? "maxresdefault" : "hqdefault");
+      const useCustomPoster =
+        !options.isVertical &&
+        options.usePosterImage !== false &&
+        !isTodo(imgPath) &&
+        ytId === (project.media && project.media.youtubeId);
+
+      thumb.src = useCustomPoster
+        ? toRelativeAsset(imgPath)
+        : getYoutubeThumbUrl(ytId, options.preferHd && !options.isVertical ? "maxresdefault" : "hqdefault");
       thumb.alt = `${project.title} video thumbnail`;
       thumb.width = options.isVertical ? 360 : 640;
       thumb.height = options.isVertical ? 640 : 360;
       thumb.loading = "lazy";
       thumb.decoding = "async";
-      if (options.preferHd && !options.isVertical) {
-        thumb.addEventListener("error", () => {
-          if (thumb.dataset.fb !== "1") {
-            thumb.dataset.fb = "1";
-            thumb.src = getYoutubeThumbUrl(ytId, "hqdefault");
-          }
-        });
-      }
+      applyThumbnailFraming(thumb, project.media || {}, box);
+
+      thumb.addEventListener("error", () => {
+        if (useCustomPoster && thumb.dataset.fb !== "yt" && thumb.dataset.fb !== "hq") {
+          thumb.dataset.fb = "yt";
+          thumb.src = getYoutubeThumbUrl(ytId, options.preferHd ? "maxresdefault" : "hqdefault");
+        } else if (thumb.dataset.fb !== "hq") {
+          thumb.dataset.fb = "hq";
+          thumb.src = getYoutubeThumbUrl(ytId, "hqdefault");
+        }
+      });
 
       const playBadge = document.createElement("span");
       playBadge.className = "yt-facade__play";
@@ -335,6 +385,7 @@
       img.height = 360;
       img.loading = "lazy";
       img.decoding = "async";
+      applyThumbnailFraming(img, project.media || {}, box);
       img.addEventListener("error", () => {
         img.replaceWith(createMediaPlaceholder(project.title, "image"));
       });
@@ -709,7 +760,20 @@
         img.loading = "lazy";
         img.decoding = "async";
         if (item.type === "youtube") {
-          img.src = getYoutubeThumbUrl(item.youtubeId, "mqdefault");
+          const useCustomThumb =
+            idx === 0 &&
+            !item.isVertical &&
+            project.media &&
+            !isTodo(project.media.image) &&
+            item.youtubeId === project.media.youtubeId;
+          img.src = useCustomThumb
+            ? toRelativeAsset(project.media.image)
+            : getYoutubeThumbUrl(item.youtubeId, "mqdefault");
+          if (useCustomThumb) {
+            img.addEventListener("error", () => {
+              img.src = getYoutubeThumbUrl(item.youtubeId, "mqdefault");
+            }, { once: true });
+          }
         } else {
           img.src = toRelativeAsset(item.src);
         }
@@ -822,17 +886,14 @@
   }
 
   /**
-   * Build a Pinned Project card (automatically Wide Horizontal when single, Grid card when 2+).
+   * Build a Pinned Project card (medium 2-column card — secondary to Flagship Spotlight).
    * @param {object} project
    * @param {object} data
-   * @param {boolean} isWide
    * @returns {HTMLElement}
    */
-  function createPinnedCard(project, data, isWide) {
+  function createPinnedCard(project, data) {
     const card = document.createElement("article");
-    card.className = isWide
-      ? "pinned-card pinned-card--wide hud-card"
-      : "pinned-card hud-card";
+    card.className = "pinned-card hud-card";
     card.id = `project-${project.id}`;
     card.dataset.projectId = project.id;
     card.dataset.projectTitle = project.title;
@@ -840,13 +901,7 @@
 
     const mediaCol = document.createElement("div");
     mediaCol.className = "pinned-card__media";
-    mediaCol.appendChild(createMediaBox(project, { preferHd: isWide }));
-    if (project.media && !isTodo(project.media.youtubeCaption)) {
-      const cap = document.createElement("p");
-      cap.className = "media-caption";
-      cap.textContent = project.media.youtubeCaption;
-      mediaCol.appendChild(cap);
-    }
+    mediaCol.appendChild(createMediaBox(project, { preferHd: true }));
 
     const infoCol = document.createElement("div");
     infoCol.className = "pinned-card__info";
@@ -886,8 +941,8 @@
     tagsWrap.className = "pinned-card__tags";
     tagsWrap.appendChild(
       createBadgesFragment(
-        isWide ? project.roles : (project.roles || []).slice(0, 3),
-        project.tech
+        (project.roles || []).slice(0, 3),
+        (project.tech || []).slice(0, 4)
       )
     );
     infoCol.appendChild(tagsWrap);
@@ -920,8 +975,8 @@
   }
 
   /**
-   * Build a calm, equal-height catalog card for General tier projects.
-   * Shows only: cover, category tag, title, short 1-2 line summary.
+   * Build a compact Steam-style horizontal row for General tier projects (e.g., Minecraft mods, tools).
+   * Supports both landscape banners and 1:1 square icons without stretching.
    * @param {object} project
    * @param {object} data
    * @returns {HTMLElement}
@@ -939,18 +994,16 @@
     link.href = `#/projects/${encodeURIComponent(project.id)}`;
 
     const thumbWrap = document.createElement("div");
-    thumbWrap.className = "catalog-card__thumb media-box";
-    thumbWrap.appendChild(createCoverImage(project));
+    thumbWrap.className = "catalog-card__thumb";
+    thumbWrap.appendChild(
+      createCoverImage(project, {
+        containerEl: thumbWrap,
+        detectAspect: true
+      })
+    );
 
     const body = document.createElement("div");
     body.className = "catalog-card__body";
-
-    const metaRow = document.createElement("div");
-    metaRow.className = "catalog-card__meta-row";
-    metaRow.innerHTML =
-      `<span class="category-pill category-pill--quiet">${escapeHtml(getCategoryLabel(data, project.category))}</span>` +
-      (!isTodo(project.year) ? `<span class="catalog-card__year">${escapeHtml(project.year)}</span>` : "");
-    body.appendChild(metaRow);
 
     const title = document.createElement("h3");
     title.className = "catalog-card__title";
@@ -964,13 +1017,23 @@
       body.appendChild(summary);
     }
 
+    const metaRow = document.createElement("div");
+    metaRow.className = "catalog-card__meta-row";
+    metaRow.innerHTML =
+      `<span class="category-pill category-pill--quiet">${escapeHtml(getCategoryLabel(data, project.category))}</span>` +
+      (!isTodo(project.year) ? `<span class="catalog-card__year">${escapeHtml(project.year)}</span>` : "");
+    body.appendChild(metaRow);
+
+    const aside = document.createElement("div");
+    aside.className = "catalog-card__aside";
     const cta = document.createElement("span");
     cta.className = "catalog-card__cta";
     cta.innerHTML = `ดูรายละเอียด <span class="btn__arrow" aria-hidden="true">→</span>`;
-    body.appendChild(cta);
+    aside.appendChild(cta);
 
     link.appendChild(thumbWrap);
     link.appendChild(body);
+    link.appendChild(aside);
     card.appendChild(link);
     return card;
   }
@@ -1034,14 +1097,11 @@
         `<span class="zone-header__count">${pinnedProjects.length} โปรเจกต์</span>`;
       pinnedZone.appendChild(zoneHead);
 
-      const isSingle = pinnedProjects.length === 1;
       const pinnedGrid = document.createElement("div");
-      pinnedGrid.className = isSingle
-        ? "pinned-grid pinned-grid--single"
-        : "pinned-grid pinned-grid--multi";
+      pinnedGrid.className = "pinned-grid";
 
       pinnedProjects.forEach((project) => {
-        pinnedGrid.appendChild(createPinnedCard(project, data, isSingle));
+        pinnedGrid.appendChild(createPinnedCard(project, data));
       });
 
       pinnedZone.appendChild(pinnedGrid);

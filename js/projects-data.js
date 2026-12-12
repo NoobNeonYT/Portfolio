@@ -141,7 +141,7 @@ window.PORTFOLIO_DATA = {
         youtubeCaption: "Gameplay — เวอร์ชัน Game Jam 48 ชั่วโมง (คลิปเต็ม 7 นาที เริ่มเกมจนจบเกม)",
         shortsId: "5vBscg22vjI",
         shortsCaption: "Winning Moment — บรรยากาศตอนประกาศรางวัลอันดับ 1 (ถ่ายโดยเพื่อน)",
-        image: "assets/img/projects/xo2.webp",
+        image: "assets/img/projects/xo2.png",
         gallery: [
           {
             type: "youtube",
@@ -207,6 +207,7 @@ window.PORTFOLIO_DATA = {
       media: {
         youtubeId: "Fdgym5LvXF0",
         youtubeCaption: "ตัวอย่างเกม (Trailer)",
+        image: "assets/img/projects/splashx.png",
         gallery: [
           {
             type: "youtube",
@@ -219,6 +220,62 @@ window.PORTFOLIO_DATA = {
       },
       links: [
         { label: "ดูโค้ดบน GitHub", url: "https://github.com/NoobNeonYT/SplashX" }
+      ]
+    },
+
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    {
+      id: "mypet",
+      category: "unity",
+      tier: "pinned",
+      featured: true,
+      featuredOrder: 3,
+      flagship: false,
+      pinnedLabel: "PINNED PROJECT · โปรเจกต์ปักหมุด",
+      priority: "normal",
+      title: "my PET is A VERY VERY normal pet",
+      year: "2025",
+      status: "ทำเสร็จแล้ว",
+      event: "ICT Game Jam ครั้งที่ 1 (คณะ ICT ศิลปากร) · ระยะเวลา 48 ชั่วโมง",
+      roles: ["Gameplay Programmer", "48h Game Jam", "Team of 8"],
+      tech: ["Unity", "C#", "Windows", "Web (itch.io)"],
+      teamSize: "8 คน",
+      summary: "เกมเลี้ยงสัตว์ที่ให้เราป้อนอาหารแล้วลุ้นว่ามันจะวิวัฒนาการไปได้ไกลแค่ไหน และจะกลายเป็นตัวอะไรบ้าง ทำกันเป็นทีม 8 คนภายใน 48 ชั่วโมงที่ ICT Game Jam ครั้งที่ 1",
+      synopsis: "ไอเดียมาจาก Homegrown Pet ตอนนั้นผมได้ทำกับรุ่นน้องหลายคนที่ชอบวาดรูป พวกเขาอยากวาดตัวละครกันสนุกๆ เกมเลยออกมาแบบระบบไม่เยอะแต่เน้นงานอาร์ต",
+      whatIDid: [
+        "เขียนระบบ Game Loop ตั้งแต่เริ่มเกมจนจบ",
+        "ทำระบบวิวัฒนาการ ซึ่งกำหนดว่าให้อาหารแล้วสัตว์เลี้ยงจะโตเป็นร่างไหน และแตกสายออกไปเป็นตัวอะไรได้บ้าง",
+        "ทำระบบสุ่มอาหาร ตัวนับเวลา และเงื่อนไขจบเกม",
+        "งานอาร์ตตัวละครเป็นฝีมือรุ่นน้องในทีม ผมดูแลฝั่งระบบ"
+      ],
+      highlights: [
+        "**วิวัฒนาการแบบแตกสาย:** อาหารแต่ละชนิดส่งผลต่อการโตในแต่ละขั้นไม่เหมือนกัน ระหว่างทางกินอะไรเข้าไป ร่างสุดท้ายก็จะออกมาต่างกัน",
+        "**สุ่มอาหารกับจับเวลา:** อาหารที่ได้แต่ละรอบมาจากการสุ่มหลายชนิด มีตัวนับเวลา และมีเงื่อนไขจบเกม"
+      ],
+      challenges: [
+        "นี่เป็นงานแรกที่ผมใช้ Unity แบบจริงจัง ตอนนั้นยังไม่ค่อยเข้าใจระบบของเอนจิน",
+        "ผมเลยเขียนแบบ Hard Code ตรงๆ ไม่มี Logic ซับซ้อนอะไร ขอแค่ให้เกมเล่นได้ทันเวลา"
+      ],
+      takeaways: "ถ้าได้ทำใหม่ ผมจะปรับเงื่อนไขการโตให้สมดุลและสมเหตุสมผลกว่าเดิม แล้วหาวิธีให้อาหารที่ผู้เล่นควบคุมได้เองมากกว่ารอสุ่ม จะเพิ่มหน้า Gallery ด้วย คนเล่นจะได้เห็นว่าปลดล็อกตัวไหนกับฉากจบไหนไปแล้ว และยังเหลือตัวที่ไม่เคยเจออีกไหม โดยไม่ต้องงง สิ่งที่ผมจำได้แม่นที่สุดจากงานนี้คือ 48 ชั่วโมงที่ได้ทำกับรุ่นน้องและเพื่อนในทีม",
+      media: {
+        youtubeId: "v1xof-hmMcs",
+        youtubeCaption: "คลิปเกมเพลย์",
+        image: "assets/img/projects/mypet.png",
+        imagePosition: "center 35%",
+        gallery: [
+          {
+            type: "youtube",
+            youtubeId: "v1xof-hmMcs",
+            label: "Gameplay",
+            badge: "GAMEPLAY",
+            caption: "คลิปเกมเพลย์"
+          }
+        ]
+      },
+      links: [
+        { label: "เล่นบน itch.io", url: "https://micaki.itch.io/my-pet-is-a-very-very-normal-pet" },
+        { label: "ดูโค้ดบน GitHub", url: "https://github.com/NoobNeonYT/ICTGameJam" }
       ]
     }
 
