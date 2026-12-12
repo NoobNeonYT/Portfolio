@@ -994,40 +994,43 @@ class MascotManager {
       const hasFramesDir = states.some((s) => Boolean(s.framesDir));
 
       if (hasFramesDir) {
-        const dirs = new Set(states.map((s) => s.framesDir).filter(Boolean));
+        const urls = new Set();
+        states.forEach((s) => {
+          if (!s.framesDir) return;
+          const start = s.frameRange ? s.frameRange[0] : 1;
+          const end = s.frameRange ? s.frameRange[1] : (s.frames || 1);
+          for (let i = start; i <= end; i += 1) {
+            urls.add(this._toRelative(`${s.framesDir}/${String(i).padStart(2, "0")}.png`));
+          }
+        });
+
         let loadedAny = false;
         let pending = 0;
 
-        dirs.forEach((dir) => {
-          const maxF = Math.max(
-            ...states.filter((s) => s.framesDir === dir).map((s) => s.frames || 1)
-          );
-          for (let i = 1; i <= maxF; i += 1) {
-            const url = this._toRelative(`${dir}/${String(i).padStart(2, "0")}.png`);
-            if (this.frameCache.has(url)) {
-              loadedAny = true;
-              continue;
-            }
-            pending += 1;
-            const img = new Image();
-            img.onload = () => {
-              this.frameCache.set(url, img);
-              loadedAny = true;
-              if (char.mode !== "sequence") {
-                char.mode = "sequence";
-                char.rootEl.classList.remove("mascot--placeholder");
-                this._applySpriteSize(char);
-                this._renderSpriteFrame(char);
-              }
-            };
-            img.onerror = () => {
-              pending -= 1;
-              if (pending <= 0 && !loadedAny && char.mode === "pending") {
-                this._enablePlaceholder(char);
-              }
-            };
-            img.src = url;
+        urls.forEach((url) => {
+          if (this.frameCache.has(url)) {
+            loadedAny = true;
+            return;
           }
+          pending += 1;
+          const img = new Image();
+          img.onload = () => {
+            this.frameCache.set(url, img);
+            loadedAny = true;
+            if (char.mode !== "sequence") {
+              char.mode = "sequence";
+              char.rootEl.classList.remove("mascot--placeholder");
+              this._applySpriteSize(char);
+              this._renderSpriteFrame(char);
+            }
+          };
+          img.onerror = () => {
+            pending -= 1;
+            if (pending <= 0 && !loadedAny && char.mode === "pending") {
+              this._enablePlaceholder(char);
+            }
+          };
+          img.src = url;
         });
 
         char.mode = "sequence";

@@ -44,7 +44,7 @@ window.PORTFOLIO_DATA = {
     philosophy: "ถ้ามัวแต่รอทีมครบคงไม่ได้เริ่มสักที — บางโปรเจกต์เลยเลือกที่จะลุยเดี่ยวก่อน แล้วค่อยเรียนรู้จากคนที่เก่งกว่าในสนามจริง",
     favoriteGames: [],
     enginesHighlight: ["Unreal Engine 5", "Roblox Studio", "Unity"],
-    resume: "assets/docs/weerapat-loungthong-resume.pdf",
+    resume: "", // เมื่อพร้อมใส่ไฟล์ ให้วางไว้ที่ assets/docs/weerapat-loungthong-resume.pdf แล้วกรอก path ตรงนี้
     email: "chalalaija123@gmail.com",
     socials: {
       github: "https://github.com/NoobNeonYT",
@@ -541,6 +541,56 @@ window.PORTFOLIO_DATA = {
       links: [
         { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/offline-avatar" }
       ]
+    },
+    {
+      id: "ai-game",
+      category: "unreal",
+      tier: "pinned",
+      featured: true,
+      featuredOrder: 4,
+      flagship: false,
+      pinnedLabel: "PINNED PROJECT · โปรเจกต์ปักหมุด",
+      priority: "normal",
+      title: "AI สำหรับเกม",
+      year: "2025",
+      status: "ส่งงานแล้ว · ได้ 18/20 คะแนน",
+      event: "วิชา 802255 ปัญญาประดิษฐ์สำหรับเกม · คณะ ICT ศิลปากร",
+      roles: ["AI Programmer", "Behavior Tree", "Class Project", "18/20 คะแนน"],
+      tech: ["Unreal Engine 5.4", "Blueprint", "Behavior Tree", "Blackboard"],
+      teamSize: "งานเดี่ยว + งานกลุ่ม 3 คน",
+      summary: "งานวิชาปัญญาประดิษฐ์สำหรับเกม ผมทำ AI ตัวละครสายแทงค์ที่ต่อยด้วยหมัด พุ่งเข้าใส่ศัตรูตรงๆ ทั้งหมดคุมด้วย Behavior Tree ใน UE5.4 ส่วนงานกลุ่ม ผมรับหน้าที่เขียน Blackboard กับระบบส่งข้อมูล ให้ AI 3 ตัวรู้ว่าเพื่อนอยู่ตรงไหน แล้วตัดสินใจกันเองว่าใครจะได้เข้าตี",
+      synopsis: "โจทย์ให้ทุกคนในทีมทำ AI ตัวละครของตัวเองคนละตัว แล้วเอามารวมกันเป็นทีม 3 ตัวที่ต้องช่วยกันสู้ ตัวของผมเป็นสายแทงค์ ไม่มีอะไรซับซ้อน วิ่งเข้าไปแล้วต่อยเลย คลิปนี้เป็นส่วนงานเดี่ยวของผม",
+      whatIDid: [
+        "งานเดี่ยว: ทำ AI ตัวละครสายแทงค์ใช้หมัดเองทั้งตัว ตั้งแต่วิ่งเข้าหาเป้า คำนวณว่าจะตียังไง ไปจนถึงเลือกท่าโจมตี",
+        "ระบบท่าโจมตีมี 4 แบบ คือเบา กลาง หนัก และอัลติ",
+        "ระบบอัลติเขียนเอง ส่วนโมเดลค้อนเป็น Asset ที่โหลดมา แล้วผมทำ Texture ใส่เอง",
+        "งานกลุ่ม: เขียน Blackboard กับระบบส่งข้อมูลระหว่าง AI ทั้ง 3 ตัว"
+      ],
+      highlights: [
+        "**คิดคะแนนว่าใครได้ตี:** เอา Stamina, HP และระยะห่างจากศัตรูมาคำนวณเป็นคะแนน ตัวไหนได้คะแนนสูงสุดจะได้เข้าโจมตี",
+        "**เลือกท่าตาม Stamina:** AI ดูว่าตอนนี้เหลือ Stamina เท่าไหร่ แล้วค่อยเลือกว่าจะตีเบา กลาง หนัก หรือปล่อยอัลติ",
+        "**AI จำเพื่อน:** ตอนเริ่มเกม AI แต่ละตัวจะจำเพื่อนในทีมไว้ แล้วแบ่งระยะกับตำแหน่งกันเอง จะได้ไม่ไปยืนเบียดกัน"
+      ],
+      challenges: [
+        "เจอปัญหาเยอะพอสมควร ทั้ง AI ไม่ค่อยเช็กกันเอง ข้อมูลที่ส่งหากันออกมาแปลกๆ และ Behavior Tree ของผมคำนวณผิด",
+        "สุดท้ายต้องนั่งไล่เขียน Blueprint แก้ทีละจุด ทั้งระบบใช้เวลาทำประมาณ 1 เดือน"
+      ],
+      takeaways: "ได้ 18 จาก 20 คะแนน อาจารย์ชม แต่ก็มีบางจุดที่ยังพลาดอยู่ ที่ได้มากกว่าคะแนนคือผมเขียน Blueprint คล่องขึ้นเยอะมาก และใช้ Behavior Tree เป็นจริงๆ ซึ่งสาย AI กับ NPC ก็เป็นสายที่ผมอยากไปต่ออยู่แล้ว",
+      media: {
+        youtubeId: "wkVSISHK7nA",
+        youtubeCaption: "ส่วนงานเดี่ยว: AI สายแทงค์ใช้หมัด คุมด้วย Behavior Tree",
+        image: "assets/img/projects/ai-game.webp",
+        gallery: [
+          {
+            type: "youtube",
+            youtubeId: "wkVSISHK7nA",
+            label: "Gameplay",
+            badge: "AI DEMO",
+            caption: "ส่วนงานเดี่ยว: AI สายแทงค์ใช้หมัด"
+          }
+        ]
+      },
+      links: []
     }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------

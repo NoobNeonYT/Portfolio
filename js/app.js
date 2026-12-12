@@ -114,10 +114,14 @@
 
   function formatTeamSize(teamSize) {
     if (isTodo(teamSize)) return "";
-    const n = Number(teamSize);
-    if (n === 1) return "Solo";
-    if (Number.isFinite(n)) return `ทีม ${n} คน`;
-    return String(teamSize);
+    const str = String(teamSize).trim();
+    const numMatch = str.match(/^(\d+)(?:\s*คน)?$/);
+    if (numMatch) {
+      const n = Number(numMatch[1]);
+      if (n === 1) return "Solo";
+      if (Number.isFinite(n)) return `ทีม ${n} คน`;
+    }
+    return str;
   }
 
   /**
@@ -646,7 +650,7 @@
     const aboutBtn = document.createElement("a");
     aboutBtn.className = "btn btn--secondary btn--lg";
     aboutBtn.href = "#/about";
-    aboutBtn.textContent = "เกี่ยวกับผม & เรซูเม่";
+    aboutBtn.textContent = "เกี่ยวกับฉัน & เรซูเม่";
 
     actions.appendChild(projectsBtn);
     actions.appendChild(aboutBtn);

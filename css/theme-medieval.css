@@ -439,13 +439,11 @@
   font-size: 1.05rem;
   color: var(--m-parch);
   background: none;
-  border-left: 3px solid var(--m-crimson);
+  border-left: 3px solid var(--m-brass);
   padding-left: 1rem;
 }
 #realm .about-edu__uni   { font-family: var(--m-font-head); font-weight: 700; color: var(--m-parch); }
 #realm .about-edu__major { color: var(--m-brass); }
-#realm .about-philosophy { color: var(--m-parch); border-left-color: var(--m-brass); }
-#realm .skill-group__title { color: var(--m-brass); }
 #realm .skill-group__title {
   font-family: var(--m-font-head);
   font-weight: 700;
