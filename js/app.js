@@ -593,7 +593,7 @@
 
     const roleDisplay = !isTodo(profile.roleTag) ? profile.roleTag : profile.role;
     const headline =
-      "Game Programmer ที่ชอบวางระบบเกมให้มันส์ และคิดดักทางผู้เล่นล่วงหน้า";
+      "ผมเป็น Game Programmer ที่ถนัดงานระบบ Gameplay กับ AI";
 
     heroContent.innerHTML =
       (statusText
@@ -613,13 +613,13 @@
       [];
     const proofItems = [
       flagship && flagship.award
-        ? { icon: "🏆", text: `อันดับ 1 ICTJam 2026 (${flagship.title} · 48h Solo)` }
+        ? { text: `อันดับ 1 ICTJam 2026 (${flagship.title} · 48h Solo)` }
         : null,
-      engines.length ? { icon: "🎮", text: engines.join(" · ") } : null,
+      engines.length ? { text: engines.join(" · ") } : null,
       !isTodo(edu.universityTh)
-        ? { icon: "🎓", text: `${edu.universityTh} · ${edu.year || "ICT"}` }
+        ? { text: `${edu.universityTh} · ${edu.year || "ICT"}` }
         : null,
-      !isTodo(avail.period) ? { icon: "📅", text: `ฝึกงาน ${avail.period}` } : null
+      !isTodo(avail.period) ? { text: `ฝึกงาน ${avail.period}` } : null
     ].filter(Boolean);
 
     if (proofItems.length) {
@@ -630,7 +630,6 @@
         .map(
           (item) =>
             `<li class="proof-bar__item">` +
-            `<span class="proof-bar__icon" aria-hidden="true">${item.icon}</span>` +
             `<span class="proof-bar__text">${escapeHtml(item.text)}</span>` +
             `</li>`
         )
@@ -942,7 +941,7 @@
     if (!isTodo(project.award)) {
       const awardNote = document.createElement("p");
       awardNote.className = "spotlight-card__award";
-      awardNote.textContent = `🏆 ${project.award}`;
+      awardNote.textContent = project.award;
       infoCol.appendChild(awardNote);
     }
 
@@ -1009,7 +1008,7 @@
     const topRow = document.createElement("div");
     topRow.className = "pinned-card__top";
     topRow.innerHTML =
-      `<span class="tier-badge tier-badge--pinned">📌 ปักหมุด · Pinned</span>` +
+      `<span class="tier-badge tier-badge--pinned">ปักหมุด · Pinned</span>` +
       `<span class="category-pill">${escapeHtml(getCategoryLabel(data, project.category))}</span>` +
       (!isTodo(project.year) ? `<span class="pinned-card__year">${escapeHtml(project.year)}</span>` : "");
     infoCol.appendChild(topRow);
@@ -1128,7 +1127,7 @@
       } else {
         dlEl.hidden = true;
       }
-      dlEl.append("⬇ ", dlVal, " ดาวน์โหลด");
+      dlEl.append(dlVal, " ดาวน์โหลด");
       body.appendChild(dlEl);
 
       if (hasCfSlug) {
@@ -1228,7 +1227,7 @@
       } else {
         dlSpan.hidden = true;
       }
-      dlSpan.append("⬇ ", dlVal, " ดาวน์โหลด");
+      dlSpan.append(dlVal, " ดาวน์โหลด");
       metaRow.appendChild(dlSpan);
 
       if (hasCfSlug) {
@@ -1514,7 +1513,7 @@
       tier === "flagship"
         ? `<span class="tier-badge tier-badge--flagship">${escapeHtml(project.flagshipLabel || "FLAGSHIP #1")}</span>`
         : tier === "pinned"
-          ? `<span class="tier-badge tier-badge--pinned">${escapeHtml(project.pinnedLabel || "📌 PINNED PROJECT")}</span>`
+          ? `<span class="tier-badge tier-badge--pinned">${escapeHtml(project.pinnedLabel || "PINNED PROJECT")}</span>`
           : "";
     badgeRow.innerHTML =
       tierBadgeHtml +
@@ -1543,7 +1542,6 @@
       const awardBox = document.createElement("div");
       awardBox.className = "detail-award-callout";
       awardBox.innerHTML =
-        `<span class="detail-award-callout__icon" aria-hidden="true">🏆</span>` +
         `<div>` +
         (!isTodo(project.award)
           ? `<strong class="detail-award-callout__title">${escapeHtml(project.award)}</strong>`
