@@ -31,7 +31,7 @@ window.MASCOT_CONFIG = {
   DIRECTOR_MAX_GAP_MS: 60000,
 
   // Echo Portal Cursor Ambush Event (opens portal directly beside resting cursor)
-  CURSOR_HUNT_DWELL_MS: 2500,        // Cursor stays still/slow within radius for 2.5s
+  CURSOR_HUNT_DWELL_MS: 7000,        // Cursor stays still/slow within radius for 7s
   CURSOR_HUNT_STILL_RADIUS_PX: 36,   // Max movement to still count as lingering
   CURSOR_HUNT_COOLDOWN_MS: 60000,    // At most once per 60s
   CURSOR_HUNT_CATCH_RADIUS_PX: 75,   // Distance at impact frame (05) for catch vs. dodge

@@ -801,7 +801,7 @@ class MascotManager {
       // Sebas politely checks in with a slow bow or presentation
       const st = Math.random() < 0.5 ? "bow" : "point";
       this.lastTrigger = `npc:sebas-${st}`;
-      this.say("butler", "visit", {
+      this.say("butler", this._hasResume() ? "visitWithResume" : "visit", {
         state: st,
         priority: this.PRIORITY.IDLE,
         force: true,
@@ -884,10 +884,19 @@ class MascotManager {
     const now = Date.now();
     if (now - this.lastCursorHuntAt < this.config.CURSOR_HUNT_COOLDOWN_MS) return;
 
-    // Avoid spawning right on top of the sticky top navbar
+    // Avoid spawning right on top of the sticky top navbar or bottom edge
     if (this.mouse.y < 90 || this.mouse.y > window.innerHeight - 40) {
       this.mouse.anchorSince = 0;
       return;
+    }
+
+    // Do not interrupt reading/interaction when hovering videos, links, or buttons
+    if (typeof document.elementFromPoint === "function") {
+      const elUnder = document.elementFromPoint(this.mouse.x, this.mouse.y);
+      if (elUnder && elUnder.closest("iframe, video, a, button, .yt-facade, .spotlight-thumb")) {
+        this.mouse.anchorSince = 0;
+        return;
+      }
     }
 
     if (!this.mouse.anchorSince) {
@@ -898,8 +907,8 @@ class MascotManager {
     }
 
     const dwell = now - this.mouse.anchorSince;
-    // Trigger once cursor has lingered calmly in one spot for >= CURSOR_HUNT_DWELL_MS (2.5s)
-    if (dwell >= (this.config.CURSOR_HUNT_DWELL_MS || 2500)) {
+    // Trigger once cursor has lingered calmly in one spot for >= CURSOR_HUNT_DWELL_MS (7s)
+    if (dwell >= (this.config.CURSOR_HUNT_DWELL_MS || 7000)) {
       this.mouse.anchorSince = 0;
       this.triggerCursorEat(false);
     }
@@ -1295,9 +1304,9 @@ class MascotManager {
 
     window.addEventListener(
       "video:play",
-      () => {
+      (e) => {
         this.lastTrigger = "video:play";
-        this._triggerVideoReaction();
+        this._triggerVideoReaction(e.detail?.projectId);
       },
       { signal }
     );
@@ -1308,7 +1317,8 @@ class MascotManager {
         const link = e.target.closest(".project-card a, .spotlight-card a[target='_blank'], .pinned-card a[target='_blank']");
         if (link) {
           this.lastTrigger = "project:link";
-          this._triggerVideoReaction();
+          const card = link.closest("[data-project-id]");
+          this._triggerVideoReaction(card ? card.dataset.projectId : null);
         }
       },
       { signal }
@@ -1501,7 +1511,14 @@ class MascotManager {
     } else if (route === "unreal" || route === "minecraft" || route === "unity") {
       this._triggerCategoryLine(route);
     } else if (route === "about") {
-      this.say("butler", key, { ...opts, state: "bow" });
+      const hasResume = this._hasResume();
+      const choices = [
+        { char: "butler", state: "bow", key: "tab.about" },
+        { char: "demon", state: "present", key: hasResume ? "tab.aboutWithResume" : "tab.about" },
+        { char: "coolgirl", state: "adjust_glasses", key: "tab.about" }
+      ];
+      const pick = choices[Math.floor(Math.random() * choices.length)];
+      this.say(pick.char, pick.key, { ...opts, state: pick.state });
     }
   }
 
@@ -1608,13 +1625,36 @@ class MascotManager {
     }, 450);
   }
 
+  _hasResume() {
+    const resume = window.PORTFOLIO_DATA?.profile?.resume;
+    if (typeof resume !== "string") return false;
+    const trimmed = resume.trim();
+    return Boolean(trimmed) && !trimmed.toUpperCase().startsWith("TODO");
+  }
+
+  _isSoloProject(projectId) {
+    if (!projectId) return false;
+    const projects = window.PORTFOLIO_DATA?.projects;
+    if (!Array.isArray(projects)) return false;
+    const proj = projects.find(
+      (p) => String(p.id).toLowerCase() === String(projectId).toLowerCase()
+    );
+    if (!proj || !proj.teamSize) return false;
+    const team = String(proj.teamSize).trim();
+    if (/กลุ่ม|ทีม|\+/.test(team)) return false;
+    return /^1(?:\s*คน)?$/i.test(team) || /solo|ทำคนเดียว/i.test(team);
+  }
+
   _scheduleCardDwell(card) {
     window.clearTimeout(this.hoverDwellTimer);
     const projectTitle = card.dataset.projectTitle || "";
+    const projectId = card.dataset.projectId || "";
     this.hoverDwellTimer = window.setTimeout(() => {
       this.lastTrigger = "hoverCard";
       const useButler = Math.random() < 0.55;
-      this.say(useButler ? "butler" : "demon", "hoverCard", {
+      const key =
+        useButler && this._isSoloProject(projectId) ? "hoverCardSolo" : "hoverCard";
+      this.say(useButler ? "butler" : "demon", key, {
         state: useButler ? "point" : "present",
         priority: this.PRIORITY.REACTION,
         vars: { project: projectTitle },
@@ -1623,9 +1663,10 @@ class MascotManager {
     }, this.config.CARD_HOVER_DWELL_MS);
   }
 
-  _triggerVideoReaction() {
+  _triggerVideoReaction(projectId = null) {
     if (Math.random() < 0.35) {
-      this.say("demon", "videoPlay", {
+      const isXo2 = String(projectId || "").toLowerCase() === "xo2";
+      this.say("demon", isXo2 ? "videoPlayXo2" : "videoPlay", {
         state: "hype",
         priority: this.PRIORITY.REACTION,
         stayMs: 8500

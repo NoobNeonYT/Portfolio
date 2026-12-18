@@ -113,6 +113,7 @@
   background: none;
   border-radius: 0;
 }
+#realm .site-nav__link::after { display: none; }
 #realm .site-nav__link:hover { color: var(--m-parch); }
 #realm .site-nav__link.is-active,
 #realm .site-nav__link.active,
@@ -316,6 +317,11 @@
   font-family: var(--m-font-head);
   font-weight: 700;
 }
+#realm .award-ribbon::before {
+  content: "\2720";
+  color: var(--m-brass);
+  font-size: 0.95em;
+}
 
 /* ---------- 9. ช่องข้อมูล / ตัวเลข ---------- */
 #realm .stats-strip {
@@ -347,6 +353,19 @@
   font-family: var(--m-font-head);
   font-weight: 600;
   color: var(--m-parch);
+}
+#realm .contact-card--copy:hover {
+  border-color: var(--m-brass);
+  background: var(--m-leather-7);
+}
+#realm .contact-card__hint {
+  color: var(--m-parch-mute);
+}
+#realm .contact-card--copy:hover .contact-card__hint {
+  color: var(--m-brass);
+}
+#realm .contact-card--copy.is-copied .contact-card__hint {
+  color: #B8CE78;
 }
 
 /* ---------- 10. Flagship (XOII) ---------- */

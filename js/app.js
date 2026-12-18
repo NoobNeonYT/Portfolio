@@ -774,7 +774,7 @@
     const aboutBtn = document.createElement("a");
     aboutBtn.className = "btn btn--secondary btn--lg";
     aboutBtn.href = "#/about";
-    aboutBtn.textContent = "เกี่ยวกับฉัน & เรซูเม่";
+    aboutBtn.textContent = !isTodo(profile.resume) ? "เกี่ยวกับฉัน & เรซูเม่" : "เกี่ยวกับฉัน";
 
     actions.appendChild(projectsBtn);
     actions.appendChild(aboutBtn);
@@ -929,7 +929,16 @@
 
         const mediaWrap = document.createElement("div");
         mediaWrap.className = "showcase-card__media";
-        mediaWrap.appendChild(createMediaBox(p, { preferHd: false }));
+        const mediaBox = document.createElement("div");
+        mediaBox.className = "media-box";
+        if (p.award) {
+          const ribbon = document.createElement("span");
+          ribbon.className = "award-ribbon";
+          ribbon.textContent = p.award;
+          mediaBox.appendChild(ribbon);
+        }
+        mediaBox.appendChild(createCoverImage(p, { preferHd: false, containerEl: mediaBox }));
+        mediaWrap.appendChild(mediaBox);
         card.appendChild(mediaWrap);
 
         const body = document.createElement("div");
@@ -1298,7 +1307,7 @@
     const topRow = document.createElement("div");
     topRow.className = "notable-card__top";
     topRow.innerHTML =
-      `<span class="tier-badge tier-badge--notable">น่าสนใจ</span>` +
+      `<span class="tier-badge tier-badge--notable">ระบบเด่น</span>` +
       `<span class="category-pill category-pill--quiet">${escapeHtml(getCategoryLabel(data, project.category))}</span>` +
       (!isTodo(project.year) ? `<span class="notable-card__year">${escapeHtml(project.year)}</span>` : "");
     body.appendChild(topRow);
@@ -1472,7 +1481,7 @@
     const header = document.createElement("header");
     header.className = "section-header storefront-header";
     header.innerHTML =
-      `<span class="section-header__kicker">คลังผลงาน · Curated Showcase</span>` +
+      `<span class="section-header__kicker">รวมผลงาน · Selected Projects</span>` +
       `<h1 class="section-header__title" tabindex="-1">ผลงาน (Projects)</h1>` +
       `<p class="section-header__desc">สามารถกดเข้าไปอ่านรายละเอียดทางเทคนิคแบบเต็มของแต่ละโปรเจกต์ได้ครับ</p>` +
       `<span class="section-header__count">${projects.length} โปรเจกต์ทั้งหมด</span>`;
@@ -1522,14 +1531,14 @@
     if (notableProjects.length) {
       const notableZone = document.createElement("section");
       notableZone.className = "storefront-zone storefront-zone--notable";
-      notableZone.setAttribute("aria-label", "โปรเจกต์น่าสนใจ");
+      notableZone.setAttribute("aria-label", "ม็อดและระบบเด่น");
 
       const zoneHead = document.createElement("div");
       zoneHead.className = "zone-header";
       zoneHead.innerHTML =
         `<div>` +
-        `<span class="eyebrow">น่าสนใจ · Notable</span>` +
-        `<h2 class="zone-header__title">ผลงานน่าสนใจ</h2>` +
+        `<span class="eyebrow">ม็อดและระบบเด่น · Featured Systems</span>` +
+        `<h2 class="zone-header__title">ม็อดและระบบเด่น</h2>` +
         `</div>` +
         `<span class="zone-header__count">${notableProjects.length} โปรเจกต์</span>`;
       notableZone.appendChild(zoneHead);
@@ -1568,21 +1577,8 @@
         categoryCounts.set(key, (categoryCounts.get(key) || 0) + 1);
       });
 
-      const filterCategories = [
-        { key: "all", label: "ทั้งหมด", count: generalProjects.length },
-        ...Array.from(categoryCounts.entries()).map(([key, count]) => ({
-          key,
-          label: getCategoryLabel(data, key),
-          count
-        }))
-      ];
-
-      let activeFilter = categoryCounts.has(initialFilter) ? initialFilter : "all";
-
-      const filterBar = document.createElement("div");
-      filterBar.className = "filter-bar";
-      filterBar.setAttribute("role", "group");
-      filterBar.setAttribute("aria-label", "กรองผลงานตามหมวดหมู่");
+      let activeFilter = categoryCounts.size > 1 && categoryCounts.has(initialFilter) ? initialFilter : "all";
+      let filterBar = null;
 
       const grid = document.createElement("div");
       grid.className = "catalog-grid";
@@ -1604,11 +1600,13 @@
           countEl.textContent = `${filtered.length} โปรเจกต์`;
         }
 
-        filterBar.querySelectorAll(".filter-pill").forEach((btn) => {
-          const isCurrent = btn.dataset.filter === catKey;
-          btn.classList.toggle("is-active", isCurrent);
-          btn.setAttribute("aria-pressed", isCurrent ? "true" : "false");
-        });
+        if (filterBar) {
+          filterBar.querySelectorAll(".filter-pill").forEach((btn) => {
+            const isCurrent = btn.dataset.filter === catKey;
+            btn.classList.toggle("is-active", isCurrent);
+            btn.setAttribute("aria-pressed", isCurrent ? "true" : "false");
+          });
+        }
 
         if (notifyMascot && catKey !== "all") {
           window.dispatchEvent(
@@ -1617,20 +1615,37 @@
         }
       };
 
-      filterCategories.forEach((fc) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "filter-pill";
-        btn.dataset.filter = fc.key;
-        btn.setAttribute("aria-pressed", fc.key === activeFilter ? "true" : "false");
-        btn.innerHTML =
-          `<span>${escapeHtml(fc.label)}</span>` +
-          `<span class="filter-pill__count">${fc.count}</span>`;
-        btn.addEventListener("click", () => renderFilteredCards(fc.key, true));
-        filterBar.appendChild(btn);
-      });
+      if (categoryCounts.size > 1) {
+        const filterCategories = [
+          { key: "all", label: "ทั้งหมด", count: generalProjects.length },
+          ...Array.from(categoryCounts.entries()).map(([key, count]) => ({
+            key,
+            label: getCategoryLabel(data, key),
+            count
+          }))
+        ];
 
-      generalZone.appendChild(filterBar);
+        filterBar = document.createElement("div");
+        filterBar.className = "filter-bar";
+        filterBar.setAttribute("role", "group");
+        filterBar.setAttribute("aria-label", "กรองผลงานตามหมวดหมู่");
+
+        filterCategories.forEach((fc) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "filter-pill";
+          btn.dataset.filter = fc.key;
+          btn.setAttribute("aria-pressed", fc.key === activeFilter ? "true" : "false");
+          btn.innerHTML =
+            `<span>${escapeHtml(fc.label)}</span>` +
+            `<span class="filter-pill__count">${fc.count}</span>`;
+          btn.addEventListener("click", () => renderFilteredCards(fc.key, true));
+          filterBar.appendChild(btn);
+        });
+
+        generalZone.appendChild(filterBar);
+      }
+
       generalZone.appendChild(grid);
       section.appendChild(generalZone);
 
@@ -2379,7 +2394,8 @@
         : null,
       engines.length ? { label: "ความถนัด", value: engines.join(" · ") } : null,
       !isTodo(avail.period) ? { label: "ช่วงฝึกงาน", value: avail.period } : null,
-      workModeList.length ? { label: "รูปแบบงาน", value: workModeList.join(" · ") } : null
+      workModeList.length ? { label: "รูปแบบงาน", value: workModeList.join(" · ") } : null,
+      !isTodo(avail.location) ? { label: "พื้นที่ที่สะดวก", value: avail.location, wide: true } : null
     ].filter(Boolean);
 
     if (quickFacts.length) {
@@ -2388,7 +2404,7 @@
       factsDl.innerHTML = quickFacts
         .map(
           (f) =>
-            `<div class="about-hero__fact">` +
+            `<div class="about-hero__fact${f.wide ? " about-hero__fact--wide" : ""}">` +
             `<dt>${escapeHtml(f.label)}</dt>` +
             `<dd>${escapeHtml(f.value)}</dd>` +
             `</div>`
@@ -2439,46 +2455,6 @@
     aboutHeroBody.appendChild(heroActions);
     aboutHero.appendChild(aboutHeroBody);
     section.appendChild(aboutHero);
-
-    // Availability Block
-    if (profile.availability && typeof profile.availability === "object") {
-      const availPanel = document.createElement("div");
-      availPanel.className = "availability-banner hud-card";
-
-      const statusText = [avail.status, avail.statusTh].filter((v) => !isTodo(v)).join(" · ");
-      const typeText = [avail.type, avail.typeTh].filter((v) => !isTodo(v)).join(" · ");
-      const periodText = isTodo(avail.period) ? "TBD" : avail.period;
-      const workModeText = workModeList.join(" · ");
-      const locationText = !isTodo(avail.location) ? avail.location : "";
-
-      const items = [
-        statusText ? { label: "Status", value: statusText } : null,
-        { label: "Period", value: periodText },
-        workModeText ? { label: "Work Mode", value: workModeText } : null,
-        locationText ? { label: "Location", value: locationText } : null
-      ].filter(Boolean);
-
-      const itemsHtml = items
-        .map(
-          (item) =>
-            `<div class="availability-item">` +
-            `<span class="availability-item__label">${escapeHtml(item.label)}</span>` +
-            `<span class="availability-item__value">${escapeHtml(item.value)}</span>` +
-            `</div>`
-        )
-        .join("");
-
-      availPanel.innerHTML =
-        `<div class="availability-banner__head">` +
-        `<h2 class="about-panel__title">Availability</h2>` +
-        (typeText
-          ? `<span class="availability-banner__type">${escapeHtml(typeText)}</span>`
-          : "") +
-        `</div>` +
-        `<div class="availability-grid">${itemsHtml}</div>`;
-
-      section.appendChild(availPanel);
-    }
 
     // Bio + Resume & Timeline Grid
     const aboutGrid = document.createElement("div");
@@ -2626,21 +2602,69 @@
     });
 
     contacts.forEach((c) => {
-      const el = document.createElement(c.href ? "a" : "div");
-      el.className = "contact-card";
+      const isCopy = !c.href;
+      const el = document.createElement(c.href ? "a" : "button");
+      el.className = isCopy ? "contact-card contact-card--copy" : "contact-card";
       if (c.href) {
         el.href = c.href;
         if (!c.href.startsWith("mailto:")) {
           el.target = "_blank";
           el.rel = "noopener noreferrer";
         }
+      } else {
+        el.type = "button";
+        el.setAttribute("aria-label", `คัดลอก ${c.label}: ${c.display}`);
       }
       if (c.mascotHover) {
         el.dataset.mascotHover = c.mascotHover;
       }
       el.innerHTML =
         `<span class="contact-card__label">${escapeHtml(c.label)}</span>` +
-        `<span class="contact-card__value">${escapeHtml(c.display)}</span>`;
+        `<span class="contact-card__value">${escapeHtml(c.display)}</span>` +
+        (isCopy ? `<span class="contact-card__hint" aria-live="polite">คลิกเพื่อคัดลอก</span>` : "");
+
+      if (isCopy) {
+        const hintEl = el.querySelector(".contact-card__hint");
+        let resetTimer = null;
+        el.addEventListener("click", async () => {
+          const textToCopy = String(c.display);
+          let copied = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(textToCopy);
+              copied = true;
+            }
+          } catch (_err) {
+            copied = false;
+          }
+          if (!copied) {
+            try {
+              const ta = document.createElement("textarea");
+              ta.value = textToCopy;
+              ta.setAttribute("readonly", "");
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              copied = document.execCommand("copy");
+              ta.remove();
+            } catch (_err) {
+              copied = false;
+            }
+          }
+          if (hintEl) {
+            hintEl.textContent = copied ? "คัดลอกแล้ว ✓" : "คัดลอกไม่สำเร็จ";
+          }
+          el.classList.toggle("is-copied", copied);
+          if (resetTimer) window.clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(() => {
+            el.classList.remove("is-copied");
+            if (hintEl) hintEl.textContent = "คลิกเพื่อคัดลอก";
+            resetTimer = null;
+          }, 2200);
+        });
+      }
+
       contactGrid.appendChild(el);
     });
 
@@ -2688,7 +2712,7 @@
     footer.innerHTML =
       `<div class="site-footer__inner">` +
       linksHtml +
-      `<span>Built with vanilla HTML/CSS/JS · ${year}</span>` +
+      `<span>© ${year} Weerapat Loungthong (nloobneon)</span>` +
       `</div>`;
   }
 
