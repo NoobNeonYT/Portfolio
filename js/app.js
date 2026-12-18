@@ -208,6 +208,90 @@
   }
 
   /**
+   * Create a framed portrait figure for Home Hero and About Hero.
+   * Falls back to an initial monogram if avatar is missing or fails to load.
+   * @param {object} profile
+   * @param {object} [opts]
+   * @returns {HTMLElement}
+   */
+  function createPortraitFigure(profile, opts = {}) {
+    const variant = opts.variant || "hero";
+    const eager = Boolean(opts.eager);
+    const caption = opts.caption || "";
+    const subcaption = opts.subcaption || "";
+
+    const figure = document.createElement("figure");
+    figure.className = `portrait-frame portrait-frame--${variant}`;
+
+    const media = document.createElement("div");
+    media.className = "portrait-frame__media";
+
+    const nameEn = getProfileName(profile, "en") || "Save";
+    const nameTh = getProfileName(profile, "th") || nameEn;
+    const nickname = !isTodo(profile && profile.nickname) ? ` (${profile.nickname})` : "";
+    const fallbackInitial = (nameEn.trim().charAt(0) || "S").toUpperCase();
+
+    const makeFallback = () => {
+      const fb = document.createElement("div");
+      fb.className = "portrait-frame__fallback";
+      fb.setAttribute("aria-hidden", "true");
+      fb.textContent = fallbackInitial;
+      return fb;
+    };
+
+    if (profile && !isTodo(profile.avatar)) {
+      const img = document.createElement("img");
+      img.className = "portrait-frame__img";
+      img.src = toRelativeAsset(profile.avatar);
+      img.alt = `ภาพพอร์ตเทรตของ ${nameTh}${nickname}`;
+      img.loading = eager ? "eager" : "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", () => {
+        img.replaceWith(makeFallback());
+      });
+      media.appendChild(img);
+
+      if (!isTodo(profile.avatarHover)) {
+        const hoverImg = document.createElement("img");
+        hoverImg.className = "portrait-frame__img portrait-frame__img--hover";
+        hoverImg.src = toRelativeAsset(profile.avatarHover);
+        hoverImg.alt = "";
+        hoverImg.setAttribute("aria-hidden", "true");
+        hoverImg.loading = eager ? "eager" : "lazy";
+        hoverImg.decoding = "async";
+        hoverImg.addEventListener("error", () => {
+          hoverImg.remove();
+        });
+        media.appendChild(hoverImg);
+      }
+    } else {
+      media.appendChild(makeFallback());
+    }
+
+    figure.appendChild(media);
+
+    if (!isTodo(caption) || !isTodo(subcaption)) {
+      const figcaption = document.createElement("figcaption");
+      figcaption.className = "portrait-frame__caption";
+      if (!isTodo(caption)) {
+        const capName = document.createElement("span");
+        capName.className = "portrait-frame__caption-name";
+        capName.textContent = caption;
+        figcaption.appendChild(capName);
+      }
+      if (!isTodo(subcaption)) {
+        const capSub = document.createElement("span");
+        capSub.className = "portrait-frame__caption-sub";
+        capSub.textContent = subcaption;
+        figcaption.appendChild(capSub);
+      }
+      figure.appendChild(figcaption);
+    }
+
+    return figure;
+  }
+
+  /**
    * Create a cover thumbnail image (for teaser banners, catalog cards, thumbnails).
    * Prioritizes custom project thumbnail (media.image) before YouTube thumbnail.
    * @param {object} project
@@ -573,38 +657,79 @@
     hero.className = "home-hero hud-card";
     hero.setAttribute("aria-label", "แนะนำตัว");
 
-    // Background visual pulled from flagship (XOII) graded into Medieval dark leather palette
-    if (flagship) {
+    // Background slideshow pulled from project covers (faint ambient Ken Burns crossfade)
+    const slideProjects = [
+      ...sortProjectsByOrder(projects.filter((p) => getProjectTier(p) === "flagship")),
+      ...sortProjectsByOrder(projects.filter((p) => getProjectTier(p) === "pinned")),
+      ...sortProjectsByOrder(projects.filter((p) => getProjectTier(p) === "notable"))
+    ]
+      .filter((p) => p && p.media && !isTodo(p.media.image))
+      .slice(0, 6);
+
+    if (!slideProjects.length && flagship) {
+      slideProjects.push(flagship);
+    }
+
+    if (slideProjects.length) {
       const bgWrap = document.createElement("div");
       bgWrap.className = "home-hero__backdrop";
       bgWrap.setAttribute("aria-hidden", "true");
-      const bgImg = createCoverImage(flagship, {
-        preferHd: true,
-        eager: true,
-        className: "home-hero__bg-img",
-        alt: ""
+
+      const slideImgs = slideProjects.map((proj, idx) => {
+        const bgImg = createCoverImage(proj, {
+          preferHd: idx === 0,
+          eager: idx === 0,
+          className: idx === 0 ? "home-hero__bg-img is-active" : "home-hero__bg-img",
+          alt: ""
+        });
+        bgWrap.appendChild(bgImg);
+        return bgImg;
       });
-      bgWrap.appendChild(bgImg);
+
       hero.appendChild(bgWrap);
+
+      const prefersReducedMotion =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (slideImgs.length > 1 && !prefersReducedMotion) {
+        let currentSlide = 0;
+        if (window.__homeHeroSlideTimer) {
+          clearInterval(window.__homeHeroSlideTimer);
+        }
+        window.__homeHeroSlideTimer = window.setInterval(() => {
+          if (!document.body.contains(bgWrap)) {
+            clearInterval(window.__homeHeroSlideTimer);
+            return;
+          }
+          slideImgs[currentSlide].classList.remove("is-active");
+          currentSlide = (currentSlide + 1) % slideImgs.length;
+          slideImgs[currentSlide].classList.add("is-active");
+        }, 5500);
+      }
     }
+
+    const heroGrid = document.createElement("div");
+    heroGrid.className = "home-hero__grid";
 
     const heroContent = document.createElement("div");
     heroContent.className = "home-hero__content";
 
     const roleDisplay = !isTodo(profile.roleTag) ? profile.roleTag : profile.role;
-    const headline =
-      "ผมเป็น Game Programmer ที่ถนัดงานระบบ Gameplay กับ AI";
 
     heroContent.innerHTML =
       (statusText
         ? `<p class="hero__status"><span class="hero__status-dot" aria-hidden="true"></span>${escapeHtml(statusText)}</p>`
         : "") +
-      `<p class="home-hero__identity">` +
-      `<span class="home-hero__name">${escapeHtml(profileNameEn)}</span>` +
-      (aliasParts.length ? ` <span class="home-hero__sep" aria-hidden="true">·</span> <span>${escapeHtml(aliasParts.join(" · "))}</span>` : "") +
-      (roleDisplay ? ` <span class="home-hero__sep" aria-hidden="true">·</span> <span class="home-hero__role-tag">${escapeHtml(roleDisplay)}</span>` : "") +
-      `</p>` +
-      `<h1 class="home-hero__headline" tabindex="-1">${escapeHtml(headline)}</h1>`;
+      `<h1 class="home-hero__headline" tabindex="-1">${escapeHtml(profileNameEn)}</h1>` +
+      (aliasParts.length || roleDisplay
+        ? `<p class="home-hero__identity">` +
+          (aliasParts.length ? `<span>${escapeHtml(aliasParts.join(" · "))}</span>` : "") +
+          (aliasParts.length && roleDisplay ? ` <span class="home-hero__sep" aria-hidden="true">·</span> ` : "") +
+          (roleDisplay ? `<span class="home-hero__role-tag">${escapeHtml(roleDisplay)}</span>` : "") +
+          `</p>`
+        : "") +
+      (!isTodo(profile.pitch)
+        ? `<p class="home-hero__pitch">${formatInlineMarkdown(profile.pitch)}</p>`
+        : "");
 
     // Proof Bar (1 compact scannable row)
     const edu = profile.education || {};
@@ -666,7 +791,21 @@
     }
 
     heroContent.appendChild(actions);
-    hero.appendChild(heroContent);
+
+    const heroPortrait = document.createElement("div");
+    heroPortrait.className = "home-hero__portrait";
+    heroPortrait.appendChild(
+      createPortraitFigure(profile, {
+        variant: "hero",
+        eager: true,
+        caption: !isTodo(profile.nickname) ? profile.nickname : "Save",
+        subcaption: !isTodo(roleDisplay) ? roleDisplay : "Junior Game Developer"
+      })
+    );
+
+    heroGrid.appendChild(heroContent);
+    heroGrid.appendChild(heroPortrait);
+    hero.appendChild(heroGrid);
     section.appendChild(hero);
 
     // ---------- Single Flagship Teaser Banner ----------
@@ -756,6 +895,62 @@
       teaserCard.appendChild(info);
       teaserSection.appendChild(teaserCard);
       section.appendChild(teaserSection);
+    }
+
+    // ---------- Selected Works Visual Strip ----------
+    const pinnedWorks = sortProjectsByOrder(
+      projects.filter((p) => getProjectTier(p) === "pinned")
+    ).slice(0, 3);
+
+    if (pinnedWorks.length) {
+      const showcaseSection = document.createElement("section");
+      showcaseSection.className = "home-showcase";
+      showcaseSection.setAttribute("aria-label", "ผลงานคัดสรร");
+
+      const showcaseHead = document.createElement("div");
+      showcaseHead.className = "home-showcase__head";
+      showcaseHead.innerHTML =
+        `<div>` +
+        `<span class="section-header__kicker">ผลงานคัดสรร · Selected Works</span>` +
+        `<h2 class="home-showcase__title">โปรเจกต์ที่อยากให้ดูต่อ</h2>` +
+        `</div>` +
+        `<a class="home-showcase__all" href="#/projects">ดูทั้งหมด (${projects.length}) <span aria-hidden="true">→</span></a>`;
+      showcaseSection.appendChild(showcaseHead);
+
+      const showcaseGrid = document.createElement("div");
+      showcaseGrid.className = "home-showcase__grid";
+
+      pinnedWorks.forEach((p) => {
+        const card = document.createElement("a");
+        card.className = "showcase-card hud-card";
+        card.href = `#/projects/${encodeURIComponent(p.id)}`;
+        card.dataset.projectId = p.id;
+        card.dataset.projectTitle = p.title;
+
+        const mediaWrap = document.createElement("div");
+        mediaWrap.className = "showcase-card__media";
+        mediaWrap.appendChild(createMediaBox(p, { preferHd: false }));
+        card.appendChild(mediaWrap);
+
+        const body = document.createElement("div");
+        body.className = "showcase-card__body";
+
+        const metaParts = [getCategoryLabel(data, p.category), !isTodo(p.year) ? p.year : ""].filter(Boolean);
+        body.innerHTML =
+          (metaParts.length
+            ? `<span class="showcase-card__meta">${escapeHtml(metaParts.join(" · "))}</span>`
+            : "") +
+          `<h3 class="showcase-card__title">${escapeHtml(p.title)}</h3>` +
+          (!isTodo(p.summary)
+            ? `<p class="showcase-card__summary">${escapeHtml(p.summary)}</p>`
+            : "");
+
+        card.appendChild(body);
+        showcaseGrid.appendChild(card);
+      });
+
+      showcaseSection.appendChild(showcaseGrid);
+      section.appendChild(showcaseSection);
     }
   }
 
@@ -1279,7 +1474,7 @@
     header.innerHTML =
       `<span class="section-header__kicker">คลังผลงาน · Curated Showcase</span>` +
       `<h1 class="section-header__title" tabindex="-1">ผลงาน (Projects)</h1>` +
-      `<p class="section-header__desc">คัดเฉพาะงานที่ลงมือทำจริง จัดลำดับจากชิ้นโบแดงและงานปักหมุด — กดเข้าไปอ่านรายละเอียดทางเทคนิคแบบเต็มของแต่ละโปรเจกต์ได้เลย</p>` +
+      `<p class="section-header__desc">สามารถกดเข้าไปอ่านรายละเอียดทางเทคนิคแบบเต็มของแต่ละโปรเจกต์ได้ครับ</p>` +
       `<span class="section-header__count">${projects.length} โปรเจกต์ทั้งหมด</span>`;
     section.appendChild(header);
 
@@ -2123,33 +2318,136 @@
 
     const profileNameEn = getProfileName(profile, "en");
     const profileNameTh = getProfileName(profile, "th");
-    const headerParts = [
-      profileNameEn,
+    const roleDisplay = !isTodo(profile.roleTag) ? profile.roleTag : profile.role;
+    const avail = profile.availability || {};
+    const edu = profile.education || {};
+
+    // ---------- About Hero (Portrait + Key Identity & Quick Facts) ----------
+    const aboutHero = document.createElement("header");
+    aboutHero.className = "about-hero hud-card";
+
+    const aboutHeroMedia = document.createElement("div");
+    aboutHeroMedia.className = "about-hero__media";
+    aboutHeroMedia.appendChild(
+      createPortraitFigure(profile, {
+        variant: "about",
+        eager: true,
+        caption: !isTodo(profile.nickname) ? profile.nickname : "Save (เซฟ)",
+        subcaption: !isTodo(profile.alias) ? profile.alias : ""
+      })
+    );
+    aboutHero.appendChild(aboutHeroMedia);
+
+    const aboutHeroBody = document.createElement("div");
+    aboutHeroBody.className = "about-hero__body";
+
+    const heroStatusText = [avail.statusTh, avail.status].filter((v) => !isTodo(v)).join(" · ");
+    const subtitleParts = [
       profileNameTh && profileNameTh !== profileNameEn ? profileNameTh : "",
-      !isTodo(profile.nickname) ? profile.nickname : "",
-      !isTodo(profile.roleTag) ? profile.roleTag : profile.role
+      !isTodo(roleDisplay) ? roleDisplay : ""
     ].filter(Boolean);
 
-    const header = document.createElement("header");
-    header.className = "section-header";
-    header.innerHTML =
-      `<span class="section-header__kicker">โปรไฟล์ · Profile</span>` +
-      `<h1 class="section-header__title" tabindex="-1">About &amp; Resume</h1>` +
-      `<p class="section-header__desc">${escapeHtml(headerParts.join(" · "))}</p>`;
-    section.appendChild(header);
+    aboutHeroBody.innerHTML =
+      `<div class="about-hero__head-meta">` +
+      `<span class="section-header__kicker">โปรไฟล์ · About &amp; Resume</span>` +
+      (heroStatusText
+        ? `<span class="hero__status"><span class="hero__status-dot" aria-hidden="true"></span>${escapeHtml(heroStatusText)}</span>`
+        : "") +
+      `</div>` +
+      `<h1 class="about-hero__title" tabindex="-1">${escapeHtml(profileNameEn)}</h1>` +
+      (subtitleParts.length
+        ? `<p class="about-hero__subtitle">${escapeHtml(subtitleParts.join(" · "))}</p>`
+        : "") +
+      (!isTodo(profile.philosophy)
+        ? `<blockquote class="about-philosophy">${escapeHtml(profile.philosophy)}</blockquote>`
+        : "");
+
+    const engines =
+      Array.isArray(profile.enginesHighlight) && profile.enginesHighlight.length
+        ? profile.enginesHighlight.filter((e) => !isTodo(e))
+        : [];
+    const workModeList = Array.isArray(avail.workMode)
+      ? avail.workMode.filter((m) => !isTodo(m))
+      : [];
+
+    const quickFacts = [
+      !isTodo(edu.universityTh)
+        ? {
+            label: "มหาวิทยาลัย",
+            value: [edu.universityTh, !isTodo(edu.year) ? edu.year : ""].filter(Boolean).join(" · ")
+          }
+        : null,
+      engines.length ? { label: "ความถนัด", value: engines.join(" · ") } : null,
+      !isTodo(avail.period) ? { label: "ช่วงฝึกงาน", value: avail.period } : null,
+      workModeList.length ? { label: "รูปแบบงาน", value: workModeList.join(" · ") } : null
+    ].filter(Boolean);
+
+    if (quickFacts.length) {
+      const factsDl = document.createElement("dl");
+      factsDl.className = "about-hero__facts";
+      factsDl.innerHTML = quickFacts
+        .map(
+          (f) =>
+            `<div class="about-hero__fact">` +
+            `<dt>${escapeHtml(f.label)}</dt>` +
+            `<dd>${escapeHtml(f.value)}</dd>` +
+            `</div>`
+        )
+        .join("");
+      aboutHeroBody.appendChild(factsDl);
+    }
+
+    const heroActions = document.createElement("div");
+    heroActions.className = "about-hero__actions";
+
+    const viewProjectsBtn = document.createElement("a");
+    viewProjectsBtn.className = "btn btn--primary";
+    viewProjectsBtn.href = "#/projects";
+    viewProjectsBtn.innerHTML = `ดูผลงานทั้งหมด <span class="btn__arrow" aria-hidden="true">→</span>`;
+    heroActions.appendChild(viewProjectsBtn);
+
+    const contactJumpBtn = document.createElement("button");
+    contactJumpBtn.type = "button";
+    contactJumpBtn.className = "btn btn--secondary";
+    contactJumpBtn.textContent = "ติดต่อ & ลิงก์";
+    contactJumpBtn.addEventListener("click", () => {
+      if (contactPanel) {
+        contactPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+    heroActions.appendChild(contactJumpBtn);
+
+    if (!isTodo(profile.resume)) {
+      const viewResume = document.createElement("a");
+      viewResume.className = "btn btn--secondary";
+      viewResume.href = toRelativeAsset(profile.resume);
+      viewResume.target = "_blank";
+      viewResume.rel = "noopener noreferrer";
+      viewResume.dataset.mascotHover = "resume";
+      viewResume.textContent = "View Resume PDF ↗";
+      heroActions.appendChild(viewResume);
+
+      const dlResume = document.createElement("a");
+      dlResume.className = "btn btn--ghost";
+      dlResume.href = toRelativeAsset(profile.resume);
+      dlResume.setAttribute("download", "weerapat-loungthong-resume.pdf");
+      dlResume.dataset.mascotHover = "resume";
+      dlResume.textContent = "Download PDF";
+      heroActions.appendChild(dlResume);
+    }
+
+    aboutHeroBody.appendChild(heroActions);
+    aboutHero.appendChild(aboutHeroBody);
+    section.appendChild(aboutHero);
 
     // Availability Block
-    const avail = profile.availability;
-    if (avail && typeof avail === "object") {
+    if (profile.availability && typeof profile.availability === "object") {
       const availPanel = document.createElement("div");
       availPanel.className = "availability-banner hud-card";
 
       const statusText = [avail.status, avail.statusTh].filter((v) => !isTodo(v)).join(" · ");
       const typeText = [avail.type, avail.typeTh].filter((v) => !isTodo(v)).join(" · ");
       const periodText = isTodo(avail.period) ? "TBD" : avail.period;
-      const workModeList = Array.isArray(avail.workMode)
-        ? avail.workMode.filter((m) => !isTodo(m))
-        : [];
       const workModeText = workModeList.join(" · ");
       const locationText = !isTodo(avail.location) ? avail.location : "";
 
@@ -2190,13 +2488,9 @@
     bioPanel.className = "about-panel hud-card";
     const bioLines = (profile.bio || profile.intro || []).filter((p) => !isTodo(p));
     const bioParagraphs = bioLines.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
-    const philosophyHtml = !isTodo(profile.philosophy)
-      ? `<blockquote class="about-philosophy">${escapeHtml(profile.philosophy)}</blockquote>`
-      : "";
 
     let eduHtml = "";
-    const edu = profile.education;
-    if (edu && typeof edu === "object") {
+    if (profile.education && typeof profile.education === "object") {
       const uniParts = [edu.university, edu.universityTh].filter((v) => !isTodo(v));
       const majorParts = [edu.major, edu.majorTh].filter((v) => !isTodo(v));
       const metaParts = [
@@ -2247,36 +2541,12 @@
 
     bioPanel.innerHTML =
       `<h2 class="about-panel__title">Profile &amp; Education</h2>` +
-      (philosophyHtml || bioParagraphs
-        ? `<div class="about-bio">${philosophyHtml}${bioParagraphs}</div>`
+      (bioParagraphs
+        ? `<div class="about-bio">${bioParagraphs}</div>`
         : "") +
       eduHtml +
       langsHtml +
       favHtml;
-
-    if (!isTodo(profile.resume)) {
-      const resumeActions = document.createElement("div");
-      resumeActions.className = "resume-actions";
-
-      const viewResume = document.createElement("a");
-      viewResume.className = "btn btn--primary";
-      viewResume.href = toRelativeAsset(profile.resume);
-      viewResume.target = "_blank";
-      viewResume.rel = "noopener noreferrer";
-      viewResume.dataset.mascotHover = "resume";
-      viewResume.textContent = "View Resume PDF";
-
-      const dlResume = document.createElement("a");
-      dlResume.className = "btn btn--secondary";
-      dlResume.href = toRelativeAsset(profile.resume);
-      dlResume.setAttribute("download", "weerapat-loungthong-resume.pdf");
-      dlResume.dataset.mascotHover = "resume";
-      dlResume.textContent = "Download PDF";
-
-      resumeActions.appendChild(viewResume);
-      resumeActions.appendChild(dlResume);
-      bioPanel.appendChild(resumeActions);
-    }
 
     const awardsPanel = document.createElement("div");
     awardsPanel.className = "about-panel hud-card";
