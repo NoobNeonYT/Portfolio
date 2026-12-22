@@ -753,9 +753,8 @@
     corners.className = "cb-hero__corners";
     corners.innerHTML =
       `<div class="cb-hero__corner-box">` +
-      `<span class="cb-hero__corner-label">Status &amp; Mod Reach</span>` +
+      `<span class="cb-hero__corner-label">Status</span>` +
       `<span class="cb-hero__corner-value cb-hero__corner-value--green">● ${escapeHtml(avail.statusTh || "เปิดรับฝึกงาน")} · ${escapeHtml(avail.period ? avail.period.split(" ")[0] + "–มิ.ย." : "")}</span>` +
-      `<span class="cb-hero__corner-value"><span data-total-mod-downloads data-dl-suffix="+">${escapeHtml(totalDlStr)}+</span> CurseForge Downloads</span>` +
       `</div>` +
       `<div class="cb-hero__laurels">` +
       `<div class="cb-laurel-badge"><span class="cb-laurel-badge__title">★ 1ST PLACE · ICTJAM 2026</span><span class="cb-laurel-badge__sub">XOII · Solo 48h UE5 Horror</span></div>` +
