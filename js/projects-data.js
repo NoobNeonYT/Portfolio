@@ -1,6 +1,13 @@
 /**
  * Portfolio content data — single source of truth.
  * Edit values here to update projects, links, skills, awards, and profile info.
+ *
+ * Optional fields supported per project by js/app.js:
+ * - media.previewVideo: string ("assets/video/clip.mp4") or { webm, mp4 } for muted autoplay/hover preview
+ * - media.imageFit: "contain" (optional override when a non-standard image should not be cropped)
+ * - media.imagePosition: CSS object-position string (e.g. "center 35%")
+ * - technicalMedia: [{ src, title, caption }] — behind-the-scenes Blueprint / Behavior Tree gallery (opens Lightbox)
+ * - codeSnippets: [{ title, language, file, caption, code }] — dark monospace code blocks with copy button
  */
 window.PORTFOLIO_DATA = {
   profile: {
@@ -45,6 +52,7 @@ window.PORTFOLIO_DATA = {
     philosophy: "ปลายทางอาจเป็นแค่เหตุผลให้ออกเรือ แต่สิ่งที่หล่อหลอมเราจริงๆ คือพายุระหว่างทาง",
     favoriteGames: [],
     enginesHighlight: ["Unreal Engine 5", "Unity", "Roblox Studio"],
+    heroVideo: "assets/video/PortfolioClip.mp4", // วางคลิปที่ assets/video/hero-loop.mp4 แล้วใส่ path ตรงนี้
     resume: "", // เมื่อพร้อมใส่ไฟล์ ให้วางไว้ที่ assets/docs/weerapat-loungthong-resume.pdf แล้วกรอก path ตรงนี้
     email: "chalalaija123@gmail.com",
     socials: {
@@ -61,15 +69,19 @@ window.PORTFOLIO_DATA = {
   categories: {
     unreal: {
       title: "Unreal Engine",
-      desc: "โปรเจกต์ที่ลงมือทำจริง เน้นวางระบบ Gameplay กับ Trigger และคุมบรรยากาศ"
-    },
-    minecraft: {
-      title: "Minecraft Mods",
-      desc: "ม็อด Minecraft 1.20.1 Forge ที่ทำคนเดียวทุกตัว ยอดโหลดรวมกว่า 32,000 ครั้ง"
+      desc: "โปรเจกต์เกมและระบบ AI บน Unreal Engine 5"
     },
     unity: {
       title: "Unity",
-      desc: "งานที่ทำด้วย Unity และ C#"
+      desc: "โปรเจกต์เกม 2D และ Game Jam ด้วย Unity และ C#"
+    },
+    minecraft: {
+      title: "Minecraft Mods",
+      desc: "ม็อด Minecraft 1.20.1 Forge ที่พัฒนาคนเดียวทั้งหมด"
+    },
+    tools: {
+      title: "Tools & Bots",
+      desc: "เครื่องมือ บอท Discord และระบบอัตโนมัติ"
     }
   },
 
@@ -77,14 +89,106 @@ window.PORTFOLIO_DATA = {
 
   projects: [
     {
-      id: "xo2",
+      id: "this-order",
       category: "unreal",
       tier: "flagship",
       featured: true,
       featuredOrder: 1,
       flagship: true,
-      flagshipLabel: "ผลงานเด่นอันดับ 1 · ชิ้นที่ภูมิใจที่สุด",
-      priority: "high",
+      flagshipLabel: "งานที่ตรงสายผมที่สุด",
+      title: "This Order",
+      year: "2026",
+      status: "ทำเสร็จแล้ว (เวอร์ชันส่งงาน)",
+      event: "งานวิชาออกแบบเกม 3D · ได้คะแนนเต็ม",
+      roles: ["AI & Gameplay Programmer", "Multiplayer / Replication", "Team of 5", "ได้คะแนนเต็ม"],
+      tech: ["Unreal Engine 5", "Blueprint", "Behavior Tree", "Blackboard", "Enhanced Input", "Multiplayer", "PC (Windows)"],
+      teamSize: "5 คน",
+      summary:
+          "เกมล้อมเมืองแบบออนไลน์ PvP ทีมละ 3 คน ที่ผมทำระบบ AI ทหารและระบบออนไลน์ ให้ผู้เล่นลงไปสู้ในสนามพร้อมสั่งกองทหาร AI ยึดธงและเก็บแต้มแข่งกับอีกทีม งานวิชาออกแบบเกม 3D ทีม 5 คน ได้คะแนนเต็ม",
+      synopsis:
+          "เกมล้อมเมืองแบบออนไลน์ PvP ทีมละ 3 คน บน PC (Windows) ผู้เล่นสามารถลงไปสู้เองในสนามพร้อมสั่งกองทหาร AI ไปพร้อมกันได้ เพื่อยึดธงและเก็บแต้มแข่งกับอีกทีม แรงบันดาลใจมาจาก Mount & Blade II: Bannerlord ส่วนระบบทั้งหมดในเกมทีมผมช่วยกันออกแบบกันเอง เป็นงานวิชาออกแบบเกม 3D ที่ทำกัน 5 คน และได้คะแนนเต็ม",
+      whatIDid: [
+        "ทำระบบ AI ทหารทั้งหมด ทั้งการวาง Blackboard, การรับคำสั่งจากผู้เล่น และการจัดขบวนทัพ",
+        "ทำระบบนับเวลาในเกม",
+        "ทำระบบออนไลน์ และการส่งข้อมูลระหว่าง Server กับ Client",
+        "ทำ Flow ก่อนเข้ารบ ตั้งแต่หน้าเลือกกองทหาร, เลือกจุดเกิด ไปจนถึงการส่งข้อมูลข้ามฉาก"
+      ],
+      highlights: [
+        "**สั่งทัพแบบเรียลไทม์:** กด X เพื่อจัดทัพ (กดค้างเพื่อเล็งจุดไกล), กด C ให้เดินตาม และกด V ให้บุกอิสระ โดย PlayerController รับปุ่มผ่าน Enhanced Input แล้วยิง Event Dispatcher (OnCommandIssued) ไปสองทาง ทางแรกไปไฮไลต์ไอคอนใน WBP_CommandUI ส่วนอีกทางไปอัปเดต CommandState กับ TargetLocation ใน Blackboard ฝั่ง Behavior Tree ตั้ง Observer aborts: Self ไว้ จึงตัดพฤติกรรมเดิมแล้วทำตามคำสั่งใหม่ทันทีโดยไม่ต้องเช็กค่าทุกเฟรมด้วย Tick",
+        "**จัดขบวนทัพอัตโนมัติ:** ฟังก์ชัน CalculateFormationOffset ที่ผมเขียนเอง รับค่า SquadSize กับ Spacing แล้วใช้ Sqrt, Ceil, การหารจำนวนเต็ม และ Modulo คำนวณจำนวนแถวกับคอลัมน์ จากนั้นจัดตำแหน่งให้สมมาตรซ้ายขวา (Spartan 20 นาย = 5×4, HolyKnight 36 นาย = 6×6, Sniper 4 นาย = 2×2)",
+        "**ทหารคลาสเดียวใช้ได้ทุกยุค:** BP_UnitCharacter รับชื่อยูนิตผ่าน Expose on Spawn แล้วดึงสเตตัสของตัวเองจาก DT_UnitStats ส่วนค่าที่ผู้เล่นเลือกก่อนรบเก็บไว้ใน GameInstance ซึ่งไม่ถูกล้างตอนเปลี่ยนด่าน แล้ว GameMode ดึงมาใช้ตามลำดับ Pre-Battle → Cinematic → Battle"
+      ],
+      technicalMedia: [
+        {
+          src: "assets/img/Code/ThisOrder/คำนวนการจัดจุดยืนกองทัพ.png",
+          title: "Blueprint คำนวณการจัดขบวนทัพ",
+          caption: "กราฟ Blueprint คำนวณตำแหน่งยืนของทหารแต่ละนายในขบวนทัพจากจำนวนยูนิตและระยะห่าง (Spacing)"
+        },
+        {
+          src: "assets/img/Code/ThisOrder/ฟังก์ชันและบลูปริ้นท์การควาบคุมThisOrder.png",
+          title: "Blueprint ฟังก์ชันและระบบควบคุม AI ทหาร",
+          caption: "โครงสร้างฟังก์ชันและกราฟ Blueprint สำหรับควบคุมการทำงานและการสั่งการกองทหาร AI ในเกม This Order"
+        }
+      ],
+      challenges: [
+        "ขอบเขตงานใหญ่เกินทั้งทีมและเวลาที่มี ต้นเหตุคือวางแผนไม่ดีตั้งแต่แรก",
+        "เคยเขียนคัตซีนกับ UI ไว้ใน GameMode ซึ่งรันบน Server อย่างเดียว ฝั่ง Client เลยไม่เห็นอะไรและเมาส์ค้าง ผมแก้โดยย้ายไปใช้ GameState คู่กับ RepNotify",
+        "บางจุดใช้ Replicate ธรรมดาทั้งที่ควรใช้ RepNotify ทำให้ค่าไปถึง Client แต่ไม่มีอะไรทำงานตามมา",
+        "ในฟังก์ชันจัดทัพเคยลืมเสียบพิน Index ทำให้ทหารทุกนายได้ตำแหน่งเดียวกันหมด",
+        "TakeDamage เคยไปลด MaxHP ตรงๆ เลยต้องแยก HP ปัจจุบันออกจาก MaxHP",
+        "สร้างตัวแปรซ้ำกันจนหยิบผิดตัวไปใช้",
+        "ปัญหาหลัง Build: บางครั้งยูนิตไม่เกิดตามจุดเกิด, ไม่เกิดพร้อมผู้เล่น หรือเดินและสั่งทัพไม่ได้ ทั้งที่ใน Editor เล่นได้ปกติ ผมกับโปรแกรมเมอร์อีกคนผลัดกันไล่แก้ประมาณ 2 วันจนกลับมาใช้ได้"
+      ],
+      storyPhases: [
+        {
+          kicker: "ส่วนที่ 1 · เวอร์ชันส่งงาน",
+          title: "ส่งงานวิชาออกแบบเกม 3D (ได้คะแนนเต็ม)",
+          points: [
+            "พัฒนาเกมล้อมเมือง PvP ออนไลน์ทีมละ 3 คน บน PC (Windows) ร่วมกับทีม 5 คน",
+            "ทำระบบ AI ทหาร, การสั่งทัพแบบเรียลไทม์, การจัดขบวนทัพอัตโนมัติ, ระบบนับเวลา, ระบบออนไลน์ และ Flow ก่อนเข้ารบจนเล่นได้จริง",
+            "ไล่แก้ปัญหาฝั่ง Server กับ Client รวมถึงบั๊กหลัง Build ร่วมกับโปรแกรมเมอร์อีกคนประมาณ 2 วันจนใช้งานได้"
+          ]
+        },
+        {
+          kicker: "ส่วนที่ 2 · ถ้าได้ทำต่อ (ออกแบบไว้ ยังไม่ได้ทำ)",
+          title: "ระบบที่วางแผนไว้สำหรับการพัฒนาต่อ",
+          points: [
+            "เพิ่ม Hunter AI ที่มาเป็นระลอกเพื่อกดดันผู้เล่นสายตั้งแคมป์หรือยิงไกล คู่กับ Anchor AI ที่ตั้งทัพเฝ้าจุดสำคัญ",
+            "เพิ่มระบบถอยร่น เมื่อเรียกทัพใหม่ที่จุดเติมเสบียง กองเก่าจะเลิกสู้ วิ่งออกจากจุดปะทะ แล้วหายไปตาม FleeDuration เพื่อคืนทรัพยากรเครื่อง",
+            "ย้ายข้อมูลที่ผู้เล่นเลือกจาก GameInstance ไปไว้ที่ PlayerState เพราะ GameInstance ไม่ Replicate ข้ามเครื่อง",
+            "เปลี่ยนจุดที่ตอนนี้แก้ขัดด้วย Delay 0.2 วินาที ไปใช้ Event OnPostLogin แทน"
+          ]
+        }
+      ],
+      takeaways:
+          "เกมออนไลน์ต้องคิดตั้งแต่แรกว่าโค้ดแต่ละส่วนรันอยู่บนเครื่องไหน ถ้ามาคิดทีหลังแทบต้องรื้อเกือบหมด อีกอย่างคือไอเดียเยอะไม่ใช่ปัญหา แต่ต้องดูด้วยว่าทีมกับเวลาที่มีรับไหวแค่ไหน",
+      media: {
+        youtubeId: "0UIErUUaD3Y",
+        previewVideo: "",
+        youtubeCaption: "คลิปเกมเพลย์ This Order (เวอร์ชันส่งงาน)",
+        image: "assets/img/projects/ThisOrder.png",
+        gallery: [
+          {
+            type: "youtube",
+            youtubeId: "0UIErUUaD3Y",
+            label: "Gameplay",
+            badge: "GAMEPLAY",
+            caption: "คลิปเกมเพลย์ This Order (เวอร์ชันส่งงาน)"
+          }
+        ]
+      }
+    },
+
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    {
+      id: "xo2",
+      category: "unreal",
+      tier: "flagship",
+      featured: true,
+      featuredOrder: 2,
+      flagship: true,
+      flagshipLabel: "รางวัลอันดับ 1 · ICTJam 2026",
       title: "XOII (หอ 2)",
       year: "2026",
       status: "In Development for Steam (เป้าต้นปี 2027)",
@@ -139,6 +243,7 @@ window.PORTFOLIO_DATA = {
       ],
       media: {
         youtubeId: "-Sa64yMsRIU",
+        previewVideo: "", // วางคลิปที่ assets/video/xo2-preview.mp4 แล้วใส่ path ตรงนี้
         youtubeCaption: "Gameplay: เวอร์ชัน Game Jam 48 ชั่วโมง (คลิปเต็ม 7 นาที ตั้งแต่เริ่มจนจบเกม)",
         shortsId: "5vBscg22vjI",
         shortsCaption: "Winning Moment: บรรยากาศตอนประกาศรางวัลอันดับ 1 (เพื่อนถ่ายให้)",
@@ -174,10 +279,8 @@ window.PORTFOLIO_DATA = {
       category: "unity",
       tier: "pinned",
       featured: true,
-      featuredOrder: 2,
+      featuredOrder: 3,
       flagship: false,
-      pinnedLabel: "PINNED PROJECT · โปรเจกต์ปักหมุด",
-      priority: "normal",
       title: "SplashX",
       year: "2025",
       status: "ทำเสร็จแล้ว",
@@ -207,6 +310,7 @@ window.PORTFOLIO_DATA = {
       takeaways: "งานนี้สอนให้รู้เลยว่าวางแผนก่อนลงมือสำคัญกว่าที่คิด ทุกวันนี้ก่อนเริ่มเขียนระบบไหน ผมจะไล่คิดก่อนว่าตรงไหนพังได้บ้าง ทั้งเคสที่พอเดาได้กับเคสที่ไม่คาดคิด พอได้ไล่แก้บั๊กทั้งโปรเจกต์ก็มองปัญหาเป็นระบบขึ้น รู้ว่าจะเขียนโค้ดยังไงให้บั๊กเกิดน้อยตั้งแต่แรก ส่วนตอนเป็น PM ครั้งแรกก็เข้าใจเลยว่าทำงานเป็นทีมไม่ได้จบแค่แบ่งงานเสร็จ แต่ต้องคอยตามดูด้วยว่าแต่ละส่วนเดินไปถึงไหนแล้ว",
       media: {
         youtubeId: "Fdgym5LvXF0",
+        previewVideo: "", // วางคลิปที่ assets/video/splashx-preview.mp4 แล้วใส่ path ตรงนี้
         youtubeCaption: "ตัวอย่างเกม (Trailer)",
         image: "assets/img/projects/splashx.png",
         gallery: [
@@ -231,10 +335,8 @@ window.PORTFOLIO_DATA = {
       category: "unity",
       tier: "pinned",
       featured: true,
-      featuredOrder: 3,
+      featuredOrder: 4,
       flagship: false,
-      pinnedLabel: "PINNED PROJECT · โปรเจกต์ปักหมุด",
-      priority: "normal",
       title: "my PET is A VERY VERY normal pet",
       year: "2025",
       status: "ทำเสร็จแล้ว",
@@ -430,7 +532,7 @@ window.PORTFOLIO_DATA = {
       teamSize: "1 คน",
       stats: { downloads: 6388 },
       curseforgeSlug: "craftable-arcane-essence",
-      summary: "ส่วนเสริมของ Iron's Spells 'n Spellbooks ที่เพิ่มสูตรคราฟต์ Arcane Essence จาก Lapis Lazuli คู่กับ Amethyst Shard หรือ Diamond ทำด้วย JSON ล้วน เป็นม็อดเล็กๆ แต่ยอดโหลดสูงเป็นอันดับ 2 ของผม",
+      summary: "ส่วนเสริมของ Iron's Spells 'n Spellbooks ที่เพิ่มสูตรคราฟต์ Arcane Essence จาก Lapis Lazuli คู่กับ Amethyst Shard หรือ Diamond ทำด้วย JSON ล้วน เป็นม็อดเล็กๆ แต่ยอดโหลดสูงติดอันดับ Top 3 ของผม",
       media: { image: "assets/img/thumbnail/arcaneessence.png" },
       links: [
         { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/craftable-arcane-essence" }
@@ -548,10 +650,8 @@ window.PORTFOLIO_DATA = {
       category: "unreal",
       tier: "pinned",
       featured: true,
-      featuredOrder: 4,
+      featuredOrder: 5,
       flagship: false,
-      pinnedLabel: "PINNED PROJECT · โปรเจกต์ปักหมุด",
-      priority: "normal",
       title: "AI สำหรับเกม",
       year: "2025",
       status: "ส่งงานแล้ว · ได้ 18/20 คะแนน",
@@ -579,6 +679,7 @@ window.PORTFOLIO_DATA = {
       takeaways: "ได้ 18 เต็ม 20 คะแนน อาจารย์ชมแต่ก็มีบางจุดที่ยังพลาดอยู่ สิ่งที่ได้มากกว่าคะแนนคือผมเขียน Blueprint คล่องขึ้นเยอะและใช้ Behavior Tree เป็นจริงๆ และงานสาย AI กับ NPC ก็เป็นทางที่อยากไปต่ออยู่แล้วด้วย",
       media: {
         youtubeId: "wkVSISHK7nA",
+        previewVideo: "", // วางคลิปที่ assets/video/ai-game-preview.mp4 แล้วใส่ path ตรงนี้
         youtubeCaption: "ส่วนงานเดี่ยว: AI สายแทงค์ใช้หมัด คุมด้วย Behavior Tree",
         image: "assets/img/projects/ai-game.webp",
         gallery: [
