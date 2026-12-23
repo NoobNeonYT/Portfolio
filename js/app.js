@@ -22,6 +22,82 @@
   const CF_CACHE_PREFIX = "webport_cf_dl_";
   const CF_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
   const CF_FETCH_TIMEOUT_MS = 6000;
+  const LANG_STORAGE_KEY = "webport_lang";
+  let currentLang = getInitialLang();
+
+  /* ========================================================================
+     i18n Helpers
+     ======================================================================== */
+
+  function normalizeLang(val) {
+    const s = String(val || "").toLowerCase().trim();
+    return s === "en" ? "en" : s === "th" ? "th" : null;
+  }
+
+  function getInitialLang() {
+    try {
+      const searchParams = new URLSearchParams(window.location.search || "");
+      const fromSearch = normalizeLang(searchParams.get("lang"));
+      if (fromSearch) return fromSearch;
+      const hash = window.location.hash || "";
+      const qIdx = hash.indexOf("?");
+      if (qIdx >= 0) {
+        const fromHash = normalizeLang(new URLSearchParams(hash.slice(qIdx + 1)).get("lang"));
+        if (fromHash) return fromHash;
+      }
+      const saved = normalizeLang(window.localStorage.getItem(LANG_STORAGE_KEY));
+      if (saved) return saved;
+    } catch (_err) { /* ignore */ }
+    return "th";
+  }
+
+  function t(key, vars) {
+    const dicts = window.PORTFOLIO_UI || {};
+    const active = dicts[currentLang] || dicts.th || {};
+    const fallback = dicts.th || {};
+    let str = active[key] !== undefined ? active[key] : (fallback[key] !== undefined ? fallback[key] : key);
+    if (vars && typeof str === "string") {
+      Object.keys(vars).forEach((k) => {
+        str = str.replace(new RegExp(`\\{${k}\\}`, "g"), String(vars[k]));
+      });
+    }
+    return str;
+  }
+
+  function getData() {
+    if (typeof window.getLocalizedPortfolioData === "function") {
+      return window.getLocalizedPortfolioData(currentLang);
+    }
+    return window.PORTFOLIO_DATA;
+  }
+
+  function updateStaticChrome() {
+    document.documentElement.lang = currentLang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    const nav = document.querySelector(".site-nav");
+    if (nav) nav.setAttribute("aria-label", t("navAria"));
+    const lb = document.getElementById("lightbox-root");
+    if (lb) lb.setAttribute("aria-label", t("lightboxAria"));
+    const vm = document.getElementById("video-modal-root");
+    if (vm) vm.setAttribute("aria-label", t("videoModalAria"));
+  }
+
+  function setLanguage(lang) {
+    const next = normalizeLang(lang) || "th";
+    if (next === currentLang) return;
+    currentLang = next;
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, next);
+    } catch (_err) { /* ignore */ }
+    const data = getData();
+    updateStaticChrome();
+    renderHeaderRight(data);
+    renderAbout(document.getElementById("route-about"), data);
+    renderFooter(data);
+    applyRoute(false, { preserveScroll: true });
+  }
 
   const BRAND_LABELS = {
     github: "GitHub",
@@ -129,8 +205,8 @@
     const numMatch = str.match(/^(\d+)(?:\s*คน)?$/);
     if (numMatch) {
       const n = Number(numMatch[1]);
-      if (n === 1) return "Solo";
-      if (Number.isFinite(n)) return `ทีม ${n} คน`;
+      if (n === 1) return t("teamSolo");
+      if (Number.isFinite(n)) return t("teamFormat", { n });
     }
     return str;
   }
@@ -200,7 +276,7 @@
         copied = false;
       }
     }
-    showToast(copied ? (toastMessage || "คัดลอกแล้ว") : "คัดลอกไม่สำเร็จ");
+    showToast(copied ? (toastMessage || t("copiedDefault")) : t("copyFailed"));
     return copied;
   }
 
@@ -229,7 +305,7 @@
       return;
     }
 
-    root.innerHTML = `<div class="lightbox__controls"><button type="button" class="lightbox__btn" data-vm-close aria-label="ปิดวิดีโอ">×</button></div>`;
+    root.innerHTML = `<div class="lightbox__controls"><button type="button" class="lightbox__btn" data-vm-close aria-label="${escapeHtml(t("closeVideo"))}">×</button></div>`;
     root.appendChild(inner);
     root.hidden = false;
 
@@ -253,10 +329,10 @@
     const item = activeLightboxItems[activeLightboxIndex];
     const hasMulti = activeLightboxItems.length > 1;
     root.innerHTML =
-      `<div class="lightbox__controls"><button type="button" class="lightbox__btn" data-lb-close aria-label="ปิด">×</button></div>` +
+      `<div class="lightbox__controls"><button type="button" class="lightbox__btn" data-lb-close aria-label="${escapeHtml(t("close"))}">×</button></div>` +
       (hasMulti
-        ? `<button type="button" class="lightbox__btn lightbox__nav-btn lightbox__nav-btn--prev" data-lb-prev aria-label="ก่อนหน้า">‹</button>` +
-          `<button type="button" class="lightbox__btn lightbox__nav-btn lightbox__nav-btn--next" data-lb-next aria-label="ถัดไป">›</button>`
+        ? `<button type="button" class="lightbox__btn lightbox__nav-btn lightbox__nav-btn--prev" data-lb-prev aria-label="${escapeHtml(t("prev"))}">‹</button>` +
+          `<button type="button" class="lightbox__btn lightbox__nav-btn lightbox__nav-btn--next" data-lb-next aria-label="${escapeHtml(t("next"))}">›</button>`
         : "") +
       `<div class="lightbox__dialog" role="document">` +
       `<img class="lightbox__img" src="${escapeHtml(toRelativeAsset(item.src))}" alt="${escapeHtml(item.title || item.caption || "Technical image")}">` +
@@ -377,7 +453,7 @@
     const total = await fetchCurseForgeDownloads(slug);
     if (typeof total === "number") {
       const formatted = formatDownloadCount(total);
-      valueEl.textContent = opts.withSuffix ? `${formatted} ดาวน์โหลด` : formatted;
+      valueEl.textContent = opts.withSuffix ? `${formatted} ${t("downloadsSuffix")}` : formatted;
       if (containerEl) containerEl.hidden = false;
       if (opts.stripEl) opts.stripEl.hidden = false;
       if (opts.projectId && modDownloadsMap.has(opts.projectId) && modDownloadsMap.get(opts.projectId) !== total) {
@@ -466,10 +542,10 @@
     if (tech && tech.length) {
       const row = document.createElement("div");
       row.className = "badge-row";
-      tech.forEach((t) => {
+      tech.forEach((techItem) => {
         const span = document.createElement("span");
         span.className = "tech-chip";
-        span.textContent = t;
+        span.textContent = techItem;
         row.appendChild(span);
       });
       frag.appendChild(row);
@@ -487,7 +563,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "yt-facade";
-      btn.setAttribute("aria-label", options.ariaLabel || `เล่นวิดีโอ ${project.title}`);
+      btn.setAttribute("aria-label", options.ariaLabel || t("playVideoAria", { title: project.title }));
 
       const thumb = document.createElement("img");
       thumb.className = "media-box__img";
@@ -537,13 +613,13 @@
     figure.className = "portrait-frame";
     const media = document.createElement("div");
     media.className = "portrait-frame__media";
-    const nameTh = getProfileName(profile, "th") || "Save";
+    const nameForAlt = getProfileName(profile, currentLang) || "Save";
 
     if (profile && !isTodo(profile.avatar)) {
       const img = document.createElement("img");
       img.className = "portrait-frame__img";
       img.src = toRelativeAsset(profile.avatar);
-      img.alt = `ภาพถ่ายของ ${nameTh}`;
+      img.alt = t("portraitAlt", { name: nameForAlt });
       media.appendChild(img);
 
       if (!isTodo(profile.avatarHover)) {
@@ -603,12 +679,30 @@
     const avail = profile.availability || {};
     slot.innerHTML = "";
 
-    if (!isTodo(avail.statusTh)) {
+    const statusText = currentLang === "en"
+      ? (avail.status || t("statusOpen"))
+      : (avail.statusTh || t("statusOpen"));
+    if (!isTodo(statusText)) {
       const st = document.createElement("span");
       st.className = "cb-header-status";
-      st.innerHTML = `<span class="cb-header-status__dot" aria-hidden="true"></span>${escapeHtml(avail.statusTh)}`;
+      st.innerHTML = `<span class="cb-header-status__dot" aria-hidden="true"></span>${escapeHtml(statusText)}`;
       slot.appendChild(st);
     }
+
+    const langSwitch = document.createElement("div");
+    langSwitch.className = "cb-lang-switch";
+    langSwitch.setAttribute("role", "group");
+    langSwitch.setAttribute("aria-label", t("langSwitchAria"));
+    ["th", "en"].forEach((code) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `cb-lang-switch__btn${currentLang === code ? " is-active" : ""}`;
+      btn.textContent = code.toUpperCase();
+      btn.setAttribute("aria-pressed", currentLang === code ? "true" : "false");
+      btn.addEventListener("click", () => setLanguage(code));
+      langSwitch.appendChild(btn);
+    });
+    slot.appendChild(langSwitch);
 
     if (profile.socials && !isTodo(profile.socials.github)) {
       const gh = document.createElement("a");
@@ -676,7 +770,7 @@
     // ---------- BAND 1: Full-Bleed Hero PV Area ----------
     const hero = document.createElement("section");
     hero.className = "cb-hero";
-    hero.setAttribute("aria-label", "หน้าแนะนำตัวและผลงานหลัก");
+    hero.setAttribute("aria-label", t("heroAria"));
 
     const heroBg = document.createElement("div");
     heroBg.className = "cb-hero__bg";
@@ -749,31 +843,43 @@
     }
 
     // Top Corner Widgets
+    const statusCornerText = currentLang === "en"
+      ? (avail.status || t("statusOpen"))
+      : (avail.statusTh || t("statusOpen"));
     const corners = document.createElement("div");
     corners.className = "cb-hero__corners";
     corners.innerHTML =
       `<div class="cb-hero__corner-box">` +
-      `<span class="cb-hero__corner-label">Status</span>` +
-      `<span class="cb-hero__corner-value cb-hero__corner-value--green">● ${escapeHtml(avail.statusTh || "เปิดรับฝึกงาน")} · ${escapeHtml(avail.period ? avail.period.split(" ")[0] + "–มิ.ย." : "")}</span>` +
+      `<span class="cb-hero__corner-label">${escapeHtml(t("statusLabel"))}</span>` +
+      `<span class="cb-hero__corner-value cb-hero__corner-value--green">● ${escapeHtml(statusCornerText)} · ${escapeHtml(t("periodShort"))}</span>` +
       `</div>` +
       `<div class="cb-hero__laurels">` +
-      `<div class="cb-laurel-badge"><span class="cb-laurel-badge__title">★ 1ST PLACE · ICTJAM 2026</span><span class="cb-laurel-badge__sub">XOII · Solo 48h UE5 Horror</span></div>` +
-      `<div class="cb-laurel-badge"><span class="cb-laurel-badge__title">STEAM REWORK · 2027</span><span class="cb-laurel-badge__sub">คณะ ICT สนับสนุนพัฒนาต่อลง Steam</span></div>` +
+      `<div class="cb-laurel-badge"><span class="cb-laurel-badge__title">${escapeHtml(t("heroLaurel1Title"))}</span><span class="cb-laurel-badge__sub">${escapeHtml(t("heroLaurel1Sub"))}</span></div>` +
+      `<div class="cb-laurel-badge"><span class="cb-laurel-badge__title">${escapeHtml(t("heroLaurel2Title"))}</span><span class="cb-laurel-badge__sub">${escapeHtml(t("heroLaurel2Sub"))}</span></div>` +
       `</div>`;
     hero.appendChild(corners);
 
-    // Centerpiece Lockup
+    // Centerpiece Lockup (real name & nickname cleanly separated)
+    const identityHtml = currentLang === "th"
+      ? `<span class="cb-hero__identity-item">${escapeHtml(t("heroNameTh"))}</span>` +
+        `<span class="cb-hero__identity-sep" aria-hidden="true">◇</span>` +
+        `<span class="cb-hero__identity-item">${escapeHtml(t("heroNicknameLabel"))}: <strong>${escapeHtml(t("heroNicknameValue"))}</strong></span>`
+      : `<span class="cb-hero__identity-item">${escapeHtml(t("heroNicknameLabel"))}: <strong>${escapeHtml(t("heroNicknameValue"))}</strong></span>` +
+        `<span class="cb-hero__identity-sep" aria-hidden="true">◇</span>` +
+        `<span class="cb-hero__identity-item">${escapeHtml(t("heroAliasLabel"))}: <strong>nloobneon</strong></span>`;
+
     const center = document.createElement("div");
     center.className = "cb-hero__center";
     center.innerHTML =
-      `<span class="cb-hero__kicker">Game Programmer &amp; Game Tester</span>` +
-      `<h1 class="cb-hero__title" tabindex="-1">Weerapat &ldquo;Save&rdquo; Loungthong</h1>` +
-      `<p class="cb-hero__subtitle">นักศึกษา Game Design ม.ศิลปากร · ถนัดระบบ Gameplay, AI / Behavior Tree และการทดสอบเกม (UE5 · Unity · Minecraft Forge)</p>`;
+      `<span class="cb-hero__kicker">${escapeHtml(t("heroKicker"))}</span>` +
+      `<h1 class="cb-hero__title" tabindex="-1">${escapeHtml(getProfileName(profile, "en"))}</h1>` +
+      `<p class="cb-hero__identity">${identityHtml}</p>` +
+      `<p class="cb-hero__subtitle">${escapeHtml(t("heroSubtitle"))}</p>`;
 
     const playBtn = document.createElement("button");
     playBtn.type = "button";
     playBtn.className = "cb-hero__play-ring";
-    playBtn.setAttribute("aria-label", "เล่นวิดีโอเกมเพลย์ XOII");
+    playBtn.setAttribute("aria-label", t("heroWatchAria"));
     playBtn.addEventListener("click", () => {
       if (xo2 && xo2.media && !isTodo(xo2.media.youtubeId)) {
         openVideoModal({ youtubeId: xo2.media.youtubeId, title: `${xo2.title} Gameplay` });
@@ -783,7 +889,7 @@
 
     const playCap = document.createElement("span");
     playCap.className = "cb-hero__play-caption";
-    playCap.textContent = "Watch XOII Gameplay";
+    playCap.textContent = t("heroWatchCaption");
     center.appendChild(playCap);
 
     const divider = document.createElement("div");
@@ -794,9 +900,9 @@
     const actions = document.createElement("div");
     actions.className = "cb-hero__actions";
     actions.innerHTML =
-      `<a class="cb-cta cb-cta--gold" href="#/projects/xo2">ดูผลงานหลัก XOII ▸</a>` +
-      `<a class="cb-cta cb-cta--crimson" href="https://nloobneon.itch.io/xoii" target="_blank" rel="noopener noreferrer">เล่น XOII บน itch.io ↗</a>` +
-      `<a class="cb-cta cb-cta--outline" href="#/about">เกี่ยวกับฉัน</a>`;
+      `<a class="cb-cta cb-cta--gold" href="#/projects/xo2">${escapeHtml(t("heroCtaXo2"))}</a>` +
+      `<a class="cb-cta cb-cta--crimson" href="https://nloobneon.itch.io/xoii" target="_blank" rel="noopener noreferrer">${escapeHtml(t("heroCtaPlayItch"))}</a>` +
+      `<a class="cb-cta cb-cta--outline" href="#/about">${escapeHtml(t("heroCtaAbout"))}</a>`;
     center.appendChild(actions);
 
     hero.appendChild(center);
@@ -818,7 +924,7 @@
       gpBand.id = "cb-gameplay";
       const gpWrap = document.createElement("div");
       gpWrap.className = "cb-wrap";
-      gpWrap.appendChild(createSectionHead("UNIQUE GAMEPLAY", `${showcaseItems.length} SYSTEMS ▸`, "สลับดูระบบเกมเพลย์เด่นแต่ละโปรเจกต์"));
+      gpWrap.appendChild(createSectionHead(t("gpSectionTitle"), t("gpSystemsCount", { n: showcaseItems.length }), t("gpSub")));
 
       const stage = document.createElement("div");
       stage.className = "cb-gameplay__stage";
@@ -847,9 +953,9 @@
         const overlay = document.createElement("div");
         overlay.className = "cb-gameplay__overlay";
         const roleKicker = proj.id === "xo2"
-          ? "PRIDE #1 · 1ST PLACE ICTJAM 2026"
+          ? t("gpPride1")
           : proj.id === "this-order"
-            ? "PRIDE #2 · ARMY COMMAND"
+            ? t("gpPride2")
             : getCategoryLabel(data, proj.category);
 
         overlay.innerHTML =
@@ -862,14 +968,14 @@
         const detailLink = document.createElement("a");
         detailLink.className = "cb-cta cb-cta--gold";
         detailLink.href = `#/projects/${encodeURIComponent(proj.id)}`;
-        detailLink.textContent = "ดูรายละเอียด Case Study ▸";
+        detailLink.textContent = t("gpCtaDetail");
         btns.appendChild(detailLink);
 
         if (proj.media && !isTodo(proj.media.youtubeId)) {
           const watchBtn = document.createElement("button");
           watchBtn.type = "button";
           watchBtn.className = "cb-cta cb-cta--crimson";
-          watchBtn.textContent = "▶ ดูวิดีโอเต็มพร้อมเสียง";
+          watchBtn.textContent = t("gpCtaWatch");
           watchBtn.addEventListener("click", () => {
             openVideoModal({ youtubeId: proj.media.youtubeId, title: `${proj.title} Gameplay` });
           });
@@ -879,10 +985,10 @@
         overlay.appendChild(btns);
         stage.appendChild(overlay);
 
-        tabsBar.querySelectorAll(".cb-gameplay-tab").forEach((t) => {
-          const active = t.dataset.projId === proj.id;
-          t.classList.toggle("is-active", active);
-          t.setAttribute("aria-selected", active ? "true" : "false");
+        tabsBar.querySelectorAll(".cb-gameplay-tab").forEach((tabEl) => {
+          const active = tabEl.dataset.projId === proj.id;
+          tabEl.classList.toggle("is-active", active);
+          tabEl.setAttribute("aria-selected", active ? "true" : "false");
         });
       };
 
@@ -899,7 +1005,7 @@
 
         const meta = document.createElement("div");
         meta.className = "cb-gameplay-tab__meta";
-        const tagText = proj.id === "xo2" ? "UE5 · #1 PRIDE" : proj.id === "this-order" ? "ARMY · #2 PRIDE" : getCategoryLabel(data, proj.category);
+        const tagText = proj.id === "xo2" ? t("gpTagXo2") : proj.id === "this-order" ? t("gpTagOrder") : getCategoryLabel(data, proj.category);
         meta.innerHTML =
           `<span class="cb-gameplay-tab__tag">${escapeHtml(tagText)}</span>` +
           `<span class="cb-gameplay-tab__name">${escapeHtml(proj.title)}</span>`;
@@ -924,7 +1030,7 @@
       featBand.id = "cb-featured";
       const featWrap = document.createElement("div");
       featWrap.className = "cb-wrap";
-      featWrap.appendChild(createSectionHead("FEATURED PROJECTS", `${gameProjects.length} GAMES ▸`, "เกมและระบบหลักจาก Unreal Engine 5 และ Unity"));
+      featWrap.appendChild(createSectionHead(t("featSectionTitle"), t("featGamesCount", { n: gameProjects.length }), t("featSub")));
 
       const grid = document.createElement("div");
       grid.className = "cb-news-grid";
@@ -939,11 +1045,10 @@
         frame.appendChild(createProjectThumbElement(proj, "cb-news-card__img"));
         card.appendChild(frame);
 
-        const isFlagship = getProjectTier(proj) === "flagship";
-        const badgeHtml = isFlagship
-          ? `<span class="cb-news-card__badge-crimson">อันดับ 1</span>`
+        const badgeHtml = proj.id === "xo2"
+          ? `<span class="cb-news-card__badge-crimson">${escapeHtml(t("badgeFirstPlace"))}</span>`
           : proj.id === "this-order"
-            ? `<span class="cb-news-card__badge-crimson">ภูมิใจ #2</span>`
+            ? `<span class="cb-news-card__badge-crimson">${escapeHtml(t("badgeFlagship"))}</span>`
             : "";
 
         const meta = document.createElement("div");
@@ -977,23 +1082,45 @@
     if (thisOrder) {
       const banner = document.createElement("section");
       banner.className = "cb-order-banner";
-      banner.setAttribute("aria-label", "โปรเจกต์ This Order");
+      banner.setAttribute("aria-label", t("orderAria"));
 
       const art = document.createElement("div");
       art.className = "cb-order-banner__art";
       art.appendChild(createProjectThumbElement(thisOrder, "cb-hero__bg-media"));
       banner.appendChild(art);
 
+      const hasOrderVideo = Boolean(thisOrder.media && !isTodo(thisOrder.media.youtubeId));
       const inner = document.createElement("div");
       inner.className = "cb-order-banner__inner";
-      inner.innerHTML =
-        `<div class="cb-order-banner__content">` +
-        `<span class="cb-order-banner__kicker">PRIDE #2 · ARMY COMMAND</span>` +
+      const content = document.createElement("div");
+      content.className = "cb-order-banner__content";
+      content.innerHTML =
+        `<span class="cb-order-banner__kicker">${escapeHtml(t("orderKicker"))}</span>` +
         `<h2 class="cb-order-banner__title">${escapeHtml(thisOrder.title)}</h2>` +
         `<p class="cb-order-banner__desc">${escapeHtml(thisOrder.synopsis || thisOrder.summary || "")}</p>` +
-        `<span class="cb-order-banner__note">● กำลังตัดต่อคลิปเกมเพลย์ตัวอย่าง (รองรับไฟล์ assets/video/this-order.mp4)</span>` +
-        `<a class="cb-cta cb-cta--gold" href="#/projects/this-order">อ่านรายละเอียด This Order ▸</a>` +
-        `</div>`;
+        (!hasOrderVideo ? `<span class="cb-order-banner__note">${escapeHtml(t("orderClipPending"))}</span>` : "");
+
+      const orderBtns = document.createElement("div");
+      orderBtns.className = "cb-order-banner__actions";
+      const orderDetail = document.createElement("a");
+      orderDetail.className = "cb-cta cb-cta--gold";
+      orderDetail.href = "#/projects/this-order";
+      orderDetail.textContent = t("orderCtaDetail");
+      orderBtns.appendChild(orderDetail);
+
+      if (hasOrderVideo) {
+        const orderWatch = document.createElement("button");
+        orderWatch.type = "button";
+        orderWatch.className = "cb-cta cb-cta--crimson";
+        orderWatch.textContent = t("orderCtaWatch");
+        orderWatch.addEventListener("click", () => {
+          openVideoModal({ youtubeId: thisOrder.media.youtubeId, title: `${thisOrder.title} Gameplay` });
+        });
+        orderBtns.appendChild(orderWatch);
+      }
+
+      content.appendChild(orderBtns);
+      inner.appendChild(content);
       banner.appendChild(inner);
       section.appendChild(banner);
     }
@@ -1007,16 +1134,16 @@
       modsWrap.className = "cb-wrap";
       modsWrap.appendChild(
         createSectionHead(
-          "MINECRAFT MODS",
+          t("modsSectionTitle"),
           `<span data-total-mod-downloads data-dl-suffix="+">${escapeHtml(totalDlStr)}+</span> DOWNLOADS`,
-          `Forge 1.20.1 · ครบทั้ง ${mcMods.length} ม็อด (ทำคนเดียวทุกตัว)`
+          t("modsSub", { n: mcMods.length })
         )
       );
 
       if (featuredMods.length) {
         const sub1 = document.createElement("p");
         sub1.className = "cb-mods-sub";
-        sub1.textContent = `Featured Systems · ${featuredMods.length} Mods`;
+        sub1.textContent = t("modsFeaturedSub", { n: featuredMods.length });
         modsWrap.appendChild(sub1);
 
         const fGrid = document.createElement("div");
@@ -1036,16 +1163,16 @@
 
           const head = document.createElement("div");
           head.className = "cb-mod-card__head";
-          const t = document.createElement("h3");
-          t.className = "cb-mod-card__title";
-          t.textContent = mod.title;
-          head.appendChild(t);
+          const titleEl = document.createElement("h3");
+          titleEl.className = "cb-mod-card__title";
+          titleEl.textContent = mod.title;
+          head.appendChild(titleEl);
 
           const dl = document.createElement("span");
           dl.className = "cb-mod-dl";
           const dlVal = document.createElement("span");
           dlVal.textContent = mod.stats && !isTodo(mod.stats.downloads) ? formatDownloadCount(mod.stats.downloads) : "";
-          dl.append(dlVal, " DL");
+          dl.append(dlVal, ` ${t("downloadsShort")}`);
           head.appendChild(dl);
           if (!isTodo(mod.curseforgeSlug)) {
             hydrateCurseForgeDownloads(mod.curseforgeSlug, dlVal, dl, { projectId: mod.id });
@@ -1068,7 +1195,7 @@
       if (otherMods.length) {
         const sub2 = document.createElement("p");
         sub2.className = "cb-mods-sub";
-        sub2.textContent = `Additional Mods · ${otherMods.length} Mods`;
+        sub2.textContent = t("modsOtherSub", { n: otherMods.length });
         modsWrap.appendChild(sub2);
 
         const cGrid = document.createElement("div");
@@ -1092,7 +1219,7 @@
           dl.className = "cb-mod-dl";
           const dlVal = document.createElement("span");
           dlVal.textContent = mod.stats && !isTodo(mod.stats.downloads) ? formatDownloadCount(mod.stats.downloads) : "";
-          dl.append(dlVal, " DL");
+          dl.append(dlVal, ` ${t("downloadsShort")}`);
           if (!isTodo(mod.curseforgeSlug)) {
             hydrateCurseForgeDownloads(mod.curseforgeSlug, dlVal, dl, { projectId: mod.id });
           }
@@ -1137,8 +1264,8 @@
       section.innerHTML =
         `<div class="detail-not-found hud-card">` +
         `<span class="section-header__kicker">404</span>` +
-        `<h1 tabindex="-1">ไม่พบโปรเจกต์ที่ระบุ</h1>` +
-        `<a class="cb-cta cb-cta--gold" href="#/projects">← กลับหน้าหลัก</a>` +
+        `<h1 tabindex="-1">${escapeHtml(t("detailNotFound"))}</h1>` +
+        `<a class="cb-cta cb-cta--gold" href="#/projects">${escapeHtml(t("backHome"))}</a>` +
         `</div>`;
       return;
     }
@@ -1149,9 +1276,9 @@
     const topBar = document.createElement("div");
     topBar.className = "detail-topbar";
     topBar.innerHTML =
-      `<a class="btn btn--secondary" href="#/projects">← กลับหน้าหลัก</a>` +
+      `<a class="btn btn--secondary" href="#/projects">${escapeHtml(t("backHome"))}</a>` +
       `<nav class="detail-breadcrumb" aria-label="Breadcrumb">` +
-      `<a href="#/projects">หน้าหลัก</a><span>/</span><span>${escapeHtml(catLabel)}</span><span>/</span><span>${escapeHtml(project.title)}</span>` +
+      `<a href="#/projects">${escapeHtml(t("breadcrumbHome"))}</a><span>/</span><span>${escapeHtml(catLabel)}</span><span>/</span><span>${escapeHtml(project.title)}</span>` +
       `</nav>`;
     section.appendChild(topBar);
 
@@ -1160,9 +1287,9 @@
     heroCard.innerHTML =
       `<div class="detail-hero__top-badges">` +
       (tier === "flagship"
-        ? `<span class="tier-badge tier-badge--flagship">${escapeHtml(project.flagshipLabel || "อันดับ 1")}</span>`
+        ? `<span class="tier-badge tier-badge--flagship">${escapeHtml(project.flagshipLabel || (project.id === "this-order" ? t("badgeFlagship") : t("badgeFirstPlace")))}</span>`
         : tier === "pinned"
-          ? `<span class="tier-badge tier-badge--pinned">${project.id === "this-order" ? "ภูมิใจ #2" : "ปักหมุด"}</span>`
+          ? `<span class="tier-badge tier-badge--pinned">${escapeHtml(project.id === "this-order" ? t("badgeFlagship") : t("badgePinned"))}</span>`
           : "") +
       `<span class="category-pill">${escapeHtml(catLabel)}</span>` +
       (!isTodo(project.status) ? `<span class="flagship-card__status">${escapeHtml(project.status)}${!isTodo(project.year) ? ` · ${escapeHtml(project.year)}` : ""}</span>` : "") +
@@ -1181,10 +1308,10 @@
     heroCard.appendChild(tagsWrap);
 
     const metaItems = [
-      !isTodo(project.teamSize) ? { label: "ขนาดทีม", value: formatTeamSize(project.teamSize) } : null,
-      !isTodo(project.event) ? { label: "บริบท / งานที่ส่ง", value: project.event } : null,
-      !isTodo(project.award) ? { label: "รางวัล", value: project.award } : { label: "หมวดหมู่", value: catLabel },
-      !isTodo(project.status) ? { label: "สถานะ", value: project.status } : null
+      !isTodo(project.teamSize) ? { label: t("metaTeam"), value: formatTeamSize(project.teamSize) } : null,
+      !isTodo(project.event) ? { label: t("metaContext"), value: project.event } : null,
+      !isTodo(project.award) ? { label: t("metaAward"), value: project.award } : { label: t("metaCategory"), value: catLabel },
+      !isTodo(project.status) ? { label: t("metaStatus"), value: project.status } : null
     ].filter(Boolean);
     if (metaItems.length) {
       const mg = document.createElement("div");
@@ -1210,8 +1337,8 @@
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
     copyBtn.className = "btn btn--ghost";
-    copyBtn.textContent = "คัดลอกลิงก์โปรเจกต์";
-    copyBtn.addEventListener("click", () => copyToClipboard(window.location.href, "คัดลอกลิงก์โปรเจกต์แล้ว"));
+    copyBtn.textContent = t("copyProjectLink");
+    copyBtn.addEventListener("click", () => copyToClipboard(window.location.href, t("copiedProjectLink")));
     actionRow.appendChild(copyBtn);
     heroCard.appendChild(actionRow);
     section.appendChild(heroCard);
@@ -1265,7 +1392,7 @@
       item.className = "stats-strip__item";
       const dlVal = document.createElement("span");
       dlVal.className = "stats-strip__value";
-      dlVal.textContent = `${formatDownloadCount(project.stats.downloads)} ดาวน์โหลด`;
+      dlVal.textContent = `${formatDownloadCount(project.stats.downloads)} ${t("downloadsSuffix")}`;
       item.innerHTML = `<span class="stats-strip__label">Downloads</span>`;
       item.appendChild(dlVal);
       strip.appendChild(item);
@@ -1276,30 +1403,30 @@
         hydrateModrinthDownloads(project.stats.modrinthSlug, dlVal);
       }
     }
-    addSec("sec-media", "สื่อและวิดีโอ", "Media", "สื่อและวิดีโอตัวอย่าง", mediaBody);
+    addSec("sec-media", t("secMediaToc"), t("secMediaKicker"), t("secMediaTitle"), mediaBody);
 
     if (!isTodo(project.synopsis) || !isTodo(project.soloContext)) {
       const div = document.createElement("div");
       div.className = "detail-prose";
       if (!isTodo(project.synopsis)) div.innerHTML += `<p>${formatInlineMarkdown(project.synopsis)}</p>`;
       if (!isTodo(project.soloContext)) {
-        div.innerHTML += `<div class="detail-callout"><span class="detail-callout__label">เบื้องหลังและเหตุผลที่ลุยเดี่ยว</span><p>${formatInlineMarkdown(project.soloContext)}</p></div>`;
+        div.innerHTML += `<div class="detail-callout"><span class="detail-callout__label">${escapeHtml(t("soloContextLabel"))}</span><p>${formatInlineMarkdown(project.soloContext)}</p></div>`;
       }
-      addSec("sec-story", "เรื่องย่อ & เบื้องหลัง", "Concept", "แนวคิดและที่มา", div);
+      addSec("sec-story", t("secStoryToc"), t("secStoryKicker"), t("secStoryTitle"), div);
     }
 
     if (Array.isArray(project.whatIDid) && project.whatIDid.length) {
       const ul = document.createElement("ul");
       ul.className = "detail-list";
       project.whatIDid.forEach((x) => { const li = document.createElement("li"); li.innerHTML = formatInlineMarkdown(x); ul.appendChild(li); });
-      addSec("sec-role", "สิ่งที่รับผิดชอบ", "Scope", "ขอบเขตงานที่ลงมือทำ", ul);
+      addSec("sec-role", t("secRoleToc"), t("secRoleKicker"), t("secRoleTitle"), ul);
     }
 
     if (Array.isArray(project.highlights) && project.highlights.length) {
       const ul = document.createElement("ul");
       ul.className = "detail-list detail-list--accent";
       project.highlights.forEach((x) => { const li = document.createElement("li"); li.innerHTML = formatInlineMarkdown(x); ul.appendChild(li); });
-      addSec("sec-highlights", "จุดเด่นทางเทคนิค", "Technical Highlights", "ระบบเกมเพลย์และจุดเด่นทางเทคนิค", ul);
+      addSec("sec-highlights", t("secHighlightsToc"), t("secHighlightsKicker"), t("secHighlightsTitle"), ul);
     }
 
     const techMedia = Array.isArray(project.technicalMedia) ? project.technicalMedia.filter((m) => m && !isTodo(m.src)) : [];
@@ -1311,12 +1438,12 @@
         btn.type = "button";
         btn.className = "tech-media-card";
         btn.innerHTML =
-          `<div class="tech-media-card__frame"><img class="tech-media-card__img" src="${escapeHtml(toRelativeAsset(item.src))}" alt="${escapeHtml(item.title || "Diagram")}" loading="lazy"><span class="tech-media-card__zoom">ขยายภาพ ↗</span></div>` +
+          `<div class="tech-media-card__frame"><img class="tech-media-card__img" src="${escapeHtml(toRelativeAsset(item.src))}" alt="${escapeHtml(item.title || "Diagram")}" loading="lazy"><span class="tech-media-card__zoom">${escapeHtml(t("zoomImage"))}</span></div>` +
           `<div class="tech-media-card__meta">${item.title ? `<span class="tech-media-card__title">${escapeHtml(item.title)}</span>` : ""}${item.caption ? `<span class="tech-media-card__caption">${escapeHtml(item.caption)}</span>` : ""}</div>`;
         btn.addEventListener("click", () => openLightbox(techMedia, idx));
         grid.appendChild(btn);
       });
-      addSec("sec-tech-media", "ภาพเบื้องหลัง", "Behind the Scenes", "ภาพเบื้องหลัง / โครงสร้างระบบ", grid);
+      addSec("sec-tech-media", t("secTechMediaToc"), t("secTechMediaKicker"), t("secTechMediaTitle"), grid);
     }
 
     const codeSnippets = Array.isArray(project.codeSnippets) ? project.codeSnippets.filter((s) => s && !isTodo(s.code)) : [];
@@ -1332,8 +1459,8 @@
         const cp = document.createElement("button");
         cp.type = "button";
         cp.className = "code-block__copy";
-        cp.textContent = "Copy";
-        cp.addEventListener("click", () => copyToClipboard(snip.code, "คัดลอกโค้ดแล้ว"));
+        cp.textContent = t("copyBtn");
+        cp.addEventListener("click", () => copyToClipboard(snip.code, t("copiedCode")));
         head.appendChild(cp);
         const pre = document.createElement("pre");
         pre.className = "code-block__pre";
@@ -1344,14 +1471,14 @@
         if (!isTodo(snip.caption)) block.innerHTML += `<p class="code-block__caption">${escapeHtml(snip.caption)}</p>`;
         list.appendChild(block);
       });
-      addSec("sec-code", "ตัวอย่างโค้ด", "Code Samples", "ตัวอย่างโค้ดสำคัญ", list);
+      addSec("sec-code", t("secCodeToc"), t("secCodeKicker"), t("secCodeTitle"), list);
     }
 
     if (Array.isArray(project.challenges) && project.challenges.length) {
       const ul = document.createElement("ul");
       ul.className = "detail-list";
       project.challenges.forEach((x) => { const li = document.createElement("li"); li.innerHTML = formatInlineMarkdown(x); ul.appendChild(li); });
-      addSec("sec-challenges", "ปัญหาและการแก้", "Challenges", "ปัญหาที่เจอและวิธีแก้ไข", ul);
+      addSec("sec-challenges", t("secChallengesToc"), t("secChallengesKicker"), t("secChallengesTitle"), ul);
     }
 
     if (Array.isArray(project.storyPhases) && project.storyPhases.length) {
@@ -1370,16 +1497,16 @@
       });
       road.appendChild(grid);
       if (!isTodo(project.steamPlan)) {
-        road.innerHTML += `<div class="detail-callout detail-callout--next"><span class="detail-callout__label">แผนพัฒนาต่อยอด</span><p>${formatInlineMarkdown(project.steamPlan)}</p></div>`;
+        road.innerHTML += `<div class="detail-callout detail-callout--next"><span class="detail-callout__label">${escapeHtml(t("nextPlanLabel"))}</span><p>${formatInlineMarkdown(project.steamPlan)}</p></div>`;
       }
-      addSec("sec-roadmap", "แผนพัฒนาต่อยอด", "Roadmap", "เส้นทางการพัฒนาและก้าวต่อไป", road);
+      addSec("sec-roadmap", t("secRoadmapToc"), t("secRoadmapKicker"), t("secRoadmapTitle"), road);
     }
 
     if (!isTodo(project.takeaways)) {
       const q = document.createElement("blockquote");
       q.className = "about-philosophy";
       q.innerHTML = formatInlineMarkdown(project.takeaways);
-      addSec("sec-takeaways", "สิ่งที่ได้เรียนรู้", "Takeaways", "บทเรียนจากโปรเจกต์นี้", q);
+      addSec("sec-takeaways", t("secTakeawaysToc"), t("secTakeawaysKicker"), t("secTakeawaysTitle"), q);
     }
 
     // Sticky TOC
@@ -1387,7 +1514,7 @@
     tocAside.className = "detail-toc-col";
     const tocNav = document.createElement("nav");
     tocNav.className = "detail-toc hud-card";
-    tocNav.innerHTML = `<p class="detail-toc__title">สารบัญเนื้อหา</p>`;
+    tocNav.innerHTML = `<p class="detail-toc__title">${escapeHtml(t("tocTitle"))}</p>`;
     const tocList = document.createElement("ol");
     tocList.className = "detail-toc__list";
     const tocButtons = new Map();
@@ -1398,15 +1525,15 @@
       btn.className = `detail-toc__link${idx === 0 ? " is-active" : ""}`;
       btn.innerHTML = `<span class="detail-toc__num">${String(idx + 1).padStart(2, "0")}</span><span>${escapeHtml(entry.label)}</span>`;
       btn.addEventListener("click", () => {
-        const t = document.getElementById(entry.id);
-        if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+        const targetEl = document.getElementById(entry.id);
+        if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
       });
       li.appendChild(btn);
       tocList.appendChild(li);
       tocButtons.set(entry.id, btn);
     });
     tocNav.appendChild(tocList);
-    tocNav.innerHTML += `<a class="detail-toc__back" href="#/projects">← กลับหน้าหลัก</a>`;
+    tocNav.innerHTML += `<a class="detail-toc__back" href="#/projects">${escapeHtml(t("backHome"))}</a>`;
     tocAside.appendChild(tocNav);
     layout.append(tocAside, contentCol);
     section.appendChild(layout);
@@ -1416,8 +1543,8 @@
     const nextIdx = (projects.findIndex((p) => p.id === project.id) + 1) % projects.length;
     const nextProj = projects[nextIdx];
     bottomNav.innerHTML =
-      `<a class="btn btn--secondary" href="#/projects">← กลับหน้าหลัก</a>` +
-      (nextProj ? `<a class="btn btn--primary" href="#/projects/${encodeURIComponent(nextProj.id)}">โปรเจกต์ถัดไป: ${escapeHtml(nextProj.title)} →</a>` : "");
+      `<a class="btn btn--secondary" href="#/projects">${escapeHtml(t("backHome"))}</a>` +
+      (nextProj ? `<a class="btn btn--primary" href="#/projects/${encodeURIComponent(nextProj.id)}">${escapeHtml(t("nextProjectBtn", { title: nextProj.title }))}</a>` : "");
     section.appendChild(bottomNav);
 
     if (typeof IntersectionObserver === "function" && tocEntries.length) {
@@ -1447,37 +1574,47 @@
 
     const nameEn = getProfileName(profile, "en");
     const nameTh = getProfileName(profile, "th");
+    const primaryTitle = currentLang === "th" ? nameTh : nameEn;
+    const secondaryName = currentLang === "th" ? nameEn : "";
     const roleDisplay = !isTodo(profile.roleTag) ? profile.roleTag : profile.role;
     const avail = profile.availability || {};
     const edu = profile.education || {};
+    const statusText = currentLang === "en"
+      ? (avail.status || t("statusOpen"))
+      : (avail.statusTh || t("statusOpen"));
+    const nicknameText = profile.nickname || "Save";
+    const nicknameSubtitle = `${t("portraitNicknamePrefix")}${nicknameText}`;
+    const uniShort = currentLang === "en" ? edu.university : edu.universityTh;
+    const uniDisplay = [edu.university, edu.universityTh].filter(Boolean).join(" · ");
+    const majorDisplay = [edu.major, edu.majorTh].filter(Boolean).join(" · ");
 
     const aboutHero = document.createElement("header");
     aboutHero.className = "about-hero hud-card";
     const media = document.createElement("div");
     media.className = "about-hero__media";
-    media.appendChild(createPortraitFigure(profile, profile.nickname || "Save", profile.alias || ""));
+    media.appendChild(createPortraitFigure(profile, nicknameText, profile.alias || ""));
     aboutHero.appendChild(media);
 
     const body = document.createElement("div");
     body.className = "about-hero__body";
     body.innerHTML =
       `<div class="about-hero__meta-row">` +
-      `<span class="section-header__kicker">${!isTodo(profile.resume) ? "About &amp; Resume" : "เกี่ยวกับฉัน"}</span>` +
-      (!isTodo(avail.statusTh) ? `<span class="hero__status"><span class="hero__status-dot" aria-hidden="true"></span>${escapeHtml(avail.statusTh)}</span>` : "") +
+      `<span class="section-header__kicker">${escapeHtml(!isTodo(profile.resume) ? t("aboutResumeKicker") : t("aboutKicker"))}</span>` +
+      (!isTodo(statusText) ? `<span class="hero__status"><span class="hero__status-dot" aria-hidden="true"></span>${escapeHtml(statusText)}</span>` : "") +
       `</div>` +
-      `<h1 class="about-hero__title" tabindex="-1">${escapeHtml(nameEn)}</h1>` +
-      `<p class="about-hero__subtitle">${escapeHtml([nameTh, roleDisplay].filter(Boolean).join(" · "))}</p>` +
+      `<h1 class="about-hero__title" tabindex="-1">${escapeHtml(primaryTitle)}</h1>` +
+      `<p class="about-hero__subtitle">${escapeHtml([secondaryName, nicknameSubtitle, roleDisplay].filter(Boolean).join(" · "))}</p>` +
       (!isTodo(profile.philosophy) ? `<blockquote class="about-philosophy">${escapeHtml(profile.philosophy)}</blockquote>` : "") +
       `<dl class="about-hero__facts">` +
-      `<div class="about-hero__fact"><dt>มหาวิทยาลัย</dt><dd>${escapeHtml([edu.universityTh, edu.year].filter(Boolean).join(" · "))}</dd></div>` +
-      `<div class="about-hero__fact"><dt>เอนจินที่ถนัด</dt><dd>${escapeHtml((profile.enginesHighlight || []).join(" · "))}</dd></div>` +
-      `<div class="about-hero__fact"><dt>ช่วงฝึกงาน</dt><dd>${escapeHtml(avail.period || "")}</dd></div>` +
-      `<div class="about-hero__fact"><dt>รูปแบบงาน</dt><dd>${escapeHtml((avail.workMode || []).join(" · "))}</dd></div>` +
-      (!isTodo(avail.location) ? `<div class="about-hero__fact about-hero__fact--wide"><dt>พื้นที่ที่สะดวก</dt><dd>${escapeHtml(avail.location)}</dd></div>` : "") +
+      `<div class="about-hero__fact"><dt>${escapeHtml(t("factUniversity"))}</dt><dd>${escapeHtml([uniShort, edu.year].filter(Boolean).join(" · "))}</dd></div>` +
+      `<div class="about-hero__fact"><dt>${escapeHtml(t("factEngines"))}</dt><dd>${escapeHtml((profile.enginesHighlight || []).join(" · "))}</dd></div>` +
+      `<div class="about-hero__fact"><dt>${escapeHtml(t("factPeriod"))}</dt><dd>${escapeHtml(avail.period || "")}</dd></div>` +
+      `<div class="about-hero__fact"><dt>${escapeHtml(t("factWorkMode"))}</dt><dd>${escapeHtml((avail.workMode || []).join(" · "))}</dd></div>` +
+      (!isTodo(avail.location) ? `<div class="about-hero__fact about-hero__fact--wide"><dt>${escapeHtml(t("factLocation"))}</dt><dd>${escapeHtml(avail.location)}</dd></div>` : "") +
       `</dl>` +
       `<div class="about-hero__actions">` +
-      `<a class="cb-cta cb-cta--gold" href="#/projects">ดูผลงานทั้งหมด ▸</a>` +
-      (!isTodo(profile.resume) ? `<a class="btn btn--secondary" href="${escapeHtml(toRelativeAsset(profile.resume))}" target="_blank" rel="noopener noreferrer">Resume PDF ↗</a>` : "") +
+      `<a class="cb-cta cb-cta--gold" href="#/projects">${escapeHtml(t("ctaAllProjects"))}</a>` +
+      (!isTodo(profile.resume) ? `<a class="btn btn--secondary" href="${escapeHtml(toRelativeAsset(profile.resume))}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("resumePdfBtn"))}</a>` : "") +
       `</div>`;
     aboutHero.appendChild(body);
     section.appendChild(aboutHero);
@@ -1487,18 +1624,18 @@
     const bioPanel = document.createElement("div");
     bioPanel.className = "about-panel hud-card";
     bioPanel.innerHTML =
-      `<h2 class="about-panel__title">แนะนำตัว &amp; การศึกษา</h2>` +
+      `<h2 class="about-panel__title">${escapeHtml(t("bioEduTitle"))}</h2>` +
       `<div class="about-bio">${(profile.bio || []).map((p) => `<p>${escapeHtml(p)}</p>`).join("")}</div>` +
-      `<div class="about-subblock"><h3 class="about-subblock__title">Education</h3>` +
-      `<p class="about-edu__uni">${escapeHtml([edu.university, edu.universityTh].filter(Boolean).join(" · "))}</p>` +
-      `<p class="about-edu__major">${escapeHtml([edu.major, edu.majorTh].filter(Boolean).join(" · "))}</p>` +
-      `<p class="about-edu__meta">${escapeHtml([edu.faculty, edu.year, edu.expectedGraduation ? `คาดว่าจะจบปี ${edu.expectedGraduation}` : ""].filter(Boolean).join(" · "))}</p>` +
+      `<div class="about-subblock"><h3 class="about-subblock__title">${escapeHtml(t("eduTitle"))}</h3>` +
+      `<p class="about-edu__uni">${escapeHtml(uniDisplay)}</p>` +
+      `<p class="about-edu__major">${escapeHtml(majorDisplay)}</p>` +
+      `<p class="about-edu__meta">${escapeHtml([edu.faculty, edu.year, edu.expectedGraduation ? t("expectedGrad", { year: edu.expectedGraduation }) : ""].filter(Boolean).join(" · "))}</p>` +
       `</div>`;
 
     const awardsPanel = document.createElement("div");
     awardsPanel.className = "about-panel hud-card";
     awardsPanel.innerHTML =
-      `<h2 class="about-panel__title">รางวัลและกิจกรรม</h2>` +
+      `<h2 class="about-panel__title">${escapeHtml(t("awardsTitle"))}</h2>` +
       `<ul class="timeline">${(awards || []).map((a) => `<li class="timeline__item"><div class="timeline__date">${escapeHtml(a.date)}</div><h3 class="timeline__title">${escapeHtml(a.title)}</h3><p class="timeline__text">${escapeHtml(a.text)}</p></li>`).join("")}</ul>`;
     grid.append(bioPanel, awardsPanel);
     section.appendChild(grid);
@@ -1515,7 +1652,7 @@
 
     const contactPanel = document.createElement("div");
     contactPanel.className = "about-panel hud-card";
-    contactPanel.innerHTML = `<h2 class="about-panel__title">Contact &amp; Links</h2>`;
+    contactPanel.innerHTML = `<h2 class="about-panel__title">${escapeHtml(t("contactTitle"))}</h2>`;
     const cGrid = document.createElement("div");
     cGrid.className = "contact-grid";
 
@@ -1526,8 +1663,8 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "contact-card__copy-inline";
-      btn.textContent = "คัดลอกอีเมล";
-      btn.addEventListener("click", () => copyToClipboard(profile.email, `คัดลอกอีเมล ${profile.email} แล้ว`));
+      btn.textContent = t("copyEmail");
+      btn.addEventListener("click", () => copyToClipboard(profile.email, t("copiedEmail", { email: profile.email })));
       wrap.appendChild(btn);
       cGrid.appendChild(wrap);
     }
@@ -1541,14 +1678,14 @@
         a.href = val;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
-        a.innerHTML = `<span class="contact-card__label">${escapeHtml(label)}</span><span class="contact-card__value">${escapeHtml(label)} Profile</span>`;
+        a.innerHTML = `<span class="contact-card__label">${escapeHtml(label)}</span><span class="contact-card__value">${escapeHtml(label)} ${escapeHtml(t("profileSuffix"))}</span>`;
         cGrid.appendChild(a);
       } else {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "contact-card contact-card--copy";
-        b.innerHTML = `<span class="contact-card__label">${escapeHtml(label)}</span><span class="contact-card__value">${escapeHtml(val)}</span><span class="contact-card__hint">คลิกเพื่อคัดลอก</span>`;
-        b.addEventListener("click", () => copyToClipboard(val, `คัดลอก ${label}: ${val} แล้ว`));
+        b.innerHTML = `<span class="contact-card__label">${escapeHtml(label)}</span><span class="contact-card__value">${escapeHtml(val)}</span><span class="contact-card__hint">${escapeHtml(t("clickToCopy"))}</span>`;
+        b.addEventListener("click", () => copyToClipboard(val, t("copiedItem", { label, val })));
         cGrid.appendChild(b);
       }
     });
@@ -1576,7 +1713,7 @@
     const gInner = document.createElement("div");
     gInner.className = "cb-footer-gold__inner";
     gInner.innerHTML =
-      `<h2 class="cb-footer-gold__title">OPEN FOR INTERNSHIP</h2>` +
+      `<h2 class="cb-footer-gold__title">${escapeHtml(t("footerTitle"))}</h2>` +
       `<p class="cb-footer-gold__sub">${escapeHtml([avail.period, (avail.workMode || []).join(" / ")].filter(Boolean).join(" · "))}</p>` +
       `<div class="cb-diamond-divider cb-diamond-divider--dark"><span class="cb-diamond-divider__gem" aria-hidden="true"></span></div>`;
 
@@ -1585,15 +1722,15 @@
     const aboutA = document.createElement("a");
     aboutA.className = "cb-cta cb-cta--obsidian";
     aboutA.href = "#/about";
-    aboutA.textContent = "เกี่ยวกับฉัน & ทักษะ";
+    aboutA.textContent = t("footerAboutBtn");
     gBtns.appendChild(aboutA);
 
     if (!isTodo(profile.email)) {
       const emailBtn = document.createElement("button");
       emailBtn.type = "button";
       emailBtn.className = "cb-cta cb-cta--obsidian";
-      emailBtn.textContent = "คัดลอกอีเมลติดต่อ";
-      emailBtn.addEventListener("click", () => copyToClipboard(profile.email, `คัดลอกอีเมล ${profile.email} แล้ว`));
+      emailBtn.textContent = t("footerCopyEmailBtn");
+      emailBtn.addEventListener("click", () => copyToClipboard(profile.email, t("copiedEmail", { email: profile.email })));
       gBtns.appendChild(emailBtn);
     }
     if (profile.socials && !isTodo(profile.socials.github)) {
@@ -1623,10 +1760,10 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "cb-diamond-social";
-        b.setAttribute("aria-label", `คัดลอก ${label}: ${value}`);
-        b.title = `${label}: ${value} (คลิกเพื่อคัดลอก)`;
+        b.setAttribute("aria-label", t("copyAria", { label, val: value }));
+        b.title = t("copyTitle", { label, val: value });
         b.innerHTML = icon;
-        b.addEventListener("click", () => copyToClipboard(value, `คัดลอก ${label}: ${value} แล้ว`));
+        b.addEventListener("click", () => copyToClipboard(value, t("copiedItem", { label, val: value })));
         row.appendChild(b);
       } else {
         const a = document.createElement("a");
@@ -1687,8 +1824,8 @@
     return { route: "projects", projectId: null, canonicalHash: "#/projects" };
   }
 
-  function applyRoute(isInitial) {
-    const data = window.PORTFOLIO_DATA;
+  function applyRoute(isInitial, opts = {}) {
+    const data = getData();
     const { route, projectId, canonicalHash } = parseHash();
     if (window.location.hash && window.location.hash !== canonicalHash) {
       window.history.replaceState(null, "", canonicalHash);
@@ -1712,26 +1849,29 @@
       else link.removeAttribute("aria-current");
     });
 
-    const profileLabel = `${getProfileName(data.profile, "en")} (${data.profile.alias})`;
-    let pageTitle = "Portfolio";
-    if (route === "about") pageTitle = !isTodo(data.profile.resume) ? "About & Resume" : "About";
+    const profileLabel = `${getProfileName(data.profile, "en")} (Save)`;
+    let pageTitle = t("pagePortfolio");
+    if (route === "about") pageTitle = !isTodo(data.profile.resume) ? t("pageAboutResume") : t("pageAbout");
     else if (route === "project-detail") {
       const m = (data.projects || []).find((p) => String(p.id).toLowerCase() === String(projectId || "").toLowerCase());
-      pageTitle = m ? m.title : "Project Not Found";
+      pageTitle = m ? m.title : t("pageNotFound");
     }
     document.title = `${pageTitle} · ${profileLabel}`;
 
-    window.scrollTo(0, 0);
-    if (!isInitial) {
-      const active = document.querySelector(`.route-section[data-route="${route}"] h1`);
-      if (active) active.focus({ preventScroll: true });
+    if (!opts.preserveScroll) {
+      window.scrollTo(0, 0);
+      if (!isInitial) {
+        const active = document.querySelector(`.route-section[data-route="${route}"] h1`);
+        if (active) active.focus({ preventScroll: true });
+      }
     }
   }
 
   function initApp() {
-    const data = window.PORTFOLIO_DATA;
+    const data = getData();
     if (!data) return;
     seedModDownloads(data);
+    updateStaticChrome();
     renderHeaderRight(data);
     bindHeaderJumpLinks();
     renderAbout(document.getElementById("route-about"), data);

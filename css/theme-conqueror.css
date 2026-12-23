@@ -274,6 +274,47 @@
   color: var(--cb-black);
 }
 
+/* Segmented TH | EN language switcher */
+.cb-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--cb-gold-line);
+  background: rgba(14, 14, 16, 0.85);
+  border-radius: 1px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cb-lang-switch__btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--cb-ink-soft);
+  font-family: var(--cb-font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  padding: 6px 9px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.cb-lang-switch__btn + .cb-lang-switch__btn {
+  border-left: 1px solid var(--cb-gold-line-soft);
+}
+
+.cb-lang-switch__btn:hover {
+  color: var(--cb-gold-pale);
+  background: rgba(226, 191, 114, 0.12);
+}
+
+.cb-lang-switch__btn.is-active {
+  background: var(--cb-gold);
+  color: #111113;
+  font-weight: 700;
+}
+
 /* ---------- 3. Shared Ornaments: Split-Rule Header, Double Frame, Diamond Divider ---------- */
 .cb-section-head {
   display: flex;
@@ -637,6 +678,34 @@
   text-transform: uppercase;
   color: #FFFFFF;
   text-shadow: 0 4px 28px rgba(0, 0, 0, 0.85), 0 0 40px rgba(226, 191, 114, 0.16);
+}
+
+.cb-hero__identity {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 5px 14px;
+  border: 1px solid rgba(226, 191, 114, 0.28);
+  background: rgba(12, 12, 14, 0.56);
+  font-family: var(--cb-font-head);
+  font-size: clamp(0.84rem, 1.3vw, 0.96rem);
+  font-weight: 500;
+  color: var(--cb-ink-soft);
+  letter-spacing: 0.03em;
+}
+
+.cb-hero__identity strong {
+  color: var(--cb-gold);
+  font-weight: 700;
+}
+
+.cb-hero__identity-sep {
+  color: var(--cb-crimson-hi);
+  font-size: 0.72rem;
+  line-height: 1;
 }
 
 .cb-hero__subtitle {
@@ -1119,6 +1188,14 @@
   font-size: 0.74rem;
   color: var(--cb-gold);
   letter-spacing: 0.04em;
+}
+
+.cb-order-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
 }
 
 /* ---------- 8. Band 5 — Minecraft Mods Archive (All 11 Visible) ---------- */
