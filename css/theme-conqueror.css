@@ -107,24 +107,182 @@
   padding: 36px 24px 80px;
 }
 
-/* Subtle diagonal margin ornament on desktop */
+/* Subtle band system with textured stone layer & organic torn-edge transitions */
 .cb-band {
   position: relative;
   width: 100%;
-  padding: 64px 24px;
+  padding: 76px 24px 92px;
   background: var(--cb-bg);
+  overflow: hidden;
 }
 
-.cb-band--alt {
-  background: var(--cb-bg-alt);
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+.cb-band--textured {
+  background-color: #17171A;
+  background-image:
+    linear-gradient(180deg, rgba(17, 17, 19, 0.72) 0%, rgba(20, 20, 24, 0.68) 50%, rgba(17, 17, 19, 0.80) 100%),
+    url("../assets/Background/clean-wall-texture.jpg");
+  background-size: cover, 680px auto;
+  background-position: center, center top;
+  background-repeat: no-repeat, repeat;
+  padding-top: 92px;
+  padding-bottom: 96px;
+}
+
+.cb-band--about-teaser {
+  padding-top: 88px;
+  padding-bottom: 96px;
+}
+
+.cb-about-teaser {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.cb-about-teaser__media {
+  max-width: 240px;
+}
+
+.cb-about-teaser__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+#realm .cb-about-teaser__name {
+  font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+  line-height: 1.15;
+  color: var(--cb-ink);
+}
+
+.cb-about-teaser__subtitle {
+  margin-top: -8px;
+  font-family: var(--cb-font-head);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--cb-gold);
+}
+
+.cb-about-teaser__quote {
+  margin: 0;
+  padding: 6px 0 6px 16px;
+  font-size: 0.98rem;
+  color: var(--cb-gold-pale);
+  border-left: 2px solid var(--cb-gold);
+}
+
+.cb-about-teaser__bio {
+  max-width: 66ch;
+  font-size: 0.98rem;
+  line-height: 1.75;
+  color: var(--cb-ink-soft);
+}
+
+.cb-about-teaser__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 4px 0 0;
+  padding: 16px 0;
+  border-top: 1px solid rgba(226, 191, 114, 0.2);
+  border-bottom: 1px solid rgba(226, 191, 114, 0.2);
+}
+
+.cb-about-teaser__fact dt {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--cb-ink-mute);
+}
+
+.cb-about-teaser__fact dd {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--cb-ink);
+}
+
+.cb-about-teaser__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+/* Subtle war-table tactical coordinate lines on textured band only */
+.cb-band--textured::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(226, 191, 114, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(226, 191, 114, 0.03) 1px, transparent 1px);
+  background-size: 72px 72px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cb-band--mods {
+  background: var(--cb-bg);
+  padding-top: 68px;
+  padding-bottom: 104px;
 }
 
 .cb-wrap {
+  position: relative;
+  z-index: 2;
   max-width: var(--cb-wrap);
   margin: 0 auto;
   width: 100%;
+}
+
+/* Organic torn-parchment horizontal dividers centered between bands (<img> so file:// and https:// both render cleanly) */
+.cb-torn-divider {
+  position: relative;
+  width: 100%;
+  height: 62px;
+  margin: -31px 0;
+  z-index: 12;
+  pointer-events: none;
+  line-height: 0;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65)) drop-shadow(0 -4px 10px rgba(0, 0, 0, 0.45));
+}
+
+.cb-torn-divider__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+}
+
+.cb-torn-divider--flip .cb-torn-divider__img {
+  transform: scaleX(-1);
+}
+
+.cb-torn-divider--flip-y .cb-torn-divider__img {
+  transform: scaleY(-1);
+}
+
+/* Realistic drifting fog canvas overlay */
+.cb-fog-canvas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 300px;
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.75) 45%, #000 85%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.75) 45%, #000 85%, transparent 100%);
+}
+
+.cb-fog-canvas--subtle {
+  height: 220px;
+  opacity: 0.72;
 }
 
 /* ---------- 2. Signature Conqueror's Blade Header ---------- */
@@ -530,14 +688,13 @@
 .cb-hero {
   position: relative;
   width: 100%;
-  min-height: clamp(560px, 82vh, 780px);
+  min-height: clamp(560px, 84vh, 780px);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   background: var(--cb-black);
-  border-bottom: 1px solid rgba(226, 191, 114, 0.24);
-  padding: 56px 24px 64px;
+  padding: 64px 24px 96px;
 }
 
 .cb-hero__bg {
@@ -552,7 +709,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(0.42) saturate(0.85) contrast(1.06);
+  filter: brightness(0.62) saturate(0.95) contrast(1.06);
 }
 
 .cb-hero__bg-media--video {
@@ -568,8 +725,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 75% 65% at 50% 50%, rgba(14, 14, 16, 0.25) 0%, rgba(10, 10, 12, 0.88) 100%),
-    linear-gradient(180deg, rgba(10, 10, 12, 0.80) 0%, rgba(10, 10, 12, 0.20) 35%, rgba(17, 17, 19, 0.96) 100%);
+    radial-gradient(ellipse 72% 62% at 50% 48%, rgba(12, 12, 14, 0.14) 0%, rgba(10, 10, 12, 0.72) 100%),
+    linear-gradient(180deg, rgba(10, 10, 12, 0.58) 0%, rgba(10, 10, 12, 0.12) 40%, rgba(17, 17, 19, 0.88) 100%);
   pointer-events: none;
 }
 
@@ -685,13 +842,11 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px 12px;
+  gap: 6px 10px;
   margin: 0;
-  padding: 5px 14px;
-  border: 1px solid rgba(226, 191, 114, 0.28);
-  background: rgba(12, 12, 14, 0.56);
+  padding: 2px 0;
   font-family: var(--cb-font-head);
-  font-size: clamp(0.84rem, 1.3vw, 0.96rem);
+  font-size: clamp(0.88rem, 1.3vw, 1rem);
   font-weight: 500;
   color: var(--cb-ink-soft);
   letter-spacing: 0.03em;
@@ -703,8 +858,8 @@
 }
 
 .cb-hero__identity-sep {
-  color: var(--cb-crimson-hi);
-  font-size: 0.72rem;
+  color: var(--cb-gold-dim);
+  font-size: 0.9rem;
   line-height: 1;
 }
 
@@ -786,8 +941,8 @@
   aspect-ratio: 16 / 9;
   max-height: 540px;
   background: var(--cb-black);
-  border: 1px solid rgba(226, 191, 114, 0.34);
   overflow: hidden;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58);
 }
 
 .cb-gameplay__stage-media {
@@ -844,32 +999,85 @@
   margin-top: 8px;
 }
 
-/* Flush zero-gap bottom thumbnail switcher strip */
-.cb-gameplay__tabs {
+/* 3-slot sliding carousel strip */
+.cb-gp-carousel {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
-  border: 1px solid rgba(226, 191, 114, 0.25);
-  border-top: 0;
-  background: var(--cb-black);
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cb-gp-viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.cb-gp-track {
+  display: flex;
+  transition: transform 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
 }
 
 .cb-gameplay-tab {
   position: relative;
+  flex: 0 0 calc(100% / 3);
+  width: calc(100% / 3);
   display: flex;
   flex-direction: column;
-  padding: 0;
+  padding: 0 4px 0 0;
   border: 0;
-  border-right: 1px solid rgba(226, 191, 114, 0.16);
-  background: var(--cb-black);
+  background: transparent;
   cursor: pointer;
   text-align: left;
   overflow: hidden;
-  transition: background 180ms ease;
 }
 
 .cb-gameplay-tab:last-child {
-  border-right: 0;
+  padding-right: 0;
+}
+
+.cb-gp-arrow {
+  appearance: none;
+  border: 1px solid rgba(226, 191, 114, 0.24);
+  background: rgba(12, 12, 15, 0.78);
+  color: var(--cb-gold-pale);
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.cb-gp-arrow:hover {
+  background: rgba(226, 191, 114, 0.16);
+  border-color: var(--cb-gold);
+  color: #FFFFFF;
+}
+
+.cb-gp-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.cb-gp-dot {
+  appearance: none;
+  width: 24px;
+  height: 3px;
+  border: 0;
+  padding: 0;
+  background: rgba(226, 191, 114, 0.24);
+  cursor: pointer;
+  transition: background-color 160ms ease, width 160ms ease;
+}
+
+.cb-gp-dot.is-active {
+  background: var(--cb-gold);
+  width: 38px;
 }
 
 .cb-gameplay-tab::before {
@@ -1198,166 +1406,392 @@
   margin-top: 4px;
 }
 
-/* ---------- 8. Band 5 — Minecraft Mods Archive (All 11 Visible) ---------- */
-.cb-mods-sub {
-  font-family: var(--cb-font-en);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--cb-gold);
-  margin: 22px 0 12px;
-}
-
-.cb-mods-featured {
+/* ---------- 8. Band 3 — Minecraft Mods (Steam-Style List + Side Preview) ---------- */
+.cb-mods-steam {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
+  gap: 22px;
+  align-items: start;
 }
 
-.cb-mods-featured[data-count="5"] > .cb-mod-card:nth-child(1),
-.cb-mods-featured[data-count="5"] > .cb-mod-card:nth-child(2) {
-  grid-column: span 3;
-}
-
-.cb-mods-featured[data-count="5"] > .cb-mod-card:nth-child(n + 3) {
-  grid-column: span 2;
-}
-
-.cb-mods-featured:not([data-count="5"]) > .cb-mod-card {
-  grid-column: span 2;
-}
-
-.cb-mod-card {
+.cb-mods-steam__list {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cb-steam-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  align-items: center;
   gap: 14px;
-  padding: 14px;
+  padding: 8px 14px 8px 8px;
+  background: rgba(22, 22, 26, 0.86);
+  border: 1px solid rgba(226, 191, 114, 0.12);
   text-decoration: none;
   color: inherit;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
 
-.cb-mod-card:hover {
+.cb-steam-row:hover,
+.cb-steam-row.is-active {
+  background: rgba(38, 34, 28, 0.96);
+  border-color: var(--cb-gold-line);
   color: inherit;
 }
 
-.cb-mod-icon {
-  flex-shrink: 0;
-  width: 72px;
-  height: 72px;
-  background: var(--cb-black);
-  border: 1px solid rgba(226, 191, 114, 0.25);
-  overflow: hidden;
-}
-
-.cb-mod-icon--sm {
-  width: 52px;
+.cb-steam-row__thumb {
+  width: 88px;
   height: 52px;
+  overflow: hidden;
+  background: var(--cb-black);
+  flex-shrink: 0;
 }
 
-.cb-mod-icon img {
+.cb-steam-row__thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
-.cb-mod-card__body {
+.cb-steam-row__info {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  flex: 1;
+  gap: 3px;
 }
 
-.cb-mod-card__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-#realm .cb-mod-card__title {
-  font-size: 0.98rem;
-  font-weight: 700;
+.cb-steam-row__title {
+  font-family: var(--cb-font-head);
+  font-size: 0.95rem;
+  font-weight: 600;
   color: var(--cb-ink);
+  line-height: 1.25;
 }
 
-.cb-mod-card:hover .cb-mod-card__title {
-  color: var(--cb-gold);
+.cb-steam-row.is-active .cb-steam-row__title,
+.cb-steam-row:hover .cb-steam-row__title {
+  color: var(--cb-gold-pale);
 }
 
-.cb-mod-dl {
+.cb-steam-row__meta {
+  font-size: 0.78rem;
+  color: var(--cb-ink-mute);
+}
+
+.cb-steam-row__dl {
   font-family: var(--cb-font-mono);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: var(--cb-gold);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.cb-mod-card__desc {
-  font-size: 0.8rem;
-  color: var(--cb-ink-soft);
-  line-height: 1.5;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.cb-mods-compact {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.cb-mod-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  align-items: center;
+.cb-mods-steam__preview {
+  position: sticky;
+  top: calc(var(--cb-header-h) + 20px);
+  padding: 20px;
+  background: rgba(24, 23, 21, 0.96);
+  border: 1px solid rgba(226, 191, 114, 0.24);
+  display: flex;
+  flex-direction: column;
   gap: 12px;
-  padding: 9px 14px 9px 10px;
-  background: var(--cb-surface);
-  border: 1px solid rgba(226, 191, 114, 0.20);
-  text-decoration: none;
-  color: inherit;
-  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
 }
 
-.cb-mod-row:hover {
+#realm .cb-steam-preview__title {
+  font-size: 1.18rem;
+  color: var(--cb-gold-pale);
+  line-height: 1.25;
+}
+
+.cb-steam-preview__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--cb-font-mono);
+  font-size: 0.76rem;
+  color: var(--cb-ink-mute);
+}
+
+.cb-steam-preview__dl {
+  color: var(--cb-gold);
+}
+
+.cb-steam-preview__media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--cb-black);
+}
+
+.cb-steam-preview__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cb-steam-preview__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cb-steam-tag {
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  background: rgba(226, 191, 114, 0.08);
+  border: 1px solid rgba(226, 191, 114, 0.2);
+  color: var(--cb-ink-soft);
+}
+
+.cb-steam-preview__desc {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--cb-ink-soft);
+}
+
+.cb-steam-preview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* ---------- 8B. All Works Page (#/works — Uniform Steam Showcase Cards) ---------- */
+.cb-band--works {
+  min-height: 75vh;
+  padding-top: 48px;
+  padding-bottom: 84px;
+}
+
+.cb-works-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.cb-works-filter {
+  appearance: none;
+  padding: 7px 16px;
+  font-family: var(--cb-font-head);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--cb-ink-soft);
+  background: transparent;
+  border: 1px solid rgba(226, 191, 114, 0.22);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.cb-works-filter:hover {
+  color: var(--cb-gold-pale);
+  border-color: var(--cb-gold-line);
+}
+
+.cb-works-filter.is-active {
+  background: var(--cb-gold);
   border-color: var(--cb-gold);
-  background: var(--cb-surface-2);
-  transform: translateY(-1px);
-  color: inherit;
+  color: #111113;
 }
 
-.cb-mod-row__body {
+.cb-works-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cb-work-card {
+  background: rgba(22, 22, 26, 0.88);
+  border: 1px solid rgba(226, 191, 114, 0.2);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cb-work-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.cb-work-card__title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#realm .cb-work-card__title {
+  font-size: 1.26rem;
+  line-height: 1.2;
+}
+
+.cb-work-card__title a {
+  color: var(--cb-ink);
+  text-decoration: none;
+}
+
+.cb-work-card__title a:hover {
+  color: var(--cb-gold);
+}
+
+.cb-work-card__meta {
+  font-family: var(--cb-font-mono);
+  font-size: 0.76rem;
+  color: var(--cb-gold);
+}
+
+.cb-work-card__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cb-work-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  font-family: var(--cb-font-head);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--cb-ink-soft);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(226, 191, 114, 0.2);
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.cb-work-btn:hover {
+  color: var(--cb-gold-pale);
+  border-color: var(--cb-gold-line);
+}
+
+.cb-work-btn--primary {
+  background: var(--cb-gold);
+  border-color: var(--cb-gold);
+  color: #111113;
+}
+
+.cb-work-btn--primary:hover {
+  background: #EFE0BE;
+  color: #080809;
+}
+
+.cb-work-card__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.cb-work-card__main-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--cb-black);
+}
+
+.cb-work-card__main-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 280ms ease;
+}
+
+.cb-work-card__main-media:hover img {
+  transform: scale(1.03);
+}
+
+.cb-work-card__side {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 
-#realm .cb-mod-row__title {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--cb-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.cb-work-card__thumb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  height: 100%;
 }
 
-.cb-mod-row:hover .cb-mod-row__title {
+.cb-work-card__sub-img {
+  overflow: hidden;
+  background: var(--cb-black);
+  aspect-ratio: 16 / 9;
+}
+
+.cb-work-card__sub-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cb-work-card__info {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px;
+  background: rgba(14, 14, 17, 0.72);
+  border: 1px solid rgba(226, 191, 114, 0.12);
+}
+
+.cb-work-card__desc {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--cb-ink-soft);
+}
+
+.cb-work-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* About spacing & skill icons */
+#realm .about-hero__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-bottom: 14px;
+}
+
+#realm .skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.skill-chip__icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
   color: var(--cb-gold);
 }
 
-.cb-mod-row__desc {
-  font-size: 0.75rem;
-  color: var(--cb-ink-mute);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.about-contact-meta {
+  font-size: 0.9rem;
+  color: var(--cb-ink-soft);
+  margin: -6px 0 18px;
+  line-height: 1.6;
 }
 
-.cb-mod-row__arrow {
-  color: var(--cb-gold);
-  font-size: 0.9rem;
+#realm .about-panel--contact {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(226, 191, 114, 0.22);
 }
 
 /* ---------- 9. 3-Tier Conqueror's Blade Footer ---------- */
@@ -1376,7 +1810,7 @@
   color: #111113;
   padding: 52px 24px;
   text-align: center;
-  border-top: 1px solid #F1D99B;
+  border-top: 0;
 }
 
 .cb-footer-gold__inner {
@@ -1476,7 +1910,33 @@
   color: var(--cb-gold);
 }
 
-/* ---------- 10. Detail Case Study & About Page (Dark Gold Obsidian) ---------- */
+/* Single hidden tactical tripwire Easter egg */
+.cb-tripwire-dot {
+  appearance: none;
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 1px solid rgba(226, 191, 114, 0.22);
+  background: transparent;
+  transform: rotate(45deg);
+  cursor: pointer;
+  opacity: 0.45;
+  transition: opacity 200ms ease, background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.cb-tripwire-dot:hover {
+  opacity: 1;
+  border-color: var(--cb-crimson-hi);
+}
+
+.cb-tripwire-dot.is-triggered {
+  opacity: 1;
+  background: var(--cb-crimson-hi);
+  border-color: var(--cb-gold);
+  box-shadow: 0 0 12px var(--cb-crimson-hi);
+}
+
+/* ---------- 10. Detail Case Study & About Page (Open Editorial — Minimal Boxes) ---------- */
 #realm .hud-card,
 #realm .detail-hero,
 #realm .detail-section,
@@ -1485,11 +1945,78 @@
 #realm .about-hero,
 #realm .about-panel,
 #realm .skill-group {
-  background: var(--cb-surface);
-  border: 1px solid rgba(226, 191, 114, 0.24);
+  background: transparent;
+  border: 0;
   border-radius: 0;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: none;
   color: var(--cb-ink);
+  padding: 0;
+}
+
+#realm .detail-hero,
+#realm .about-hero {
+  padding-bottom: 32px;
+  border-bottom: 1px solid rgba(226, 191, 114, 0.22);
+  margin-bottom: 36px;
+}
+
+#realm .detail-section {
+  padding-bottom: 34px;
+  border-bottom: 1px solid rgba(226, 191, 114, 0.13);
+}
+
+#realm .detail-section:last-child {
+  border-bottom: 0;
+}
+
+#realm .detail-toc {
+  border-left: 1px solid rgba(226, 191, 114, 0.18);
+  padding-left: 16px;
+}
+
+#realm .about-panel {
+  padding-bottom: 24px;
+}
+
+#realm .skill-group {
+  padding-top: 16px;
+  border-top: 1px solid rgba(226, 191, 114, 0.16);
+}
+
+#realm .skill-chip__note {
+  color: var(--cb-ink-mute);
+  font-size: 0.85em;
+}
+
+/* Test Log styling for Challenges / Bugs & Fixes */
+#realm .detail-list--testlog {
+  list-style: none;
+  padding-left: 0;
+}
+
+#realm .detail-list--testlog li {
+  position: relative;
+  padding: 10px 0 10px 44px;
+  border-bottom: 1px solid rgba(226, 191, 114, 0.10);
+}
+
+#realm .detail-list--testlog li:last-child {
+  border-bottom: 0;
+}
+
+#realm .detail-list--testlog li::before {
+  content: "[" attr(data-log-idx) "]";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--cb-font-mono);
+  font-size: 0.74rem;
+  color: var(--cb-gold);
+  letter-spacing: 0.04em;
 }
 
 #realm .btn {
@@ -1570,9 +2097,17 @@
 #realm .flagship-phase,
 #realm .detail-callout,
 #realm .contact-card {
-  background: var(--cb-bg-alt);
-  border: 1px solid rgba(226, 191, 114, 0.2);
+  background: transparent;
+  border: 0;
+  border-left: 2px solid rgba(226, 191, 114, 0.28);
   border-radius: 0;
+  padding-left: 14px;
+}
+
+#realm .contact-card {
+  border-left: 0;
+  border-bottom: 1px solid rgba(226, 191, 114, 0.16);
+  padding: 12px 4px;
 }
 
 #realm .flagship-meta-item__value,
@@ -1673,8 +2208,8 @@
 
 #realm .contact-card--copy:hover,
 #realm a.contact-card:hover {
-  border-color: var(--cb-gold);
-  background: var(--cb-surface-2);
+  border-bottom-color: var(--cb-gold);
+  background: rgba(226, 191, 114, 0.04);
 }
 #realm .contact-card__copy-inline {
   background: var(--cb-surface-2);
@@ -1719,53 +2254,49 @@
 
 /* ---------- 11. Responsive ---------- */
 @media (max-width: 1024px) {
-  .cb-hero__corners {
-    position: static;
-    width: 100%;
-    margin-bottom: 18px;
-  }
-
   .cb-hero {
     flex-direction: column;
     min-height: auto;
-    padding: 36px 20px 56px;
+    padding: 56px 20px 84px;
   }
 
-  .cb-news-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .cb-mods-steam {
+    grid-template-columns: 1fr;
   }
 
-  .cb-mods-featured,
-  .cb-mods-featured[data-count="5"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .cb-mods-steam__preview {
+    position: static;
   }
 
-  .cb-mods-featured[data-count="5"] > .cb-mod-card:nth-child(n),
-  .cb-mods-featured:not([data-count="5"]) > .cb-mod-card {
-    grid-column: span 1;
-  }
-
-  #realm .site-nav {
-    display: none;
+  .cb-work-card__body {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 720px) {
   .cb-band {
-    padding: 44px 16px;
+    padding: 52px 16px 72px;
   }
 
-  .cb-hero__corners {
-    flex-direction: column;
-    align-items: stretch;
+  .cb-band--textured {
+    padding-top: 86px;
   }
 
-  .cb-hero__laurels {
-    align-items: flex-start;
+  .cb-band--about-teaser {
+    padding-bottom: 84px;
   }
 
-  .cb-laurel-badge {
-    text-align: left;
+  .cb-about-teaser {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .cb-about-teaser__media {
+    max-width: 210px;
+  }
+
+  .cb-about-teaser__facts {
+    grid-template-columns: 1fr;
   }
 
   .cb-header-status {
@@ -1781,8 +2312,14 @@
     display: none;
   }
 
-  .cb-gameplay__tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .cb-gp-carousel {
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+  }
+
+  .cb-gameplay-tab {
+    flex: 0 0 100%;
+    width: 100%;
+    padding-right: 0;
   }
 
   .cb-gameplay__overlay {
@@ -1791,11 +2328,14 @@
     padding: 18px 16px;
   }
 
-  .cb-news-grid,
-  .cb-mods-featured,
-  .cb-mods-featured[data-count="5"],
-  .cb-mods-compact {
-    grid-template-columns: 1fr;
+  .cb-steam-row {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .cb-steam-row__thumb {
+    width: 64px;
+    height: 40px;
   }
 
   .cb-diamond-socials {

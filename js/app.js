@@ -12,6 +12,8 @@
   let activeTocObserver = null;
   let activeHeroVideoObserver = null;
   let activeHeroVisibilityHandler = null;
+  let activeFogCleanups = [];
+  let activeCarouselCleanup = null;
   let lastFocusedBeforeModal = null;
   let activeLightboxItems = [];
   let activeLightboxIndex = 0;
@@ -100,6 +102,8 @@
   }
 
   const BRAND_LABELS = {
+    facebook: "Facebook",
+    instagram: "Instagram",
     github: "GitHub",
     youtube: "YouTube",
     itchio: "Itch.io",
@@ -110,6 +114,8 @@
   };
 
   const SOCIAL_ICONS = {
+    facebook: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V4.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V11H7.3v3H10v8h3.5Z"/></svg>`,
+    instagram: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.2.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.2.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2-.1-1.2-.1-1.6-.1-4.8s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4 1.2-.1 1.6-.1 4.8-.1Zm0 1.8c-3.1 0-3.5 0-4.7.1-1.1 0-1.7.2-2.1.4-.5.2-.9.4-1.3.8-.4.4-.6.8-.8 1.3-.2.4-.3 1-.4 2.1-.1 1.2-.1 1.6-.1 4.7s0 3.5.1 4.7c0 1.1.2 1.7.4 2.1.2.5.4.9.8 1.3.4.4.8.6 1.3.8.4.2 1 .3 2.1.4 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c1.1 0 1.7-.2 2.1-.4.5-.2.9-.4 1.3-.8.4-.4.6-.8.8-1.3.2-.4.3-1 .4-2.1.1-1.2.1-1.6.1-4.7s0-3.5-.1-4.7c0-1.1-.2-1.7-.4-2.1-.2-.5-.4-.9-.8-1.3-.4-.4-.8-.6-1.3-.8-.4-.2-1-.3-2.1-.4-1.2-.1-1.6-.1-4.7-.1Zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8Zm0 1.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2Zm6.2-2a1.15 1.15 0 1 1-2.3 0 1.15 1.15 0 0 1 2.3 0Z"/></svg>`,
     github: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.72 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.46.1 2.72.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.25 10.25 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg>`,
     youtube: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.8 8s-.2-1.4-.8-2c-.8-.8-1.6-.8-2-.9C16.2 5 12 5 12 5s-4.2 0-7 .1c-.4.1-1.2.1-2 .9-.6.6-.8 2-.8 2S2 9.6 2 11.2v1.5C2 14.4 2.2 16 2.2 16s.2 1.4.8 2c.8.8 1.8.8 2.2.9 1.6.1 6.8.1 6.8.1s4.2 0 7-.1c.4-.1 1.2-.1 2-.9.6-.6.8-2 .8-2s.2-1.6.2-3.2v-1.5C22 9.6 21.8 8 21.8 8ZM10 14.8V9.2l5.2 2.8-5.2 2.8Z"/></svg>`,
     itchio: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.2 5h15.6L21 9.5a2.5 2.5 0 0 1-2.5 2.5c-.9 0-1.7-.5-2.1-1.2a2.4 2.4 0 0 1-4.4 0 2.4 2.4 0 0 1-4.4 0A2.4 2.4 0 0 1 5.5 12 2.5 2.5 0 0 1 3 9.5L4.2 5ZM5 13h14v6H5v-6Zm4 2v2h6v-2H9Z"/></svg>`,
@@ -459,6 +465,7 @@
       if (opts.projectId && modDownloadsMap.has(opts.projectId) && modDownloadsMap.get(opts.projectId) !== total) {
         modDownloadsMap.set(opts.projectId, total);
         updateTotalModDownloadsUI();
+        if (typeof opts.onUpdate === "function") opts.onUpdate(total);
       }
     }
   }
@@ -613,7 +620,7 @@
     figure.className = "portrait-frame";
     const media = document.createElement("div");
     media.className = "portrait-frame__media";
-    const nameForAlt = getProfileName(profile, currentLang) || "Save";
+    const nameForAlt = getProfileName(profile, currentLang) || "NloobNeon";
 
     if (profile && !isTodo(profile.avatar)) {
       const img = document.createElement("img");
@@ -736,10 +743,203 @@
   }
 
   /* ========================================================================
+     Organic Torn-Edge Dividers & Realistic Drifting Fog Engine
+     ======================================================================== */
+
+  const TORN_PATHS = [
+    "M0,26 L24,22 L46,30 L74,18 L104,27 L138,14 L168,25 L202,19 L236,31 L274,15 L310,24 L348,16 L386,29 L422,19 L460,27 L498,13 L536,24 L574,17 L614,30 L650,20 L688,26 L726,14 L764,25 L802,18 L840,31 L878,16 L916,26 L954,19 L992,29 L1030,15 L1068,24 L1106,18 L1144,28 L1182,14 L1220,25 L1258,19 L1296,30 L1334,17 L1372,26 L1408,18 L1440,24 L1440,48 L0,48 Z",
+    "M0,20 L30,28 L62,15 L98,25 L134,17 L172,30 L212,18 L248,26 L288,14 L326,24 L366,19 L404,31 L444,16 L484,26 L522,18 L562,29 L602,15 L642,24 L682,17 L720,28 L760,16 L798,25 L838,19 L876,30 L916,15 L956,26 L996,17 L1036,29 L1076,16 L1116,24 L1156,18 L1196,30 L1236,15 L1276,26 L1316,18 L1356,28 L1396,17 L1440,23 L1440,48 L0,48 Z"
+  ];
+
+  function createTornDivider(opts = {}) {
+    const wrap = document.createElement("div");
+    const variant = opts.variant || "stone";
+    const flipCls = opts.flip === "y" ? " cb-torn-divider--flip-y" : (opts.flip ? " cb-torn-divider--flip" : "");
+    wrap.className = `cb-torn-divider cb-torn-divider--${variant}${flipCls}`;
+    wrap.setAttribute("aria-hidden", "true");
+    const src = variant === "gold"
+      ? "./assets/img/torn-edge-gold.png"
+      : (variant === "obsidian" ? "./assets/img/torn-edge-obsidian.png" : "./assets/img/torn-edge-stone.png");
+    const img = document.createElement("img");
+    img.className = "cb-torn-divider__img";
+    img.src = src;
+    img.alt = "";
+    img.decoding = "async";
+    wrap.appendChild(img);
+    return wrap;
+  }
+
+  function cleanupFogLayers() {
+    activeFogCleanups.forEach((fn) => {
+      try { fn(); } catch (_err) { /* ignore */ }
+    });
+    activeFogCleanups = [];
+  }
+
+  function createMistSprite(seed) {
+    const size = 256;
+    const off = document.createElement("canvas");
+    off.width = size;
+    off.height = size;
+    const ctx = off.getContext("2d");
+    if (!ctx) return off;
+
+    let s = seed * 9301 + 49297;
+    const rand = () => {
+      s = (s * 9301 + 49297) % 233280;
+      return s / 233280;
+    };
+
+    // Layer irregular soft puffs to mimic organic volumetric fog wisps
+    for (let i = 0; i < 14; i++) {
+      const cx = size * (0.28 + rand() * 0.44);
+      const cy = size * (0.34 + rand() * 0.36);
+      const r = size * (0.16 + rand() * 0.28);
+      const alpha = 0.045 + rand() * 0.055;
+      const g = ctx.createRadialGradient(cx, cy, r * 0.08, cx, cy, r);
+      g.addColorStop(0, `rgba(218, 212, 200, ${alpha.toFixed(3)})`);
+      g.addColorStop(0.55, `rgba(186, 180, 170, ${(alpha * 0.48).toFixed(3)})`);
+      g.addColorStop(1, "rgba(186, 180, 170, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return off;
+  }
+
+  function mountFogLayer(container, opts = {}) {
+    if (!container) return;
+    const canvas = document.createElement("canvas");
+    canvas.className = `cb-fog-canvas${opts.subtle ? " cb-fog-canvas--subtle" : ""}`;
+    canvas.setAttribute("aria-hidden", "true");
+    container.appendChild(canvas);
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const sprites = [createMistSprite(1), createMistSprite(7), createMistSprite(19), createMistSprite(31)];
+    const count = opts.count || 12;
+    const baseOpacity = opts.opacity !== undefined ? opts.opacity : 0.42;
+    const particles = [];
+
+    const resize = () => {
+      const rect = container.getBoundingClientRect();
+      const w = Math.max(320, Math.round(rect.width || window.innerWidth));
+      const h = Math.max(180, Math.round(canvas.clientHeight || 280));
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w, h };
+    };
+
+    let dims = resize();
+    for (let i = 0; i < count; i++) {
+      const layer = i % 3;
+      const scaleW = (0.55 + Math.random() * 0.65) * (layer === 0 ? 520 : layer === 1 ? 390 : 290);
+      const scaleH = scaleW * (0.42 + Math.random() * 0.22);
+      particles.push({
+        sprite: sprites[i % sprites.length],
+        x: Math.random() * (dims.w + scaleW) - scaleW * 0.5,
+        y: dims.h * (0.28 + Math.random() * 0.52) - scaleH * 0.45,
+        w: scaleW,
+        h: scaleH,
+        speed: (layer === 0 ? 9 : layer === 1 ? 16 : 24) * (0.75 + Math.random() * 0.5),
+        alpha: baseOpacity * (0.55 + Math.random() * 0.45),
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    const drawFrame = (dt, timeSec) => {
+      ctx.clearRect(0, 0, dims.w, dims.h);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.speed * dt;
+        if (p.x - p.w * 0.15 > dims.w) {
+          p.x = -p.w * 0.85;
+        }
+        const bobY = Math.sin(timeSec * 0.35 + p.phase) * 8;
+        ctx.globalAlpha = p.alpha * (0.85 + 0.15 * Math.sin(timeSec * 0.4 + p.phase));
+        ctx.drawImage(p.sprite, p.x, p.y + bobY, p.w, p.h);
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    if (prefersReducedMotion()) {
+      drawFrame(0, 0);
+      return;
+    }
+
+    let rafId = null;
+    let lastTs = 0;
+    let inView = true;
+
+    const tick = (ts) => {
+      if (!canvas.isConnected) return;
+      if (!inView || document.hidden) {
+        rafId = null;
+        return;
+      }
+      const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.08) : 0.016;
+      lastTs = ts;
+      drawFrame(dt, ts / 1000);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (rafId === null && inView && !document.hidden && canvas.isConnected) {
+        lastTs = 0;
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const stop = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    let io = null;
+    if (typeof IntersectionObserver === "function") {
+      io = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          inView = entry.isIntersecting;
+          if (inView) start();
+          else stop();
+        },
+        { threshold: 0.02 }
+      );
+      io.observe(container);
+    }
+
+    const onVis = () => { if (document.hidden) stop(); else start(); };
+    const onResize = () => { dims = resize(); };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("resize", onResize);
+
+    start();
+    activeFogCleanups.push(() => {
+      stop();
+      if (io) io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("resize", onResize);
+    });
+  }
+
+  /* ========================================================================
      1. LANDING SHOWCASE (#/projects) — Conqueror's Blade Layout
      ======================================================================== */
 
   function cleanupHeroVideo() {
+    cleanupFogLayers();
+    if (activeCarouselCleanup) {
+      activeCarouselCleanup();
+      activeCarouselCleanup = null;
+    }
     if (activeHeroVideoObserver) {
       activeHeroVideoObserver.disconnect();
       activeHeroVideoObserver = null;
@@ -756,16 +956,8 @@
     section.innerHTML = "";
 
     const xo2 = projects.find((p) => p.id === "xo2") || projects[0];
-    const thisOrder = projects.find((p) => p.id === "this-order");
-    const gameProjects = sortProjectsByOrder(
-      projects.filter((p) => p.category !== "minecraft")
-    );
-    const mcMods = sortProjectsByOrder(projects.filter((p) => p.category === "minecraft"));
-    const featuredMods = mcMods.filter((p) => getProjectTier(p) === "notable");
-    const otherMods = mcMods.filter((p) => getProjectTier(p) !== "notable");
-
+    const mcMods = projects.filter((p) => p.category === "minecraft");
     const totalDlStr = formatDownloadCount(getTotalModDownloads());
-    const avail = profile.availability || {};
 
     // ---------- BAND 1: Full-Bleed Hero PV Area ----------
     const hero = document.createElement("section");
@@ -802,7 +994,10 @@
         vid.classList.add("is-playing");
       });
       vid.addEventListener("error", () => {
-        cleanupHeroVideo();
+        if (activeHeroVideoObserver) {
+          activeHeroVideoObserver.disconnect();
+          activeHeroVideoObserver = null;
+        }
         vid.remove();
       });
       heroBg.appendChild(vid);
@@ -842,31 +1037,12 @@
       document.addEventListener("visibilitychange", activeHeroVisibilityHandler);
     }
 
-    // Top Corner Widgets
-    const statusCornerText = currentLang === "en"
-      ? (avail.status || t("statusOpen"))
-      : (avail.statusTh || t("statusOpen"));
-    const corners = document.createElement("div");
-    corners.className = "cb-hero__corners";
-    corners.innerHTML =
-      `<div class="cb-hero__corner-box">` +
-      `<span class="cb-hero__corner-label">${escapeHtml(t("statusLabel"))}</span>` +
-      `<span class="cb-hero__corner-value cb-hero__corner-value--green">● ${escapeHtml(statusCornerText)} · ${escapeHtml(t("periodShort"))}</span>` +
-      `</div>` +
-      `<div class="cb-hero__laurels">` +
-      `<div class="cb-laurel-badge"><span class="cb-laurel-badge__title">${escapeHtml(t("heroLaurel1Title"))}</span><span class="cb-laurel-badge__sub">${escapeHtml(t("heroLaurel1Sub"))}</span></div>` +
-      `<div class="cb-laurel-badge"><span class="cb-laurel-badge__title">${escapeHtml(t("heroLaurel2Title"))}</span><span class="cb-laurel-badge__sub">${escapeHtml(t("heroLaurel2Sub"))}</span></div>` +
-      `</div>`;
-    hero.appendChild(corners);
-
-    // Centerpiece Lockup (real name & nickname cleanly separated)
+    // Centerpiece Lockup (single consistent name: Save / เซฟ)
     const identityHtml = currentLang === "th"
       ? `<span class="cb-hero__identity-item">${escapeHtml(t("heroNameTh"))}</span>` +
-        `<span class="cb-hero__identity-sep" aria-hidden="true">◇</span>` +
+        `<span class="cb-hero__identity-sep" aria-hidden="true">·</span>` +
         `<span class="cb-hero__identity-item">${escapeHtml(t("heroNicknameLabel"))}: <strong>${escapeHtml(t("heroNicknameValue"))}</strong></span>`
-      : `<span class="cb-hero__identity-item">${escapeHtml(t("heroNicknameLabel"))}: <strong>${escapeHtml(t("heroNicknameValue"))}</strong></span>` +
-        `<span class="cb-hero__identity-sep" aria-hidden="true">◇</span>` +
-        `<span class="cb-hero__identity-item">${escapeHtml(t("heroAliasLabel"))}: <strong>nloobneon</strong></span>`;
+      : `<span class="cb-hero__identity-item">${escapeHtml(t("heroNicknameLabel"))}: <strong>${escapeHtml(t("heroNicknameValue"))}</strong></span>`;
 
     const center = document.createElement("div");
     center.className = "cb-hero__center";
@@ -906,34 +1082,77 @@
     center.appendChild(actions);
 
     hero.appendChild(center);
-    const gem = document.createElement("span");
-    gem.className = "cb-hero__scroll-gem";
-    gem.setAttribute("aria-hidden", "true");
-    hero.appendChild(gem);
+    mountFogLayer(hero, { count: 14, opacity: 0.45 });
     section.appendChild(hero);
+    section.appendChild(createTornDivider({ variant: "stone" }));
 
-    // ---------- BAND 2: Unique Gameplay Switcher ----------
-    const showcaseIds = ["xo2", "this-order", "splashx", "ai-game"];
+    // ---------- BAND 2: Unique Gameplay (3-Slot Auto & Manual Carousel) ----------
+    const showcaseIds = ["xo2", "this-order", "splashx", "mypet", "ai-game"];
     const showcaseItems = showcaseIds
       .map((id) => projects.find((p) => p.id === id))
       .filter(Boolean);
 
     if (showcaseItems.length) {
       const gpBand = document.createElement("section");
-      gpBand.className = "cb-band cb-band--alt";
+      gpBand.className = "cb-band cb-band--textured";
       gpBand.id = "cb-gameplay";
       const gpWrap = document.createElement("div");
       gpWrap.className = "cb-wrap";
-      gpWrap.appendChild(createSectionHead(t("gpSectionTitle"), t("gpSystemsCount", { n: showcaseItems.length }), t("gpSub")));
+      gpWrap.appendChild(
+        createSectionHead(
+          t("gpSectionTitle"),
+          `<a class="cb-section-action" href="#/works">${escapeHtml(t("modsAllWorksBtn"))}</a>`,
+          t("gpSub")
+        )
+      );
 
       const stage = document.createElement("div");
       stage.className = "cb-gameplay__stage";
 
+      const carousel = document.createElement("div");
+      carousel.className = "cb-gp-carousel";
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "cb-gp-arrow cb-gp-arrow--prev";
+      prevBtn.setAttribute("aria-label", t("gpPrevAria"));
+      prevBtn.textContent = "‹";
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "cb-gp-arrow cb-gp-arrow--next";
+      nextBtn.setAttribute("aria-label", t("gpNextAria"));
+      nextBtn.textContent = "›";
+
+      const viewport = document.createElement("div");
+      viewport.className = "cb-gp-viewport";
+
       const tabsBar = document.createElement("div");
-      tabsBar.className = "cb-gameplay__tabs";
+      tabsBar.className = "cb-gp-track";
       tabsBar.setAttribute("role", "tablist");
 
-      const renderStage = (proj) => {
+      const visibleCount = 3;
+      const totalItems = showcaseItems.length;
+      let activeIndex = 0;
+      let windowStart = 0;
+
+      const ensureVisibleInWindow = (idx) => {
+        if (totalItems <= visibleCount) {
+          windowStart = 0;
+          return;
+        }
+        if (idx < windowStart) windowStart = idx;
+        else if (idx >= windowStart + visibleCount) windowStart = idx - visibleCount + 1;
+      };
+
+      const renderDots = document.createElement("div");
+      renderDots.className = "cb-gp-dots";
+
+      const updateCarousel = (idx) => {
+        activeIndex = (idx + totalItems) % totalItems;
+        ensureVisibleInWindow(activeIndex);
+        const proj = showcaseItems[activeIndex];
+
         stage.innerHTML = "";
         const pvSrc = getPreviewVideoSrc(proj.media);
         if (pvSrc && !prefersReducedMotion()) {
@@ -952,14 +1171,10 @@
 
         const overlay = document.createElement("div");
         overlay.className = "cb-gameplay__overlay";
-        const roleKicker = proj.id === "xo2"
-          ? t("gpPride1")
-          : proj.id === "this-order"
-            ? t("gpPride2")
-            : getCategoryLabel(data, proj.category);
+        const metaLine = [getCategoryLabel(data, proj.category), proj.year].filter(Boolean).join(" · ");
 
         overlay.innerHTML =
-          `<span class="cb-gameplay__kicker">${escapeHtml(roleKicker)}</span>` +
+          `<span class="cb-gameplay__kicker">${escapeHtml(metaLine)}</span>` +
           `<h3 class="cb-gameplay__title">${escapeHtml(proj.title)}</h3>` +
           `<p class="cb-gameplay__desc">${escapeHtml(proj.summary || "")}</p>`;
 
@@ -985,10 +1200,14 @@
         overlay.appendChild(btns);
         stage.appendChild(overlay);
 
-        tabsBar.querySelectorAll(".cb-gameplay-tab").forEach((tabEl) => {
-          const active = tabEl.dataset.projId === proj.id;
+        tabsBar.style.transform = `translateX(-${(windowStart * 100) / visibleCount}%)`;
+        tabsBar.querySelectorAll(".cb-gameplay-tab").forEach((tabEl, i) => {
+          const active = i === activeIndex;
           tabEl.classList.toggle("is-active", active);
           tabEl.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        renderDots.querySelectorAll(".cb-gp-dot").forEach((dot, i) => {
+          dot.classList.toggle("is-active", i === activeIndex);
         });
       };
 
@@ -1005,130 +1224,91 @@
 
         const meta = document.createElement("div");
         meta.className = "cb-gameplay-tab__meta";
-        const tagText = proj.id === "xo2" ? t("gpTagXo2") : proj.id === "this-order" ? t("gpTagOrder") : getCategoryLabel(data, proj.category);
+        const tagText = [getCategoryLabel(data, proj.category), proj.year].filter(Boolean).join(" · ");
         meta.innerHTML =
           `<span class="cb-gameplay-tab__tag">${escapeHtml(tagText)}</span>` +
           `<span class="cb-gameplay-tab__name">${escapeHtml(proj.title)}</span>`;
 
         tab.appendChild(thumbWrap);
         tab.appendChild(meta);
-        tab.addEventListener("click", () => renderStage(proj));
-        tabsBar.appendChild(tab);
-      });
-
-      renderStage(showcaseItems[0]);
-      gpWrap.appendChild(stage);
-      gpWrap.appendChild(tabsBar);
-      gpBand.appendChild(gpWrap);
-      section.appendChild(gpBand);
-    }
-
-    // ---------- BAND 3: Featured Projects (Double-Hairline 3-Col Gallery) ----------
-    if (gameProjects.length) {
-      const featBand = document.createElement("section");
-      featBand.className = "cb-band";
-      featBand.id = "cb-featured";
-      const featWrap = document.createElement("div");
-      featWrap.className = "cb-wrap";
-      featWrap.appendChild(createSectionHead(t("featSectionTitle"), t("featGamesCount", { n: gameProjects.length }), t("featSub")));
-
-      const grid = document.createElement("div");
-      grid.className = "cb-news-grid";
-
-      gameProjects.forEach((proj) => {
-        const card = document.createElement("a");
-        card.className = "cb-news-card";
-        card.href = `#/projects/${encodeURIComponent(proj.id)}`;
-
-        const frame = document.createElement("div");
-        frame.className = "cb-frame cb-news-card__media";
-        frame.appendChild(createProjectThumbElement(proj, "cb-news-card__img"));
-        card.appendChild(frame);
-
-        const badgeHtml = proj.id === "xo2"
-          ? `<span class="cb-news-card__badge-crimson">${escapeHtml(t("badgeFirstPlace"))}</span>`
-          : proj.id === "this-order"
-            ? `<span class="cb-news-card__badge-crimson">${escapeHtml(t("badgeFlagship"))}</span>`
-            : "";
-
-        const meta = document.createElement("div");
-        meta.className = "cb-news-card__meta";
-        meta.innerHTML =
-          `<span class="cb-news-card__kicker">${badgeHtml}${escapeHtml(getCategoryLabel(data, proj.category))}</span>` +
-          `<span class="cb-news-card__date">${escapeHtml(proj.year || "")}</span>`;
-        card.appendChild(meta);
-
-        const title = document.createElement("h3");
-        title.className = "cb-news-card__title";
-        title.textContent = proj.title;
-        card.appendChild(title);
-
-        if (!isTodo(proj.summary)) {
-          const sum = document.createElement("p");
-          sum.className = "cb-news-card__summary";
-          sum.textContent = proj.summary;
-          card.appendChild(sum);
-        }
-
-        grid.appendChild(card);
-      });
-
-      featWrap.appendChild(grid);
-      featBand.appendChild(featWrap);
-      section.appendChild(featBand);
-    }
-
-    // ---------- BAND 4: Asymmetric This Order Spotlight Banner ----------
-    if (thisOrder) {
-      const banner = document.createElement("section");
-      banner.className = "cb-order-banner";
-      banner.setAttribute("aria-label", t("orderAria"));
-
-      const art = document.createElement("div");
-      art.className = "cb-order-banner__art";
-      art.appendChild(createProjectThumbElement(thisOrder, "cb-hero__bg-media"));
-      banner.appendChild(art);
-
-      const hasOrderVideo = Boolean(thisOrder.media && !isTodo(thisOrder.media.youtubeId));
-      const inner = document.createElement("div");
-      inner.className = "cb-order-banner__inner";
-      const content = document.createElement("div");
-      content.className = "cb-order-banner__content";
-      content.innerHTML =
-        `<span class="cb-order-banner__kicker">${escapeHtml(t("orderKicker"))}</span>` +
-        `<h2 class="cb-order-banner__title">${escapeHtml(thisOrder.title)}</h2>` +
-        `<p class="cb-order-banner__desc">${escapeHtml(thisOrder.synopsis || thisOrder.summary || "")}</p>` +
-        (!hasOrderVideo ? `<span class="cb-order-banner__note">${escapeHtml(t("orderClipPending"))}</span>` : "");
-
-      const orderBtns = document.createElement("div");
-      orderBtns.className = "cb-order-banner__actions";
-      const orderDetail = document.createElement("a");
-      orderDetail.className = "cb-cta cb-cta--gold";
-      orderDetail.href = "#/projects/this-order";
-      orderDetail.textContent = t("orderCtaDetail");
-      orderBtns.appendChild(orderDetail);
-
-      if (hasOrderVideo) {
-        const orderWatch = document.createElement("button");
-        orderWatch.type = "button";
-        orderWatch.className = "cb-cta cb-cta--crimson";
-        orderWatch.textContent = t("orderCtaWatch");
-        orderWatch.addEventListener("click", () => {
-          openVideoModal({ youtubeId: thisOrder.media.youtubeId, title: `${thisOrder.title} Gameplay` });
+        tab.addEventListener("click", () => {
+          updateCarousel(idx);
+          restartTimer();
         });
-        orderBtns.appendChild(orderWatch);
-      }
+        tabsBar.appendChild(tab);
 
-      content.appendChild(orderBtns);
-      inner.appendChild(content);
-      banner.appendChild(inner);
-      section.appendChild(banner);
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = `cb-gp-dot${idx === 0 ? " is-active" : ""}`;
+        dot.setAttribute("aria-label", proj.title);
+        dot.addEventListener("click", () => {
+          updateCarousel(idx);
+          restartTimer();
+        });
+        renderDots.appendChild(dot);
+      });
+
+      let autoTimer = null;
+      let isPaused = false;
+      const stopTimer = () => {
+        if (autoTimer) {
+          window.clearInterval(autoTimer);
+          autoTimer = null;
+        }
+      };
+      const startTimer = () => {
+        stopTimer();
+        if (prefersReducedMotion() || totalItems <= 1 || isPaused) return;
+        autoTimer = window.setInterval(() => {
+          if (!document.hidden && gpBand.isConnected) {
+            updateCarousel(activeIndex + 1);
+          }
+        }, 5500);
+      };
+      const restartTimer = () => {
+        stopTimer();
+        startTimer();
+      };
+
+      prevBtn.addEventListener("click", () => { updateCarousel(activeIndex - 1); restartTimer(); });
+      nextBtn.addEventListener("click", () => { updateCarousel(activeIndex + 1); restartTimer(); });
+
+      const pause = () => { isPaused = true; stopTimer(); };
+      const resume = () => { isPaused = false; startTimer(); };
+      gpBand.addEventListener("mouseenter", pause);
+      gpBand.addEventListener("mouseleave", resume);
+      gpBand.addEventListener("focusin", pause);
+      gpBand.addEventListener("focusout", resume);
+
+      activeCarouselCleanup = () => {
+        stopTimer();
+      };
+
+      viewport.appendChild(tabsBar);
+      carousel.append(prevBtn, viewport, nextBtn);
+
+      updateCarousel(0);
+      startTimer();
+
+      gpWrap.appendChild(stage);
+      gpWrap.appendChild(carousel);
+      gpWrap.appendChild(renderDots);
+      gpBand.appendChild(gpWrap);
+      mountFogLayer(gpBand, { count: 9, opacity: 0.24, subtle: true });
+      section.appendChild(gpBand);
+      section.appendChild(createTornDivider({ variant: "obsidian", flip: true }));
     }
 
-    // ---------- BAND 5: Minecraft Mods Archive (All 11 Visible) ----------
+    // ---------- BAND 3: Minecraft Mods (Steam-Style List + Side Preview Pane) ----------
     if (mcMods.length) {
+      const sortedMods = [...mcMods].sort((a, b) => {
+        const da = modDownloadsMap.get(a.id) ?? (a.stats && typeof a.stats.downloads === "number" ? a.stats.downloads : 0);
+        const db = modDownloadsMap.get(b.id) ?? (b.stats && typeof b.stats.downloads === "number" ? b.stats.downloads : 0);
+        return db - da;
+      });
+
       const modsBand = document.createElement("section");
-      modsBand.className = "cb-band cb-band--alt";
+      modsBand.className = "cb-band cb-band--mods";
       modsBand.id = "cb-mods";
       const modsWrap = document.createElement("div");
       modsWrap.className = "cb-wrap";
@@ -1136,111 +1316,354 @@
         createSectionHead(
           t("modsSectionTitle"),
           `<span data-total-mod-downloads data-dl-suffix="+">${escapeHtml(totalDlStr)}+</span> DOWNLOADS`,
-          t("modsSub", { n: mcMods.length })
+          t("modsSub", { n: sortedMods.length })
         )
       );
 
-      if (featuredMods.length) {
-        const sub1 = document.createElement("p");
-        sub1.className = "cb-mods-sub";
-        sub1.textContent = t("modsFeaturedSub", { n: featuredMods.length });
-        modsWrap.appendChild(sub1);
+      const split = document.createElement("div");
+      split.className = "cb-mods-steam";
 
-        const fGrid = document.createElement("div");
-        fGrid.className = "cb-mods-featured";
-        fGrid.dataset.count = String(featuredMods.length);
-        featuredMods.forEach((mod) => {
-          const a = document.createElement("a");
-          a.className = "cb-frame cb-mod-card";
-          a.href = `#/projects/${encodeURIComponent(mod.id)}`;
+      const listCol = document.createElement("div");
+      listCol.className = "cb-mods-steam__list";
 
-          const icon = document.createElement("div");
-          icon.className = "cb-mod-icon";
-          icon.appendChild(createProjectThumbElement(mod, ""));
+      const previewCol = document.createElement("aside");
+      previewCol.className = "cb-mods-steam__preview";
 
-          const body = document.createElement("div");
-          body.className = "cb-mod-card__body";
+      let activeModId = sortedMods[0].id;
 
-          const head = document.createElement("div");
-          head.className = "cb-mod-card__head";
-          const titleEl = document.createElement("h3");
-          titleEl.className = "cb-mod-card__title";
-          titleEl.textContent = mod.title;
-          head.appendChild(titleEl);
-
-          const dl = document.createElement("span");
-          dl.className = "cb-mod-dl";
-          const dlVal = document.createElement("span");
-          dlVal.textContent = mod.stats && !isTodo(mod.stats.downloads) ? formatDownloadCount(mod.stats.downloads) : "";
-          dl.append(dlVal, ` ${t("downloadsShort")}`);
-          head.appendChild(dl);
-          if (!isTodo(mod.curseforgeSlug)) {
-            hydrateCurseForgeDownloads(mod.curseforgeSlug, dlVal, dl, { projectId: mod.id });
-          }
-
-          body.appendChild(head);
-          if (!isTodo(mod.summary)) {
-            const d = document.createElement("p");
-            d.className = "cb-mod-card__desc";
-            d.textContent = mod.summary;
-            body.appendChild(d);
-          }
-          a.appendChild(icon);
-          a.appendChild(body);
-          fGrid.appendChild(a);
+      const renderPreview = (mod) => {
+        if (!mod) return;
+        activeModId = mod.id;
+        listCol.querySelectorAll(".cb-steam-row").forEach((el) => {
+          el.classList.toggle("is-active", el.dataset.modId === mod.id);
         });
-        modsWrap.appendChild(fGrid);
-      }
 
-      if (otherMods.length) {
-        const sub2 = document.createElement("p");
-        sub2.className = "cb-mods-sub";
-        sub2.textContent = t("modsOtherSub", { n: otherMods.length });
-        modsWrap.appendChild(sub2);
+        const dlNum = modDownloadsMap.get(mod.id) ?? (mod.stats && typeof mod.stats.downloads === "number" ? mod.stats.downloads : 0);
+        const tags = [...(mod.roles || []), ...(mod.tech || [])].slice(0, 5);
+        const cfLink = (mod.links || []).find((l) => !isTodo(l.url));
 
-        const cGrid = document.createElement("div");
-        cGrid.className = "cb-mods-compact";
-        otherMods.forEach((mod) => {
-          const a = document.createElement("a");
-          a.className = "cb-mod-row";
-          a.href = `#/projects/${encodeURIComponent(mod.id)}`;
+        previewCol.innerHTML = "";
+        const title = document.createElement("h3");
+        title.className = "cb-steam-preview__title";
+        title.textContent = mod.title;
 
-          const icon = document.createElement("div");
-          icon.className = "cb-mod-icon cb-mod-icon--sm";
-          icon.appendChild(createProjectThumbElement(mod, ""));
+        const meta = document.createElement("div");
+        meta.className = "cb-steam-preview__meta";
+        meta.innerHTML =
+          `<span>${escapeHtml(mod.year || "")}</span>` +
+          `<span class="cb-steam-preview__dl">${escapeHtml(dlNum ? `${formatDownloadCount(dlNum)} ${t("downloadsShort")}` : "")}</span>`;
 
-          const body = document.createElement("div");
-          body.className = "cb-mod-row__body";
-          body.innerHTML =
-            `<h3 class="cb-mod-row__title">${escapeHtml(mod.title)}</h3>` +
-            (!isTodo(mod.summary) ? `<p class="cb-mod-row__desc">${escapeHtml(mod.summary)}</p>` : "");
+        const imgBox = document.createElement("div");
+        imgBox.className = "cb-steam-preview__media";
+        imgBox.appendChild(createProjectThumbElement(mod, ""));
 
-          const dl = document.createElement("span");
-          dl.className = "cb-mod-dl";
-          const dlVal = document.createElement("span");
-          dlVal.textContent = mod.stats && !isTodo(mod.stats.downloads) ? formatDownloadCount(mod.stats.downloads) : "";
-          dl.append(dlVal, ` ${t("downloadsShort")}`);
-          if (!isTodo(mod.curseforgeSlug)) {
-            hydrateCurseForgeDownloads(mod.curseforgeSlug, dlVal, dl, { projectId: mod.id });
-          }
-
-          const arrow = document.createElement("span");
-          arrow.className = "cb-mod-row__arrow";
-          arrow.setAttribute("aria-hidden", "true");
-          arrow.textContent = "▸";
-
-          a.appendChild(icon);
-          a.appendChild(body);
-          a.appendChild(dl);
-          a.appendChild(arrow);
-          cGrid.appendChild(a);
+        const tagsWrap = document.createElement("div");
+        tagsWrap.className = "cb-steam-preview__tags";
+        tags.forEach((tg) => {
+          const sp = document.createElement("span");
+          sp.className = "cb-steam-tag";
+          sp.textContent = tg;
+          tagsWrap.appendChild(sp);
         });
-        modsWrap.appendChild(cGrid);
-      }
 
+        const desc = document.createElement("p");
+        desc.className = "cb-steam-preview__desc";
+        desc.textContent = !isTodo(mod.summary) ? mod.summary : "";
+
+        const btns = document.createElement("div");
+        btns.className = "cb-steam-preview__actions";
+        const detailBtn = document.createElement("a");
+        detailBtn.className = "cb-cta cb-cta--gold";
+        detailBtn.href = `#/projects/${encodeURIComponent(mod.id)}`;
+        detailBtn.textContent = t("modsViewDetail");
+        btns.appendChild(detailBtn);
+
+        if (cfLink) {
+          const ext = document.createElement("a");
+          ext.className = "cb-cta cb-cta--outline";
+          ext.href = cfLink.url;
+          ext.target = "_blank";
+          ext.rel = "noopener noreferrer";
+          ext.textContent = `${cfLink.label} ↗`;
+          btns.appendChild(ext);
+        }
+
+        previewCol.append(title, meta, imgBox, tagsWrap, desc, btns);
+      };
+
+      const sortSteamRows = () => {
+        const rows = Array.from(listCol.children);
+        rows.sort((ra, rb) => (Number(rb.dataset.downloads) || 0) - (Number(ra.dataset.downloads) || 0));
+        rows.forEach((r) => listCol.appendChild(r));
+      };
+
+      sortedMods.forEach((mod, idx) => {
+        const initialDl = modDownloadsMap.get(mod.id) ?? (mod.stats && typeof mod.stats.downloads === "number" ? mod.stats.downloads : 0);
+        const a = document.createElement("a");
+        a.className = `cb-steam-row${idx === 0 ? " is-active" : ""}`;
+        a.href = `#/projects/${encodeURIComponent(mod.id)}`;
+        a.dataset.modId = mod.id;
+        a.dataset.downloads = String(initialDl);
+
+        const icon = document.createElement("div");
+        icon.className = "cb-steam-row__thumb";
+        icon.appendChild(createProjectThumbElement(mod, ""));
+
+        const info = document.createElement("div");
+        info.className = "cb-steam-row__info";
+        const shortTags = (mod.tech || []).slice(0, 3).join(" · ");
+        info.innerHTML =
+          `<span class="cb-steam-row__title">${escapeHtml(mod.title)}</span>` +
+          `<span class="cb-steam-row__meta">${escapeHtml([mod.year, shortTags].filter(Boolean).join(" · "))}</span>`;
+
+        const dl = document.createElement("span");
+        dl.className = "cb-steam-row__dl";
+        const dlVal = document.createElement("span");
+        dlVal.textContent = initialDl ? formatDownloadCount(initialDl) : "";
+        dl.append(dlVal, ` ${t("downloadsShort")}`);
+        if (!isTodo(mod.curseforgeSlug)) {
+          hydrateCurseForgeDownloads(mod.curseforgeSlug, dlVal, dl, {
+            projectId: mod.id,
+            onUpdate: (newTotal) => {
+              a.dataset.downloads = String(newTotal);
+              sortSteamRows();
+              if (activeModId === mod.id) renderPreview(mod);
+            }
+          });
+        }
+
+        a.append(icon, info, dl);
+        a.addEventListener("mouseenter", () => renderPreview(mod));
+        a.addEventListener("focus", () => renderPreview(mod));
+        listCol.appendChild(a);
+      });
+
+      renderPreview(sortedMods[0]);
+      split.append(listCol, previewCol);
+      modsWrap.appendChild(split);
       modsBand.appendChild(modsWrap);
       section.appendChild(modsBand);
+      section.appendChild(createTornDivider({ variant: "stone", flip: "y" }));
     }
+
+    // ---------- BAND 4: About Me Intro Teaser ----------
+    const aboutBand = document.createElement("section");
+    aboutBand.className = "cb-band cb-band--textured cb-band--about-teaser";
+    aboutBand.id = "cb-about-teaser";
+    aboutBand.setAttribute("aria-label", t("aboutKicker"));
+
+    const aboutWrap = document.createElement("div");
+    aboutWrap.className = "cb-wrap";
+    aboutWrap.appendChild(
+      createSectionHead(
+        t("homeAboutTitle"),
+        `<a class="cb-section-action" href="#/about">${escapeHtml(t("homeAboutMoreBtn"))}</a>`,
+        t("homeAboutSub")
+      )
+    );
+
+    const nameEn = getProfileName(profile, "en");
+    const nameTh = getProfileName(profile, "th");
+    const primaryTitle = currentLang === "th" ? nameTh : nameEn;
+    const secondaryName = currentLang === "th" ? nameEn : "";
+    const roleDisplay = !isTodo(profile.roleTag) ? profile.roleTag : profile.role;
+    const avail = profile.availability || {};
+    const edu = profile.education || {};
+    const nicknameText = profile.nickname || "NloobNeon";
+    const uniShort = currentLang === "en" ? edu.university : edu.universityTh;
+    const introParagraph = Array.isArray(profile.bio) && profile.bio.length ? profile.bio[0] : "";
+
+    const teaser = document.createElement("div");
+    teaser.className = "cb-about-teaser";
+
+    const teaserMedia = document.createElement("div");
+    teaserMedia.className = "cb-about-teaser__media";
+    teaserMedia.appendChild(createPortraitFigure(profile, nicknameText, profile.alias || ""));
+
+    const teaserBody = document.createElement("div");
+    teaserBody.className = "cb-about-teaser__body";
+    teaserBody.innerHTML =
+      `<h3 class="cb-about-teaser__name">${escapeHtml(primaryTitle)}</h3>` +
+      `<p class="cb-about-teaser__subtitle">${escapeHtml([secondaryName, `${t("portraitNicknamePrefix")}${nicknameText}`, roleDisplay].filter(Boolean).join(" · "))}</p>` +
+      (!isTodo(profile.philosophy) ? `<blockquote class="about-philosophy cb-about-teaser__quote">${escapeHtml(profile.philosophy)}</blockquote>` : "") +
+      (!isTodo(introParagraph) ? `<p class="cb-about-teaser__bio">${escapeHtml(introParagraph)}</p>` : "") +
+      `<dl class="cb-about-teaser__facts">` +
+      `<div class="cb-about-teaser__fact"><dt>${escapeHtml(t("factUniversity"))}</dt><dd>${escapeHtml([uniShort, edu.year].filter(Boolean).join(" · "))}</dd></div>` +
+      `<div class="cb-about-teaser__fact"><dt>${escapeHtml(t("factEngines"))}</dt><dd>${escapeHtml((profile.enginesHighlight || []).join(" · "))}</dd></div>` +
+      `<div class="cb-about-teaser__fact"><dt>${escapeHtml(t("factPeriod"))}</dt><dd>${escapeHtml(avail.period || "")}</dd></div>` +
+      `<div class="cb-about-teaser__fact"><dt>${escapeHtml(t("factWorkMode"))}</dt><dd>${escapeHtml((avail.workMode || []).join(" · "))}</dd></div>` +
+      `</dl>` +
+      `<div class="cb-about-teaser__actions">` +
+      `<a class="cb-cta cb-cta--gold" href="#/about">${escapeHtml(t("homeAboutMoreBtn"))}</a>` +
+      `<a class="cb-cta cb-cta--outline" href="#/works">${escapeHtml(t("ctaAllProjects"))}</a>` +
+      `</div>`;
+
+    teaser.append(teaserMedia, teaserBody);
+    aboutWrap.appendChild(teaser);
+    aboutBand.appendChild(aboutWrap);
+    section.appendChild(aboutBand);
+    section.appendChild(createTornDivider({ variant: "gold" }));
+  }
+
+  /* ========================================================================
+     1B. ALL WORKS SHOWCASE (#/works — Uniform Steam Showcase Cards)
+     ======================================================================== */
+
+  function renderWorks(section, data) {
+    const { projects = [] } = data;
+    section.innerHTML = "";
+
+    const band = document.createElement("div");
+    band.className = "cb-band cb-band--works";
+    const wrap = document.createElement("div");
+    wrap.className = "cb-wrap";
+
+    wrap.appendChild(createSectionHead(t("worksTitle"), `${projects.length} ITEMS`, t("worksSub"), currentLang === "th"));
+
+    // Simple filter bar
+    const filterBar = document.createElement("div");
+    filterBar.className = "cb-works-filters";
+    const filters = [
+      { key: "all", label: t("worksFilterAll") },
+      { key: "games", label: t("worksFilterGames") },
+      { key: "mods", label: t("worksFilterMods") }
+    ];
+    let currentFilter = "all";
+
+    const listEl = document.createElement("div");
+    listEl.className = "cb-works-list";
+
+    const renderList = () => {
+      listEl.innerHTML = "";
+      const filtered = projects.filter((p) => {
+        if (currentFilter === "games") return p.category !== "minecraft";
+        if (currentFilter === "mods") return p.category === "minecraft";
+        return true;
+      });
+      const ordered = [...filtered].sort((a, b) => {
+        const aGame = a.category !== "minecraft" ? 0 : 1;
+        const bGame = b.category !== "minecraft" ? 0 : 1;
+        if (aGame !== bGame) return aGame - bGame;
+        if (aGame === 0) {
+          return (a.featuredOrder || 999) - (b.featuredOrder || 999);
+        }
+        const da = modDownloadsMap.get(a.id) ?? (a.stats && a.stats.downloads ? a.stats.downloads : 0);
+        const db = modDownloadsMap.get(b.id) ?? (b.stats && b.stats.downloads ? b.stats.downloads : 0);
+        return db - da;
+      });
+
+      ordered.forEach((proj) => {
+        const card = document.createElement("article");
+        card.className = "cb-work-card";
+
+        // Header row: title + meta left, buttons right
+        const head = document.createElement("div");
+        head.className = "cb-work-card__head";
+        const metaParts = [getCategoryLabel(data, proj.category), proj.year];
+        if (proj.stats && typeof proj.stats.downloads === "number") {
+          const dl = modDownloadsMap.get(proj.id) ?? proj.stats.downloads;
+          metaParts.push(`${formatDownloadCount(dl)} ${t("downloadsShort")}`);
+        }
+        head.innerHTML =
+          `<div class="cb-work-card__title-group">` +
+          `<h2 class="cb-work-card__title"><a href="#/projects/${encodeURIComponent(proj.id)}">${escapeHtml(proj.title)}</a></h2>` +
+          `<span class="cb-work-card__meta">${escapeHtml(metaParts.filter(Boolean).join(" · "))}</span>` +
+          `</div>`;
+
+        const headBtns = document.createElement("div");
+        headBtns.className = "cb-work-card__btns";
+        const detailA = document.createElement("a");
+        detailA.className = "cb-work-btn cb-work-btn--primary";
+        detailA.href = `#/projects/${encodeURIComponent(proj.id)}`;
+        detailA.textContent = t("worksBtnDetail");
+        headBtns.appendChild(detailA);
+
+        const extLink = (proj.links || []).find((l) => !isTodo(l.url));
+        if (extLink) {
+          const extA = document.createElement("a");
+          extA.className = "cb-work-btn";
+          extA.href = extLink.url;
+          extA.target = "_blank";
+          extA.rel = "noopener noreferrer";
+          extA.textContent = `${extLink.label} ↗`;
+          headBtns.appendChild(extA);
+        }
+        head.appendChild(headBtns);
+        card.appendChild(head);
+
+        // Uniform body: large 16:9 media left, 2x2 gallery OR readable summary right
+        const body = document.createElement("div");
+        body.className = "cb-work-card__body";
+
+        const mainMedia = document.createElement("a");
+        mainMedia.className = "cb-work-card__main-media";
+        mainMedia.href = `#/projects/${encodeURIComponent(proj.id)}`;
+        mainMedia.appendChild(createProjectThumbElement(proj, ""));
+        body.appendChild(mainMedia);
+
+        const side = document.createElement("div");
+        side.className = "cb-work-card__side";
+        const extraImgs = (proj.technicalMedia || []).filter((m) => m && !isTodo(m.src));
+
+        if (extraImgs.length >= 2) {
+          const grid = document.createElement("div");
+          grid.className = "cb-work-card__thumb-grid";
+          extraImgs.slice(0, 4).forEach((item) => {
+            const imgWrap = document.createElement("div");
+            imgWrap.className = "cb-work-card__sub-img";
+            const img = document.createElement("img");
+            img.src = toRelativeAsset(item.src);
+            img.alt = item.title || proj.title;
+            img.loading = "lazy";
+            imgWrap.appendChild(img);
+            grid.appendChild(imgWrap);
+          });
+          side.appendChild(grid);
+        } else {
+          const infoBox = document.createElement("div");
+          infoBox.className = "cb-work-card__info";
+          if (!isTodo(proj.summary)) {
+            const p = document.createElement("p");
+            p.className = "cb-work-card__desc";
+            p.textContent = proj.summary;
+            infoBox.appendChild(p);
+          }
+          const chips = document.createElement("div");
+          chips.className = "cb-work-card__tags";
+          [...(proj.roles || []).slice(0, 2), ...(proj.tech || []).slice(0, 3)].forEach((tg) => {
+            const sp = document.createElement("span");
+            sp.className = "cb-steam-tag";
+            sp.textContent = tg;
+            chips.appendChild(sp);
+          });
+          infoBox.appendChild(chips);
+          side.appendChild(infoBox);
+        }
+
+        body.appendChild(side);
+        card.appendChild(body);
+        listEl.appendChild(card);
+      });
+    };
+
+    filters.forEach((f) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `cb-works-filter${f.key === currentFilter ? " is-active" : ""}`;
+      btn.textContent = f.label;
+      btn.addEventListener("click", () => {
+        currentFilter = f.key;
+        filterBar.querySelectorAll(".cb-works-filter").forEach((b) => b.classList.toggle("is-active", b === btn));
+        renderList();
+      });
+      filterBar.appendChild(btn);
+    });
+
+    wrap.appendChild(filterBar);
+    wrap.appendChild(listEl);
+    renderList();
+    band.appendChild(wrap);
+    section.appendChild(band);
   }
 
   /* ========================================================================
@@ -1476,8 +1899,13 @@
 
     if (Array.isArray(project.challenges) && project.challenges.length) {
       const ul = document.createElement("ul");
-      ul.className = "detail-list";
-      project.challenges.forEach((x) => { const li = document.createElement("li"); li.innerHTML = formatInlineMarkdown(x); ul.appendChild(li); });
+      ul.className = "detail-list detail-list--testlog";
+      project.challenges.forEach((x, idx) => {
+        const li = document.createElement("li");
+        li.dataset.logIdx = String(idx + 1).padStart(2, "0");
+        li.innerHTML = formatInlineMarkdown(x);
+        ul.appendChild(li);
+      });
       addSec("sec-challenges", t("secChallengesToc"), t("secChallengesKicker"), t("secChallengesTitle"), ul);
     }
 
@@ -1582,7 +2010,7 @@
     const statusText = currentLang === "en"
       ? (avail.status || t("statusOpen"))
       : (avail.statusTh || t("statusOpen"));
-    const nicknameText = profile.nickname || "Save";
+    const nicknameText = profile.nickname || "NloobNeon";
     const nicknameSubtitle = `${t("portraitNicknamePrefix")}${nicknameText}`;
     const uniShort = currentLang === "en" ? edu.university : edu.universityTh;
     const uniDisplay = [edu.university, edu.universityTh].filter(Boolean).join(" · ");
@@ -1640,19 +2068,35 @@
     grid.append(bioPanel, awardsPanel);
     section.appendChild(grid);
 
+    const toolIcons = window.TOOL_ICONS || {};
     const skillsGrid = document.createElement("div");
     skillsGrid.className = "skills-groups";
     Object.entries(skills || {}).forEach(([groupName, list]) => {
       const g = document.createElement("div");
       g.className = "skill-group hud-card";
-      g.innerHTML = `<h2 class="skill-group__title">${escapeHtml(groupName)}</h2><div class="skill-chips">${list.map((s) => `<span class="skill-chip">${escapeHtml(s)}</span>`).join("")}</div>`;
+      const itemsHtml = (list || []).map((s) => {
+        if (s && typeof s === "object") {
+          const label = s.name || "";
+          const note = s.note ? ` <span class="skill-chip__note">(${escapeHtml(s.note)})</span>` : "";
+          const iconPath = s.icon && toolIcons[s.icon] ? toolIcons[s.icon] : "";
+          const iconHtml = iconPath
+            ? `<svg class="skill-chip__icon" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" aria-hidden="true"><path d="${iconPath}"/></svg>`
+            : "";
+          return `<span class="skill-chip">${iconHtml}<span>${escapeHtml(label)}${note}</span></span>`;
+        }
+        return `<span class="skill-chip">${escapeHtml(s)}</span>`;
+      }).join("");
+      g.innerHTML = `<h2 class="skill-group__title">${escapeHtml(groupName)}</h2><div class="skill-chips">${itemsHtml}</div>`;
       skillsGrid.appendChild(g);
     });
     section.appendChild(skillsGrid);
 
+    // Unified Looking for an Internship & Primary Contacts section
     const contactPanel = document.createElement("div");
-    contactPanel.className = "about-panel hud-card";
-    contactPanel.innerHTML = `<h2 class="about-panel__title">${escapeHtml(t("contactTitle"))}</h2>`;
+    contactPanel.className = "about-panel about-panel--contact hud-card";
+    contactPanel.innerHTML =
+      `<h2 class="about-panel__title">${escapeHtml(t("contactTitle"))}</h2>` +
+      `<p class="about-contact-meta">${escapeHtml([avail.period, (avail.workMode || []).join(" · "), avail.location].filter(Boolean).join(" — "))}</p>`;
     const cGrid = document.createElement("div");
     cGrid.className = "contact-grid";
 
@@ -1669,7 +2113,11 @@
       cGrid.appendChild(wrap);
     }
 
-    Object.entries(profile.socials || {}).forEach(([key, val]) => {
+    const primaryKeys = Array.isArray(profile.contactChannels) && profile.contactChannels.length
+      ? profile.contactChannels
+      : ["facebook", "instagram"];
+    primaryKeys.forEach((key) => {
+      const val = profile.socials && profile.socials[key];
       if (isTodo(val)) return;
       const label = getBrandLabel(key);
       if (/^https?:\/\//i.test(String(val))) {
@@ -1779,6 +2227,8 @@
     };
 
     const s = profile.socials || {};
+    addDiamond("facebook", s.facebook);
+    addDiamond("instagram", s.instagram);
     addDiamond("github", s.github);
     addDiamond("youtube", s.youtube);
     addDiamond("itchio", s.itchio);
@@ -1789,14 +2239,31 @@
     commBand.appendChild(row);
     footer.appendChild(commBand);
 
-    // Tier 3: Pure Black Legal Bar
+    // Tier 3: Pure Black Legal Bar (with 1 subtle hidden tactical tripwire Easter egg)
     const legal = document.createElement("div");
     legal.className = "cb-footer-legal";
-    legal.innerHTML =
-      `<div class="cb-footer-legal__inner">` +
-      `<span class="cb-footer-legal__brand">SAVE // NLOOBNEON</span>` +
-      `<span>© ${year} ${escapeHtml(getProfileName(profile, "en"))} · ${escapeHtml(profile.email || "")}</span>` +
-      `</div>`;
+    const legalInner = document.createElement("div");
+    legalInner.className = "cb-footer-legal__inner";
+    legalInner.innerHTML =
+      `<span class="cb-footer-legal__brand">NLOOBNEON</span>` +
+      `<span>© ${year} ${escapeHtml(getProfileName(profile, "en"))} · ${escapeHtml(profile.email || "")}</span>`;
+
+    const trapBtn = document.createElement("button");
+    trapBtn.type = "button";
+    trapBtn.className = "cb-tripwire-dot";
+    trapBtn.setAttribute("aria-label", "EDD");
+    trapBtn.title = "·";
+    trapBtn.addEventListener("click", () => {
+      trapBtn.classList.add("is-triggered");
+      showToast(
+        currentLang === "en"
+          ? "TRIPWIRE TRIGGERED · Placed the system, stepped back, watched it work."
+          : "กับดักทำงานแล้ว · วางระบบทิ้งไว้ แล้วปล่อยให้มันทำงานเอง"
+      );
+      window.setTimeout(() => trapBtn.classList.remove("is-triggered"), 900);
+    });
+    legalInner.appendChild(trapBtn);
+    legal.appendChild(legalInner);
     footer.appendChild(legal);
   }
 
@@ -1818,6 +2285,9 @@
     if (queryProject) {
       return { route: "project-detail", projectId: queryProject, canonicalHash: `#/projects/${encodeURIComponent(queryProject)}` };
     }
+    if (first === "works" || first === "all-works") {
+      return { route: "works", projectId: null, canonicalHash: "#/works" };
+    }
     if (first === "about") {
       return { route: "about", projectId: null, canonicalHash: "#/about" };
     }
@@ -1835,6 +2305,8 @@
 
     if (route === "projects") {
       renderProjects(document.getElementById("route-projects"), data);
+    } else if (route === "works") {
+      renderWorks(document.getElementById("route-works"), data);
     } else if (route === "project-detail") {
       renderProjectDetail(document.getElementById("route-project-detail"), projectId, data);
     }
@@ -1843,15 +2315,16 @@
       sec.hidden = sec.dataset.route !== route;
     });
 
-    const navKey = route === "project-detail" ? "projects" : route;
+    const navKey = route === "project-detail" ? "works" : route;
     document.querySelectorAll(".site-nav__link").forEach((link) => {
       if (link.dataset.nav === navKey) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
 
-    const profileLabel = `${getProfileName(data.profile, "en")} (Save)`;
+    const profileLabel = `${getProfileName(data.profile, "en")} (NloobNeon)`;
     let pageTitle = t("pagePortfolio");
-    if (route === "about") pageTitle = !isTodo(data.profile.resume) ? t("pageAboutResume") : t("pageAbout");
+    if (route === "works") pageTitle = t("pageWorks");
+    else if (route === "about") pageTitle = !isTodo(data.profile.resume) ? t("pageAboutResume") : t("pageAbout");
     else if (route === "project-detail") {
       const m = (data.projects || []).find((p) => String(p.id).toLowerCase() === String(projectId || "").toLowerCase());
       pageTitle = m ? m.title : t("pageNotFound");

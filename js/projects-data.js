@@ -12,8 +12,8 @@
 window.PORTFOLIO_DATA = {
   profile: {
     name: { en: "Weerapat Loungthong", th: "วีรภัทร เหลืองทอง" },
-    nickname: "Save (เซฟ)",
-    alias: "Josave / nloobneon",
+    nickname: "NloobNeon",
+    alias: "",
     role: "Junior Game Developer / Game Programmer / Game Tester",
     roleTag: "Junior Game Developer · Programmer · Tester",
     pitch:
@@ -21,12 +21,13 @@ window.PORTFOLIO_DATA = {
     bio: [
       "จริงๆ ผมสนใจงานสาย Game Developer ทั้งหมด และเปิดรับได้ทั้งตำแหน่ง Game Programmer และ Game Tester เพราะถนัดทั้งฝั่งเขียนโค้ด วางระบบ และชอบคิดเผื่อไล่ทดสอบเกมหาจุดผิดพลาด ออกแบบเกมเองได้และเข้าใจเวิร์กโฟลว์ฝั่ง Artist ดีว่าทำงานกันยังไง แค่ไม่ได้ถนัดลงมือปั้นหรือวาดเองเป็นหลัก",
       "เวลาว่างหรือเบื่อๆ ผมชอบคิดไอเดียเกมใหม่ๆ มาลองทำ พอเริ่มวางระบบก็มักคิดไว้ก่อนว่าคนเล่นจะลองทำอะไร แล้วเขียนระบบมารองรับหรือไม่ก็แกล้งกลับ ส่วนตัวอินกับระบบ AI / NPC และเกมแนวกองทัพที่ต้องคุม Performance หนักๆ",
-      "จุดเปลี่ยนที่ทำให้หันมาเอาจริงกับสายทำเกม เริ่มจากที่ผมดู YouTuber สาย Tech ชื่อ Techcast มาตั้งแต่สมัยมัธยม เห็นเขาเริ่มจากหัดทำเกมเล็กๆ เองจนขยับไปทำโปรเจกต์ใหญ่ลง Steam ได้ เลยคิดในใจว่า \"เขาทำได้ ทำไมผมจะทำไม่ได้\" จุดเริ่มต้นทั้งหมดก็มาจากตรงนั้นแหละครับ"
+      "จุดเปลี่ยนที่ทำให้หันมาเอาจริงกับสายทำเกม เริ่มจากที่ผมดู YouTuber สาย Tech ชื่อ Techcast มาตั้งแต่สมัยมัธยม เห็นเขาเริ่มจากหัดทำเกมเล็กๆ เองจนขยับไปทำโปรเจกต์ใหญ่ลง Steam ได้ เลยคิดในใจว่า \"เขาทำได้ ทำไมผมจะทำไม่ได้\" จุดเริ่มต้นทั้งหมดก็มาจากตรงนั้นแหละครับ",
+      "ผมเป็นคนที่ชอบวางระบบทิ้งไว้ ปล่อยให้มันทำงาน แล้วคอยเทสต์ดูว่ามันเอาชนะหรือพังตรงไหน เวลาเห็นระบบที่วางไว้ทำงานจริงตรงหน้า หรือตอนได้ไล่แก้บั๊กยากๆ จนผ่าน มันสนุกจนลืมเวลาทุกครั้ง ส่วนเป้าหมายใหญ่ในอนาคต ผมอยากสร้างเกมล้อมเมืองที่ยิ่งใหญ่สักเกม อยากเห็นผู้เล่นหลายคนพูดถึงสิ่งที่ผมทำ และได้เติบโตอยู่ในระบบที่ผมวางไว้ครับ"
     ],
     avatar: "assets/img/save-portrait.jpg",
     avatarHover: "assets/img/save-portrait-frown.jpg",
     availability: {
-      status: "Internship",
+      status: "Looking for an Internship",
       statusTh: "กำลังหาที่ฝึกงาน",
       period: "มีนาคม – มิถุนายน (ขั้นต่ำ 320 ชั่วโมง)",
       type: "Internship",
@@ -56,6 +57,8 @@ window.PORTFOLIO_DATA = {
     resume: "", // เมื่อพร้อมใส่ไฟล์ ให้วางไว้ที่ assets/docs/weerapat-loungthong-resume.pdf แล้วกรอก path ตรงนี้
     email: "chalalaija123@gmail.com",
     socials: {
+      facebook: "https://www.facebook.com/weerapat.loungthong?locale=th_TH",
+      instagram: "https://www.instagram.com/nloobneon/",
       github: "https://github.com/NoobNeonYT",
       youtube: "https://www.youtube.com/@NoobNeonYt",
       itchio: "https://nloobneon.itch.io/",
@@ -63,7 +66,10 @@ window.PORTFOLIO_DATA = {
       steam: "",
       modrinth: "",
       discord: "save4774"
-    }
+    },
+    // ช่องทางติดต่อหลักที่โชว์ในแผง "กำลังมองหาที่ฝึกงาน" บนหน้า About (ระบุ key จาก socials ด้านบน)
+    // ช่องทางที่เหลือยังแสดงเป็นไอคอนท้ายเว็บอยู่
+    contactChannels: ["facebook", "instagram"]
   },
 
   categories: {
@@ -188,19 +194,19 @@ window.PORTFOLIO_DATA = {
       featured: true,
       featuredOrder: 2,
       flagship: true,
-      flagshipLabel: "รางวัลอันดับ 1 · ICTJam 2026",
+      flagshipLabel: "Popular Vote อันดับ 1 · ICT Jam 2026",
       title: "XOII (หอ 2)",
       year: "2026",
       status: "In Development for Steam (เป้าต้นปี 2027)",
-      event: "Game Jam ปีที่ 2 คณะ ICT มหาวิทยาลัยศิลปากร · ธีม: Parallel · ระยะเวลา: 48 ชั่วโมง",
-      roles: ["Solo Developer", "1st Place Winner", "48h Game Jam", "Steam Rework"],
+      event: "ICT Jam 2026 · กิจกรรม Game Jam ภายในคณะ ICT มหาวิทยาลัยศิลปากร · ธีม: Parallel · ระยะเวลา: 48 ชั่วโมง",
+      roles: ["Solo Developer", "Popular Vote Winner", "48h Game Jam", "Steam Rework"],
       tech: ["Unreal Engine 5.8", "Blueprint", "Horror Engine", "Autodesk Maya", "Windows"],
       teamSize: "Solo Developer (ทำคนเดียว)",
       soloContext:
           "ตอนนั้นรุ่นน้องยังไม่ได้เรียน UE5 ส่วนเพื่อนกับรุ่นพี่ก็ใช้กันจนเอียนแล้วเลยอยากทำอะไรชิลๆ มากกว่า แต่ผมตั้งใจไว้แล้วว่าจะใช้ UE5 ให้ได้ (\"Techcast ทำได้ ทำไมผมจะทำไม่ได้\") เลยลุยเดี่ยวตั้งแต่ต้นจนจบใน 48 ชั่วโมง",
-      award: "1st Place · ของโคตรดีทำต่อเถอะ",
+      award: "Popular Vote อันดับ 1 · สาขา \"ของโคตรดีทำต่อเถอะ\"",
       awardFull:
-          "คว้ารางวัลใหญ่อันดับ 1 สาขา \"ของโคตรดีทำต่อเถอะ\" (จาก 4 สาขาที่โหวตกันในงาน คือ มันโดนเส้น หน้าตาดีนะเนี่ย ของโคตรดีทำต่อเถอะ และฝั่งแอนิเมชัน) แถมได้สิทธิ์ให้คณะช่วยสนับสนุนทำต่อลง Steam ด้วย",
+          "คว้าอันดับ 1 จากการโหวตในงาน (Popular Vote) สาขา \"ของโคตรดีทำต่อเถอะ\" หนึ่งใน 4 สาขาที่โหวตกัน (มันโดนเส้น หน้าตาดีนะเนี่ย ของโคตรดีทำต่อเถอะ และฝั่งแอนิเมชัน) ICT Jam เป็นกิจกรรมภายในคณะ ICT และผมได้สิทธิ์ให้คณะช่วยสนับสนุนทำต่อลง Steam ด้วย",
       summary:
           "เกมสยองขวัญ First-Person สไตล์ Chilla's Art (ค่ายเกมผีไอดอลของผม) เน้นปูบรรยากาศกับเล่าเรื่อง ทำคนเดียวทั้งเกมใน 48 ชั่วโมง",
       synopsis:
@@ -228,7 +234,7 @@ window.PORTFOLIO_DATA = {
           points: [
             "ลุยเดี่ยว 100% กับโจทย์ Parallel ตีความเป็นเรื่องหลอนเวลาอยู่ตรงกลางระหว่างสิ่งที่ขนาบข้างขนานกัน",
             "ทำเองตั้งแต่เนื้อเรื่อง Level Design พากย์เสียง ปั้นโมเดลกับทำ UV และแอนิเมชันเบื้องต้นใน Maya ไปจนถึงระบบ Blueprint ทั้งหมด",
-            "คว้ารางวัลใหญ่อันดับ 1 สาขา \"ของโคตรดีทำต่อเถอะ\" จากผลโหวตในงาน"
+            "คว้า Popular Vote อันดับ 1 สาขา \"ของโคตรดีทำต่อเถอะ\" จากผลโหวตในงาน"
           ]
         },
         {
@@ -408,7 +414,7 @@ window.PORTFOLIO_DATA = {
       ],
       media: { image: "assets/img/thumbnail/daytimecontrol.png", imageFit: "contain" },
       links: [
-        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/daytimecontrol" }
+        { label: "ดูบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/daytimecontrol" }
       ]
     },
     {
@@ -437,7 +443,7 @@ window.PORTFOLIO_DATA = {
       ],
       media: { image: "assets/img/thumbnail/madeinsleep.png", imageFit: "contain" },
       links: [
-        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/made-in-sleep-smooth-sleep-time-lapse-and-health" },
+        { label: "ดูบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/made-in-sleep-smooth-sleep-time-lapse-and-health" },
         { label: "ต้องลง DayTimeControl ด้วย", url: "https://www.curseforge.com/minecraft/mc-mods/daytimecontrol" }
       ]
     },
@@ -465,7 +471,7 @@ window.PORTFOLIO_DATA = {
       ],
       media: { image: "assets/img/thumbnail/simplehorde.png", imageFit: "contain" },
       links: [
-        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/nlnzao-nloobneon-simple-horde" }
+        { label: "ดูบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/nlnzao-nloobneon-simple-horde" }
       ]
     },
     {
@@ -490,7 +496,7 @@ window.PORTFOLIO_DATA = {
       ],
       media: { image: "assets/img/thumbnail/loadstep.jpg", imageFit: "contain" },
       links: [
-        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/loadstep" }
+        { label: "ดูบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/loadstep" }
       ]
     },
     {
@@ -515,7 +521,7 @@ window.PORTFOLIO_DATA = {
       ],
       media: { image: "assets/img/thumbnail/loadleak.png", imageFit: "contain" },
       links: [
-        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/loadleak" }
+        { label: "ดูบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/loadleak" }
       ]
     },
 
@@ -535,7 +541,7 @@ window.PORTFOLIO_DATA = {
       summary: "ส่วนเสริมของ Iron's Spells 'n Spellbooks ที่เพิ่มสูตรคราฟต์ Arcane Essence จาก Lapis Lazuli คู่กับ Amethyst Shard หรือ Diamond ทำด้วย JSON ล้วน เป็นม็อดเล็กๆ แต่ยอดโหลดสูงติดอันดับ Top 3 ของผม",
       media: { image: "assets/img/thumbnail/arcaneessence.png" },
       links: [
-        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/craftable-arcane-essence" }
+        { label: "ดูบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/craftable-arcane-essence" }
       ]
     },
     {
@@ -553,7 +559,7 @@ window.PORTFOLIO_DATA = {
       summary: "คราฟต์ชาวบ้านได้จากมรกตกับฟางมัด เหมาะกับโลกเอาชีวิตรอดที่หาหมู่บ้านไม่เจอ ทำด้วย JSON ล้วน",
       media: { image: "assets/img/thumbnail/craftablevillager.png" },
       links: [
-        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/craftablevillageregg" }
+        { label: "ดูบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/craftablevillageregg" }
       ]
     },
     {
@@ -574,7 +580,7 @@ window.PORTFOLIO_DATA = {
       ],
       media: { image: "assets/img/thumbnail/fixpotion.png" },
       links: [
-        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/fixpotioninventory" }
+        { label: "ดูบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/fixpotioninventory" }
       ]
     },
     {
@@ -597,7 +603,7 @@ window.PORTFOLIO_DATA = {
       ],
       media: { image: "assets/img/thumbnail/hogpig.png" },
       links: [
-        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/hog-and-pig-in-overworld-hoglin-and-piglin-in" }
+        { label: "ดูบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/hog-and-pig-in-overworld-hoglin-and-piglin-in" }
       ]
     },
     {
@@ -618,7 +624,7 @@ window.PORTFOLIO_DATA = {
       ],
       media: { image: "assets/img/thumbnail/neonsword.png" },
       links: [
-        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/nepicloob-neonsword" }
+        { label: "ดูบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/nepicloob-neonsword" }
       ]
     },
     {
@@ -642,7 +648,7 @@ window.PORTFOLIO_DATA = {
       ],
       media: { image: "assets/img/thumbnail/offlineavatar.jpg" },
       links: [
-        { label: "โหลดบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/offline-avatar" }
+        { label: "ดูบน CurseForge", url: "https://www.curseforge.com/minecraft/mc-mods/offline-avatar" }
       ]
     },
     {
@@ -699,34 +705,36 @@ window.PORTFOLIO_DATA = {
 
   ],
 
+  // ทักษะ — ระบุ icon จาก window.TOOL_ICONS (js/tool-icons.js) เพื่อโชว์โลโก้หน้าชื่อ
+  // ถ้าไม่มีโลโก้ของเครื่องมือนั้น ใส่แค่ name ได้เลย
   skills: {
     "ถนัด": [
-      "Roblox Studio · Lua (ทำมาตั้งแต่ ม.ต้น)",
-      "Unreal Engine 5 · Blueprint",
-      "Unity · C#",
-      "Java"
+      { name: "Roblox Studio", icon: "roblox", note: "" },
+      { name: "Lua", icon: "lua" },
+      { name: "Unreal Engine 5 · Blueprint", icon: "unrealengine" },
+      { name: "Unity · C#", icon: "unity" },
+      { name: "Java", icon: "openjdk" }
     ],
     "ใช้งานได้": [
-      "Godot",
-      "Ren'Py",
-      "GameMaker",
-      "C++",
-      "Python"
+      { name: "Godot", icon: "godotengine" },
+      { name: "Ren'Py", icon: "renpy" },
+      { name: "GameMaker", icon: "gamemaker" },
+      { name: "C++", icon: "cplusplus" },
+      { name: "Python", icon: "python" }
     ],
-
     "เครื่องมือ": [
-      "Autodesk Maya",
-      "Git / GitHub",
-      "Rojo",
-      "Linux (Pop!_OS)"
+      { name: "Autodesk Maya", icon: "autodesk" },
+      { name: "Git / GitHub", icon: "git" },
+      { name: "Rojo" },
+      { name: "Linux (Pop!_OS)", icon: "linux" }
     ]
   },
 
   awards: [
     {
       date: "2026",
-      title: "ชนะเลิศอันดับ 1 สาขา \"ของโคตรดีทำต่อเถอะ\"",
-      text: "XOII (หอ 2) · ICTJam 2026 (48-Hour Game Jam) พร้อมสิทธิ์ให้คณะสนับสนุนทำต่อลง Steam"
+      title: "Popular Vote อันดับ 1 สาขา \"ของโคตรดีทำต่อเถอะ\"",
+      text: "XOII (หอ 2) · ICT Jam 2026 (48-Hour Game Jam · กิจกรรมภายในคณะ ICT) จากผลโหวตในงาน พร้อมสิทธิ์ให้คณะสนับสนุนทำต่อลง Steam"
     }
   ]
 };

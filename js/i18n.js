@@ -13,19 +13,20 @@
       skipLink: "ข้ามไปยังเนื้อหาหลัก",
       navAria: "เมนูหลัก",
       navHome: "หน้าหลัก",
+      navWorks: "ผลงานทั้งหมด",
       navGameplay: "เกมเพลย์",
       navFeatured: "ผลงานเด่น",
       navMods: "ม็อด Minecraft",
       navAbout: "เกี่ยวกับฉัน",
       langSwitchAria: "เปลี่ยนภาษา",
-      statusOpen: "เปิดรับฝึกงาน",
+      statusOpen: "กำลังหาที่ฝึกงาน",
       statusLabel: "Status",
       periodShort: "มี.ค.–มิ.ย.",
       heroAria: "หน้าแนะนำตัวและผลงานหลัก",
       heroKicker: "Game Programmer & Game Tester",
       heroNameTh: "วีรภัทร เหลืองทอง",
-      heroNicknameLabel: "ชื่อเล่น",
-      heroNicknameValue: "เซฟ (Save)",
+      heroNicknameLabel: "Alias",
+      heroNicknameValue: "NloobNeon",
       heroAliasLabel: "Alias",
       heroSubtitle:
         "นักศึกษา Game Design ม.ศิลปากร · ถนัดระบบ Gameplay, AI / Behavior Tree และการทดสอบเกม (UE5 · Unity · Minecraft Forge)",
@@ -34,15 +35,17 @@
       heroCtaXo2: "ดูผลงานหลัก XOII ▸",
       heroCtaPlayItch: "เล่น XOII บน itch.io ↗",
       heroCtaAbout: "เกี่ยวกับฉัน",
-      heroLaurel1Title: "★ 1ST PLACE · ICTJAM 2026",
-      heroLaurel1Sub: "XOII · Solo 48h UE5 Horror",
+      heroLaurel1Title: "★ POPULAR VOTE อันดับ 1 · ICTJAM 2026",
+      heroLaurel1Sub: "XOII · กิจกรรมภายในคณะ ICT",
       heroLaurel2Title: "STEAM REWORK · 2027",
       heroLaurel2Sub: "คณะ ICT สนับสนุนพัฒนาต่อลง Steam",
       gpSectionTitle: "UNIQUE GAMEPLAY",
       gpSub: "สลับดูระบบเกมเพลย์เด่นแต่ละโปรเจกต์",
-      gpSystemsCount: "{n} SYSTEMS ▸",
-      gpCtaDetail: "ดูรายละเอียด Case Study ▸",
+      gpSystemsCount: "{n} GAMES ▸",
+      gpCtaDetail: "ดูรายละเอียด ▸",
       gpCtaWatch: "▶ ดูวิดีโอเต็มพร้อมเสียง",
+      gpPrevAria: "เกมก่อนหน้า",
+      gpNextAria: "เกมถัดไป",
       gpPride1: "PRIDE #1 · 1ST PLACE ICTJAM 2026",
       gpPride2: "PRIDE #2 · ARMY COMMAND",
       gpTagXo2: "UE5 · #1 PRIDE",
@@ -62,6 +65,18 @@
       modsSub: "Forge 1.20.1 · ครบทั้ง {n} ม็อด (ทำคนเดียวทุกตัว)",
       modsFeaturedSub: "Featured Systems · {n} Mods",
       modsOtherSub: "Additional Mods · {n} Mods",
+      modsViewDetail: "ดูรายละเอียด ▸",
+      modsAllWorksBtn: "ดูผลงานทั้งหมด ▸",
+      homeAboutTitle: "ABOUT ME",
+      homeAboutSub: "แนะนำตัวสั้น ๆ ก่อนลงลึกในหน้าเกี่ยวกับฉัน",
+      homeAboutMoreBtn: "อ่านเกี่ยวกับฉันทั้งหมด ▸",
+      worksTitle: "ผลงานทั้งหมด",
+      worksKicker: "ALL WORKS",
+      worksSub: "รวมทุกโปรเจกต์เกมและม็อด Minecraft ในขนาดเดียวกัน",
+      worksFilterAll: "ทั้งหมด",
+      worksFilterGames: "เกม",
+      worksFilterMods: "ม็อด Minecraft",
+      worksBtnDetail: "ดูรายละเอียด",
       downloadsSuffix: "ดาวน์โหลด",
       downloadsShort: "DL",
       detailNotFound: "ไม่พบโปรเจกต์ที่ระบุ",
@@ -127,12 +142,12 @@
       eduTitle: "การศึกษา",
       expectedGrad: "คาดว่าจะจบปี {year}",
       awardsTitle: "รางวัลและกิจกรรม",
-      contactTitle: "ติดต่อ & ลิงก์",
+      contactTitle: "กำลังหาที่ฝึกงาน & ช่องทางติดต่อหลัก",
       copyEmail: "คัดลอกอีเมล",
       clickToCopy: "คลิกเพื่อคัดลอก",
       profileSuffix: "Profile",
-      footerTitle: "OPEN FOR INTERNSHIP",
-      footerAboutBtn: "เกี่ยวกับฉัน & ทักษะ",
+      footerTitle: "LOOKING FOR AN INTERNSHIP",
+      footerAboutBtn: "เกี่ยวกับฉัน & ติดต่อ",
       footerCopyEmailBtn: "คัดลอกอีเมลติดต่อ",
       close: "ปิด",
       closeVideo: "ปิดวิดีโอ",
@@ -142,10 +157,11 @@
       videoModalAria: "ดูวิดีโอตัวอย่าง",
       playVideoAria: "เล่นวิดีโอ {title}",
       portraitAlt: "ภาพถ่ายของ {name}",
-      portraitNicknamePrefix: "ชื่อเล่น: ",
+      portraitNicknamePrefix: "Alias: ",
       copyAria: "คัดลอก {label}: {val}",
       copyTitle: "{label}: {val} (คลิกเพื่อคัดลอก)",
       pagePortfolio: "Portfolio",
+      pageWorks: "ผลงานทั้งหมด",
       pageAbout: "เกี่ยวกับฉัน",
       pageAboutResume: "เกี่ยวกับฉัน & Resume",
       pageNotFound: "ไม่พบโปรเจกต์"
@@ -154,36 +170,39 @@
       skipLink: "Skip to main content",
       navAria: "Main navigation",
       navHome: "Home",
+      navWorks: "All Works",
       navGameplay: "Gameplay",
       navFeatured: "Featured",
       navMods: "Minecraft Mods",
       navAbout: "About",
       langSwitchAria: "Switch language",
-      statusOpen: "Open for Internship",
+      statusOpen: "Looking for an Internship",
       statusLabel: "Status",
       periodShort: "Mar–Jun",
       heroAria: "Introduction and featured work",
       heroKicker: "Game Programmer & Game Tester",
       heroNameTh: "วีรภัทร เหลืองทอง",
-      heroNicknameLabel: "Nickname",
-      heroNicknameValue: "Save",
+      heroNicknameLabel: "Alias",
+      heroNicknameValue: "NloobNeon",
       heroAliasLabel: "Alias",
       heroSubtitle:
         "Game Design student at Silpakorn University · Focused on Gameplay, AI / Behavior Trees, and game testing (UE5 · Unity · Minecraft Forge)",
       heroWatchAria: "Watch XOII gameplay video",
       heroWatchCaption: "Watch XOII Gameplay",
-      heroCtaXo2: "View XOII Case Study ▸",
+      heroCtaXo2: "View XOII ▸",
       heroCtaPlayItch: "Play XOII on itch.io ↗",
       heroCtaAbout: "About Me",
-      heroLaurel1Title: "★ 1ST PLACE · ICTJAM 2026",
-      heroLaurel1Sub: "XOII · Solo 48h UE5 Horror",
+      heroLaurel1Title: "★ POPULAR VOTE #1 · ICTJAM 2026",
+      heroLaurel1Sub: "XOII · Internal ICT Faculty Event",
       heroLaurel2Title: "STEAM REWORK · 2027",
       heroLaurel2Sub: "Backed by ICT Faculty for Steam release",
       gpSectionTitle: "UNIQUE GAMEPLAY",
       gpSub: "Switch between gameplay highlights from each project",
-      gpSystemsCount: "{n} SYSTEMS ▸",
-      gpCtaDetail: "Read Case Study ▸",
+      gpSystemsCount: "{n} GAMES ▸",
+      gpCtaDetail: "View Details ▸",
       gpCtaWatch: "▶ Watch Full Video",
+      gpPrevAria: "Previous game",
+      gpNextAria: "Next game",
       gpPride1: "PRIDE #1 · 1ST PLACE ICTJAM 2026",
       gpPride2: "PRIDE #2 · ARMY COMMAND",
       gpTagXo2: "UE5 · #1 PRIDE",
@@ -203,6 +222,18 @@
       modsSub: "Forge 1.20.1 · All {n} mods built solo",
       modsFeaturedSub: "Featured Systems · {n} Mods",
       modsOtherSub: "Additional Mods · {n} Mods",
+      modsViewDetail: "View Details ▸",
+      modsAllWorksBtn: "View All Works ▸",
+      homeAboutTitle: "ABOUT ME",
+      homeAboutSub: "A quick intro before the full profile",
+      homeAboutMoreBtn: "Read Full About ▸",
+      worksTitle: "All Works",
+      worksKicker: "ALL WORKS",
+      worksSub: "Every game project and Minecraft mod in a unified showcase",
+      worksFilterAll: "All",
+      worksFilterGames: "Games",
+      worksFilterMods: "Minecraft Mods",
+      worksBtnDetail: "View Details",
       downloadsSuffix: "downloads",
       downloadsShort: "DL",
       detailNotFound: "Project not found",
@@ -268,12 +299,12 @@
       eduTitle: "Education",
       expectedGrad: "Expected {year}",
       awardsTitle: "Awards & Activities",
-      contactTitle: "Contact & Links",
+      contactTitle: "Internship Status & Primary Contact",
       copyEmail: "Copy email",
       clickToCopy: "Click to copy",
       profileSuffix: "Profile",
-      footerTitle: "OPEN FOR INTERNSHIP",
-      footerAboutBtn: "About & Skills",
+      footerTitle: "LOOKING FOR AN INTERNSHIP",
+      footerAboutBtn: "About & Contact",
       footerCopyEmailBtn: "Copy Contact Email",
       close: "Close",
       closeVideo: "Close video",
@@ -283,10 +314,11 @@
       videoModalAria: "Watch video preview",
       playVideoAria: "Play {title} video",
       portraitAlt: "Portrait of {name}",
-      portraitNicknamePrefix: "Nickname: ",
+      portraitNicknamePrefix: "Alias: ",
       copyAria: "Copy {label}: {val}",
       copyTitle: "{label}: {val} (click to copy)",
       pagePortfolio: "Portfolio",
+      pageWorks: "All Works",
       pageAbout: "About",
       pageAboutResume: "About & Resume",
       pageNotFound: "Project Not Found"
@@ -295,7 +327,7 @@
 
   window.PORTFOLIO_DATA_EN = {
     profile: {
-      nickname: "Save",
+      nickname: "NloobNeon",
       role: "Junior Game Developer / Game Programmer / Game Tester",
       roleTag: "Junior Game Developer · Programmer · Tester",
       pitch:
@@ -303,11 +335,12 @@
       bio: [
         "I'm interested in game development in general and open to both Game Programmer and Game Tester internships. I'm comfortable writing code, building systems, and thinking ahead about how things might break during testing. I can design games and understand how artists work, even though modeling and drawing aren't my main strengths.",
         "When I'm bored, I like coming up with new game ideas and prototyping them. As soon as I start designing a system, I tend to think about what players will try to do—or try to break—so I can handle it or mess with them back. I'm especially into AI/NPC systems and army-style games where keeping performance under control actually matters.",
-        "I got serious about making games after watching a tech YouTuber named Techcast back in high school. Seeing him go from small beginner experiments to a bigger project on Steam made me think, \"If he can do it, why can't I?\" That's basically where all of this started."
+        "I got serious about making games after watching a tech YouTuber named Techcast back in high school. Seeing him go from small beginner experiments to a bigger project on Steam made me think, \"If he can do it, why can't I?\" That's basically where all of this started.",
+        "At my core, I like setting up a system, letting it run on its own, and testing where it wins or breaks. Watching logic I built come alive in front of me—and stubbornly hunting down tough bugs until they're fixed—is the part where I lose track of time. Long term, I want to build a grand siege game of my own, see players talking about what I made, and watch them grow inside the systems I designed."
       ],
       availability: {
-        status: "Open for Internship",
-        statusTh: "Open for Internship",
+        status: "Looking for an Internship",
+        statusTh: "Looking for an Internship",
         period: "March – June (min. 320 hours)",
         type: "Internship · Min. 320 hours",
         location: "Bangkok & metro area, especially near Muang Thong Thani (moving there for senior year)"
@@ -597,7 +630,7 @@
           "**Sleeping Still Skipped Night While Paused:** Vanilla sleep overrode my pause rule, so I intercepted SleepFinishedTimeEvent and canceled it. That same hook later became the bridge for Made In Sleep."
         ],
         links: [
-          { label: "Download on CurseForge" }
+          { label: "View on CurseForge" }
         ]
       },
 
@@ -619,7 +652,7 @@
           "**Uneven Healing Timers:** One player got healed after 1 second while another waited 10 because healing used the global world clock instead of each player's own sleep start. Switched to per-player timers keyed by UUID."
         ],
         links: [
-          { label: "Download on CurseForge" },
+          { label: "View on CurseForge" },
           { label: "Requires DayTimeControl" }
         ]
       },
@@ -640,7 +673,7 @@
           "**Hordes Spawned Inside Houses or Right on Players:** Since spawning bypassed vanilla's normal rules, it ignored bedrooms. I added spawn checks—sky visibility, light level, and several other conditions—so hordes stop appearing inside homes and caves."
         ],
         links: [
-          { label: "Download on CurseForge" }
+          { label: "View on CurseForge" }
         ]
       },
 
@@ -658,7 +691,7 @@
           "**Figuring Out What Was Safe to Defer:** Deferring anything the core game needed at join caused an instant hang. I had to test piece by piece to separate what could genuinely load in the background."
         ],
         links: [
-          { label: "Download on CurseForge" }
+          { label: "View on CurseForge" }
         ]
       },
 
@@ -676,7 +709,7 @@
           "**Much Easier Than LoadStep:** Since I made this second, I already knew what could be deferred and what couldn't, and how to handle the bugs I ran into on LoadStep."
         ],
         links: [
-          { label: "Download on CurseForge" }
+          { label: "View on CurseForge" }
         ]
       },
 
@@ -687,7 +720,7 @@
         summary:
           "An add-on for Iron's Spells 'n Spellbooks that lets you craft Arcane Essence using Lapis Lazuli with Amethyst Shard or Diamond. Pure JSON recipes—tiny mod, yet one of my top 3 most downloaded.",
         links: [
-          { label: "Download on CurseForge" }
+          { label: "View on CurseForge" }
         ]
       },
 
@@ -698,7 +731,7 @@
         summary:
           "Lets you craft villager spawn eggs from emeralds and hay bales—handy for survival worlds where you just can't find a village. Pure JSON recipes.",
         links: [
-          { label: "Download on CurseForge" }
+          { label: "View on CurseForge" }
         ]
       },
 
@@ -712,7 +745,7 @@
           "**Simple Idea, Tricky Edge Case:** Minecraft assumes each potion slot holds 1 bottle and swaps it for an empty glass bottle when drunk. With a stack of 16, it didn't know how to handle the remaining 15. I hooked the drink event to decrement the stack properly and return the right number of empty bottles."
         ],
         links: [
-          { label: "Download on CurseForge" }
+          { label: "View on CurseForge" }
         ]
       },
 
@@ -728,7 +761,7 @@
           "**Too Many Spawns, Even During Daytime:** Lowered spawn rates to 1–2 at a time and added a check to block daytime spawning."
         ],
         links: [
-          { label: "Download on CurseForge" }
+          { label: "View on CurseForge" }
         ]
       },
 
@@ -742,7 +775,7 @@
           "**Off Colors:** The glow colors came out slightly shifted from what I configured, so I had to tweak them until they looked right."
         ],
         links: [
-          { label: "Download on CurseForge" }
+          { label: "View on CurseForge" }
         ]
       },
 
@@ -759,7 +792,7 @@
           "**Client Crash on Render:** The server spawned the body fine, but clients didn't know how to draw it. Wrote a Custom Renderer using the player's own model and skin."
         ],
         links: [
-          { label: "Download on CurseForge" }
+          { label: "View on CurseForge" }
         ]
       },
 
@@ -828,8 +861,8 @@
     awards: [
       {
         date: "2026",
-        title: "1st Place — \"So Good, Please Finish It\"",
-        text: "XOII (Dorm 2) · ICTJam 2026 (48-Hour Game Jam), plus faculty support to develop it for Steam."
+        title: "Popular Vote #1 — \"So Good, Please Finish It\"",
+        text: "XOII (Dorm 2) · ICTJam 2026 (48-Hour Game Jam · Internal ICT Faculty Event, Silpakorn University), with faculty support to develop it for Steam."
       }
     ]
   };
