@@ -13,7 +13,6 @@
       skipLink: "ข้ามไปยังเนื้อหาหลัก",
       navAria: "เมนูหลัก",
       navHome: "หน้าหลัก",
-      navWorks: "ผลงานทั้งหมด",
       navGameplay: "เกมเพลย์",
       navFeatured: "ผลงานเด่น",
       navMods: "ม็อด Minecraft",
@@ -66,17 +65,9 @@
       modsFeaturedSub: "Featured Systems · {n} Mods",
       modsOtherSub: "Additional Mods · {n} Mods",
       modsViewDetail: "ดูรายละเอียด ▸",
-      modsAllWorksBtn: "ดูผลงานทั้งหมด ▸",
       homeAboutTitle: "ABOUT ME",
       homeAboutSub: "แนะนำตัวสั้น ๆ ก่อนลงลึกในหน้าเกี่ยวกับฉัน",
       homeAboutMoreBtn: "อ่านเกี่ยวกับฉันทั้งหมด ▸",
-      worksTitle: "ผลงานทั้งหมด",
-      worksKicker: "ALL WORKS",
-      worksSub: "รวมทุกโปรเจกต์เกมและม็อด Minecraft ในขนาดเดียวกัน",
-      worksFilterAll: "ทั้งหมด",
-      worksFilterGames: "เกม",
-      worksFilterMods: "ม็อด Minecraft",
-      worksBtnDetail: "ดูรายละเอียด",
       downloadsSuffix: "ดาวน์โหลด",
       downloadsShort: "DL",
       detailNotFound: "ไม่พบโปรเจกต์ที่ระบุ",
@@ -161,7 +152,6 @@
       copyAria: "คัดลอก {label}: {val}",
       copyTitle: "{label}: {val} (คลิกเพื่อคัดลอก)",
       pagePortfolio: "Portfolio",
-      pageWorks: "ผลงานทั้งหมด",
       pageAbout: "เกี่ยวกับฉัน",
       pageAboutResume: "เกี่ยวกับฉัน & Resume",
       pageNotFound: "ไม่พบโปรเจกต์"
@@ -170,7 +160,6 @@
       skipLink: "Skip to main content",
       navAria: "Main navigation",
       navHome: "Home",
-      navWorks: "All Works",
       navGameplay: "Gameplay",
       navFeatured: "Featured",
       navMods: "Minecraft Mods",
@@ -223,17 +212,9 @@
       modsFeaturedSub: "Featured Systems · {n} Mods",
       modsOtherSub: "Additional Mods · {n} Mods",
       modsViewDetail: "View Details ▸",
-      modsAllWorksBtn: "View All Works ▸",
       homeAboutTitle: "ABOUT ME",
       homeAboutSub: "A quick intro before the full profile",
       homeAboutMoreBtn: "Read Full About ▸",
-      worksTitle: "All Works",
-      worksKicker: "ALL WORKS",
-      worksSub: "Every game project and Minecraft mod in a unified showcase",
-      worksFilterAll: "All",
-      worksFilterGames: "Games",
-      worksFilterMods: "Minecraft Mods",
-      worksBtnDetail: "View Details",
       downloadsSuffix: "downloads",
       downloadsShort: "DL",
       detailNotFound: "Project not found",
@@ -318,7 +299,6 @@
       copyAria: "Copy {label}: {val}",
       copyTitle: "{label}: {val} (click to copy)",
       pagePortfolio: "Portfolio",
-      pageWorks: "All Works",
       pageAbout: "About",
       pageAboutResume: "About & Resume",
       pageNotFound: "Project Not Found"
@@ -334,9 +314,9 @@
         "I build **Gameplay / AI** systems and like tracking down edge cases and bugs. Worked across Unreal Engine 5, Unity, and Minecraft Forge mods (32,000+ total downloads), plus **XOII**, a horror game I made solo in 48 hours.",
       bio: [
         "I'm interested in game development in general and open to both Game Programmer and Game Tester internships. I'm comfortable writing code, building systems, and thinking ahead about how things might break during testing. I can design games and understand how artists work, even though modeling and drawing aren't my main strengths.",
-        "When I'm bored, I like coming up with new game ideas and prototyping them. As soon as I start designing a system, I tend to think about what players will try to do—or try to break—so I can handle it or mess with them back. I'm especially into AI/NPC systems and army-style games where keeping performance under control actually matters.",
+        "When I'm bored, I like coming up with new game ideas and prototyping them. As soon as I start designing a system, I tend to think about what players will try to do, or try to break, so I can handle it or mess with them back. I'm especially into AI/NPC systems and army-style games where keeping performance under control actually matters.",
         "I got serious about making games after watching a tech YouTuber named Techcast back in high school. Seeing him go from small beginner experiments to a bigger project on Steam made me think, \"If he can do it, why can't I?\" That's basically where all of this started.",
-        "At my core, I like setting up a system, letting it run on its own, and testing where it wins or breaks. Watching logic I built come alive in front of me—and stubbornly hunting down tough bugs until they're fixed—is the part where I lose track of time. Long term, I want to build a grand siege game of my own, see players talking about what I made, and watch them grow inside the systems I designed."
+        "At my core, I like setting up a system, letting it run on its own, and testing where it wins or breaks. Watching logic I built come alive in front of me, and stubbornly hunting down tough bugs until they're fixed, is the part where I lose track of time. Long term, I want to build a grand siege game of my own, see players talking about what I made, and watch them grow inside the systems I designed."
       ],
       availability: {
         status: "Looking for an Internship",
@@ -388,7 +368,7 @@
         roles: ["AI & Gameplay Programmer", "Multiplayer / Replication", "Team of 5", "Full Score"],
         teamSize: "5",
         summary:
-          "A 3v3 online PvP siege game where I built the troop AI and multiplayer networking. Players jump into the fight while commanding AI squads to capture flags and score points. Built with a team of 5 for our 3D Game Design course—received full marks.",
+          "A 3v3 online PvP siege game where I built the troop AI and multiplayer networking. Players jump into the fight while commanding AI squads to capture flags and score points. Built with a team of 5 for our 3D Game Design course, and it received full marks.",
         synopsis:
           "A 3v3 online PvP siege game for PC (Windows). Players fight on the battlefield themselves while commanding AI squads at the same time to capture flags and outscore the other team. Inspired by Mount & Blade II: Bannerlord, with all game systems designed by our team of 5. This was our 3D Game Design course project, and it earned a full score.",
         whatIDid: [
@@ -413,7 +393,7 @@
           }
         ],
         challenges: [
-          "The scope ended up bigger than our team size and schedule could comfortably handle—mostly because we didn't plan tightly enough at the start.",
+          "The scope ended up bigger than our team size and schedule could comfortably handle, mostly because we didn't plan tightly enough at the start.",
           "I originally put cutscenes and UI logic inside GameMode, which only runs on the Server. Clients saw nothing and their mouse froze. Fixed by moving that flow to GameState paired with RepNotify.",
           "In a few spots I used plain Replicate when I needed RepNotify, so values reached the Client without triggering the follow-up logic.",
           "In the formation function, I forgot to wire the Index pin once, which stacked every single soldier onto the exact same spot.",
@@ -443,7 +423,7 @@
           }
         ],
         takeaways:
-          "For multiplayer games, you have to decide where every piece of logic runs from day one—trying to retrofit it later means rewriting almost everything. Also, having lots of ideas isn't the problem; matching them to your team and deadline is.",
+          "For multiplayer games, you have to decide where every piece of logic runs from day one; trying to retrofit it later means rewriting almost everything. Also, having lots of ideas isn't the problem; matching them to your team and deadline is.",
         media: {
           youtubeCaption: "This Order gameplay clip (course submission build)",
           gallery: [
@@ -471,7 +451,7 @@
         summary:
           "A first-person horror game inspired by Chilla's Art (my favorite indie horror studio), focused on atmosphere and storytelling. Made completely solo in 48 hours.",
         synopsis:
-          "You're stuck inside Dorm 2. When you try to leave, strange things start happening and the hallway around you gradually distorts. A radio in the first room reports an accident where two trucks squeezed a car between them—and ever since, locals have been haunted whenever they stand between two parallel walls or objects. That was my take on the jam theme: Parallel.",
+          "You're stuck inside Dorm 2. When you try to leave, strange things start happening and the hallway around you gradually distorts. A radio in the first room reports an accident where two trucks squeezed a car between them, and ever since, locals have been haunted whenever they stand between two parallel walls or objects. That was my take on the jam theme: Parallel.",
         whatIDid: [
           "Designed the story and levels from scratch.",
           "Recorded my own voice acting and set up audio cues to pace the tension.",
@@ -486,7 +466,7 @@
         steamPlan:
           "Currently expanding it for a Steam release (target: early 2027). My goal is to rely as little as possible on Horror Engine and write the game's core systems myself.",
         takeaways:
-          "Even though I managed to finish it solo, talking to alumni and seeing what other teams built reminded me how much I still have to learn. There are a lot of ideas and techniques I haven't reached yet—that pushed me to keep improving.",
+          "Even though I managed to finish it solo, talking to alumni and seeing what other teams built reminded me how much I still have to learn. There are a lot of ideas and techniques I haven't reached yet, and that pushed me to keep improving.",
         storyPhases: [
           {
             kicker: "Part 1 · 48h Game Jam",
@@ -541,7 +521,7 @@
         whatIDid: [
           "Programmed core gameplay: combat, movement, physics, and cutscenes.",
           "Built all enemy AI types and both boss fights.",
-          "Acted as Project Manager—designed the core loop and pulled everyone's ideas together into one game.",
+          "Acted as Project Manager: designed the core loop and pulled everyone's ideas together into one game.",
           "Took over audio integration near the end so we could finish on time.",
           "Every asset was made by the team with no premade assets; art was created together with the artists."
         ],
@@ -551,12 +531,12 @@
           "**2 Boss Fights:** The first is casino-themed with independent left and right hands using vertical and horizontal attacks. The second has multiple phases, introducing new mechanics each time it shifts."
         ],
         challenges: [
-          "This was my first group project, so I didn't lay out a clean system architecture upfront—we just jumped in and added whatever sounded cool.",
+          "This was my first group project, so I didn't lay out a clean system architecture upfront, so we just jumped in and added whatever sounded cool.",
           "Because of that, pieces didn't fit together well: movement and combat felt off, AI behaved weirdly, stages lacked a shared structure, and character audio was inconsistent.",
           "I ended up going through each system one by one to find what broke and fix it until the whole game was playable."
         ],
         takeaways:
-          "This taught me how much planning before coding actually matters. Now, before writing a system, I think through where it can break—both obvious edge cases and weird ones. Debugging the whole project also made me better at spotting problems early and writing cleaner code from the start. Being PM for the first time showed me that teamwork doesn't end after assigning tasks; you have to keep checking how each piece is actually progressing.",
+          "This taught me how much planning before coding actually matters. Now, before writing a system, I think through where it can break, both obvious edge cases and weird ones. Debugging the whole project also made me better at spotting problems early and writing cleaner code from the start. Being PM for the first time showed me that teamwork doesn't end after assigning tasks; you have to keep checking how each piece is actually progressing.",
         media: {
           youtubeCaption: "Game Trailer",
           gallery: [
@@ -578,7 +558,7 @@
         roles: ["Gameplay Programmer", "48h Game Jam", "Team of 8"],
         teamSize: "8",
         summary:
-          "A pet-raising game where you feed your creature and see how far—and into what—it evolves. Built with a team of 8 in 48 hours at the 1st ICT Game Jam.",
+          "A pet-raising game where you feed your creature and see how far, and into what, it evolves. Built with a team of 8 in 48 hours at the 1st ICT Game Jam.",
         synopsis:
           "Inspired by Homegrown Pet. I teamed up with several younger students who loved drawing, so we kept the mechanics light and put the spotlight on their character art.",
         whatIDid: [
@@ -593,7 +573,7 @@
         ],
         challenges: [
           "This was my first real project in Unity, so I didn't understand the engine very well yet.",
-          "I hard-coded most of the logic without fancy architecture—the goal was simply to get a playable build done on time."
+          "I hard-coded most of the logic without fancy architecture; the goal was simply to get a playable build done on time."
         ],
         takeaways:
           "If I went back to rework it, I'd balance the evolution rules to make more sense, give players more control over feeding instead of pure RNG, and add a Gallery so players can see which creatures and endings they've unlocked. Still, the best part of this project was definitely spending 48 hours building it with friends and younger teammates.",
@@ -618,14 +598,14 @@
         roles: ["Solo Dev", "Server Utility"],
         teamSize: "1",
         summary:
-          "Lets you set daytime and nighttime lengths separately in the config—long peaceful days or brutally long nights. Also includes a pause command for admins waiting on players or running events.",
+          "Lets you set daytime and nighttime lengths separately in the config, whether long peaceful days or brutally long nights. Also includes a pause command for admins waiting on players or running events.",
         highlights: [
           "**Split Day & Night Control:** Disables vanilla doDaylightCycle and advances time manually every tick via LevelTickEvent. It calculates speed as 12000 divided by your target tick length, keeping fractional remainders in an accumulator until they hit 1.",
           "**Why Events Instead of Mixins:** Using Forge Events means fewer conflicts with other mods, fewer breakages on minor updates, and an easy hook for Made In Sleep to build on.",
           "**/daytime pause Command:** Freezes the sun and moon in place immediately."
         ],
         challenges: [
-          "**Time Ran at 2x Speed:** Setting a 10-minute day finished in 5 minutes. Turned out I had accidentally registered the tick listener twice—removing the duplicate registration fixed it.",
+          "**Time Ran at 2x Speed:** Setting a 10-minute day finished in 5 minutes. Turned out I had accidentally registered the tick listener twice; removing the duplicate registration fixed it.",
           "**Paused Time Resumed After Server Restart:** At first I kept the pause flag in memory, so restarting wiped it. I moved it into world SavedData so it persists.",
           "**Sleeping Still Skipped Night While Paused:** Vanilla sleep overrode my pause rule, so I intercepted SleepFinishedTimeEvent and canceled it. That same hook later became the bridge for Made In Sleep."
         ],
@@ -641,14 +621,14 @@
         summary:
           "An add-on for DayTimeControl that replaces instant night-skipping with a smooth time-lapse where the sun gradually rises while sleeping players heal. The more players are in bed, the faster time speeds up.",
         highlights: [
-          "**Speed Scaled by Sleeping Players:** Reuses DayTimeControl's clock—if 6 out of 10 players sleep, time runs at 60% of the max speed (default 10x). No more arguing about everyone sleeping at once.",
+          "**Speed Scaled by Sleeping Players:** Reuses DayTimeControl's clock: if 6 out of 10 players sleep, time runs at 60% of the max speed (default 10x). No more arguing about everyone sleeping at once.",
           "**Daytime Naps:** Sleeping during the day doesn't speed up time, but still regenerates health slowly (default: 1 HP every 10 seconds).",
           "**Full Clock Control:** Disables vanilla playersSleepingPercentage and hands sleep timing over to DayTimeControl so custom day/night lengths stay accurate."
         ],
         challenges: [
           "**Daytime Nappers Got Kicked Out at Dawn:** The morning wake-up logic didn't know who had just gone to bed, so it woke everyone. I added a wasNightSleeping flag to only wake players who actually slept through the night.",
           "**Spectator Admins Slowed Down Sleep:** Initially spectators counted as players who weren't sleeping. Filtered them out of the count.",
-          "**Rain Didn't Clear After Sleeping:** Vanilla only clears weather when it warps straight to morning. Since my mod accelerates time instead, rain kept going—so I manually reset weather when waking players.",
+          "**Rain Didn't Clear After Sleeping:** Vanilla only clears weather when it warps straight to morning. Since my mod accelerates time instead, rain kept going, so I manually reset weather when waking players.",
           "**Uneven Healing Timers:** One player got healed after 1 second while another waited 10 because healing used the global world clock instead of each player's own sleep start. Switched to per-player timers keyed by UUID."
         ],
         links: [
@@ -670,7 +650,7 @@
           "**Direct Group Spawning:** Spawns full hordes directly instead of waiting on vanilla's natural spawn cap."
         ],
         challenges: [
-          "**Hordes Spawned Inside Houses or Right on Players:** Since spawning bypassed vanilla's normal rules, it ignored bedrooms. I added spawn checks—sky visibility, light level, and several other conditions—so hordes stop appearing inside homes and caves."
+          "**Hordes Spawned Inside Houses or Right on Players:** Since spawning bypassed vanilla's normal rules, it ignored bedrooms. I added spawn checks (sky visibility, light level, and several other conditions) so hordes stop appearing inside homes and caves."
         ],
         links: [
           { label: "View on CurseForge" }
@@ -682,7 +662,7 @@
         roles: ["Solo Dev", "Optimization"],
         teamSize: "1",
         summary:
-          "Speeds up entering worlds and servers. It doesn't boost FPS—instead it loads only what's required to let you in first, then streams the remaining chunks in the background without changing gameplay.",
+          "Speeds up entering worlds and servers. It doesn't boost FPS. Instead, it loads only what's required to let you in first, then streams the remaining chunks in the background without changing gameplay.",
         highlights: [
           "**Reordered Loading Steps:** Splits world startup into tasks that must finish before joining and tasks that can wait.",
           "**Get In Faster:** Cuts down initial freeze time while surrounding chunks keep loading afterward."
@@ -718,7 +698,7 @@
         roles: ["Solo Dev", "Add-on"],
         teamSize: "1",
         summary:
-          "An add-on for Iron's Spells 'n Spellbooks that lets you craft Arcane Essence using Lapis Lazuli with Amethyst Shard or Diamond. Pure JSON recipes—tiny mod, yet one of my top 3 most downloaded.",
+          "An add-on for Iron's Spells 'n Spellbooks that lets you craft Arcane Essence using Lapis Lazuli with Amethyst Shard or Diamond. Pure JSON recipes. A tiny mod, yet one of my top 3 most downloaded.",
         links: [
           { label: "View on CurseForge" }
         ]
@@ -729,7 +709,7 @@
         roles: ["Solo Dev"],
         teamSize: "1",
         summary:
-          "Lets you craft villager spawn eggs from emeralds and hay bales—handy for survival worlds where you just can't find a village. Pure JSON recipes.",
+          "Lets you craft villager spawn eggs from emeralds and hay bales, handy for survival worlds where you just can't find a village. Pure JSON recipes.",
         links: [
           { label: "View on CurseForge" }
         ]
@@ -784,7 +764,7 @@
         roles: ["Solo Dev", "Multiplayer"],
         teamSize: "1",
         summary:
-          "When you log out, a sleeping body stays behind carrying your inventory. If someone kills it, your items drop—friends can guard you, or loot you.",
+          "When you log out, a sleeping body stays behind carrying your inventory. If someone kills it, your items drop. Friends can guard you, or loot you.",
         challenges: [
           "**Item Dupe Bug:** If someone was looting the body right as the owner logged back in, the entity disappeared while the looting UI stayed open, allowing item duping. Fixed by closing the UI immediately when the body vanishes or if the looter moves more than 8 blocks away.",
           "**Suffocating in Walls:** The lying pose shrank the hitbox so much it was hard to click, but expanding it made the body clip into nearby blocks and take suffocation damage. Locked a stable hitbox size and disabled wall suffocation damage for the clone.",
@@ -805,15 +785,15 @@
         summary:
           "A course project for Artificial Intelligence for Games. I built a fist-fighting tank AI controlled with Behavior Trees in UE5.4. For the team part, I built the Blackboard and messaging system so 3 AI teammates could track each other and coordinate who attacks.",
         synopsis:
-          "Each team member built one AI character, then combined all 3 to fight together as a squad. Mine was a straightforward tank—rush in and punch. The video shows my solo portion.",
+          "Each team member built one AI character, then combined all 3 to fight together as a squad. Mine was a straightforward tank: rush in and punch. The video shows my solo portion.",
         whatIDid: [
-          "Solo: Built the entire tank AI—chasing targets, scoring attacks, and choosing moves.",
+          "Solo: Built the entire tank AI: chasing targets, scoring attacks, and choosing moves.",
           "Added 4 attack tiers: Light, Medium, Heavy, and Ultimate.",
           "Wrote the Ultimate system myself; downloaded the hammer model and textured it myself.",
           "Team: Built the Blackboard and communication layer shared by all 3 AI characters."
         ],
         highlights: [
-          "**Utility Scoring for Attack Priority:** Combines Stamina, HP, and distance to target into a score—the highest-scoring AI steps in to attack.",
+          "**Utility Scoring for Attack Priority:** Combines Stamina, HP, and distance to target into a score, and the highest-scoring AI steps in to attack.",
           "**Stamina-Based Move Selection:** Checks remaining Stamina before picking between Light, Medium, Heavy, or Ultimate attacks.",
           "**Teammate Awareness:** On start, each AI caches its teammates and maintains spacing so they don't bunch up."
         ],
@@ -822,7 +802,7 @@
           "Worked through the Blueprints one node at a time over about a month until it behaved reliably."
         ],
         takeaways:
-          "Scored 18/20. The professor liked it and pointed out a few weak spots. More importantly, I got much faster with Blueprints and actually learned how to use Behavior Trees properly—which lines up with the AI/NPC work I want to do next.",
+          "Scored 18/20. The professor liked it and pointed out a few weak spots. More importantly, I got much faster with Blueprints and actually learned how to use Behavior Trees properly, which lines up with the AI/NPC work I want to do next.",
         media: {
           youtubeCaption: "Solo portion: fist-fighting tank AI driven by a Behavior Tree",
           gallery: [
@@ -861,7 +841,7 @@
     awards: [
       {
         date: "2026",
-        title: "Popular Vote #1 — \"So Good, Please Finish It\"",
+        title: "Popular Vote #1: \"So Good, Please Finish It\"",
         text: "XOII (Dorm 2) · ICTJam 2026 (48-Hour Game Jam · Internal ICT Faculty Event, Silpakorn University), with faculty support to develop it for Steam."
       }
     ]

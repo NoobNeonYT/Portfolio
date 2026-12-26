@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0E0E0E">
+  <meta name="theme-color" content="#121316">
   <title>Weerapat Loungthong (NloobNeon) · Game Programmer & Game Tester Portfolio</title>
   <meta name="description" content="พอร์ตของวีรภัทร (เซฟ) เหลืองทอง นักศึกษา Game Design ม.ศิลปากร กำลังหาที่ฝึกงานตำแหน่ง Game Programmer และ Game Tester ผลงาน XOII เกมสยองขวัญ UE5 อันดับ 1 ICTJam 2026, This Order เกมคุมทัพ และม็อด Minecraft Forge ยอดดาวน์โหลดรวมกว่า 33,000 ครั้ง">
   <link rel="canonical" href="https://noobneonyt.github.io/Portfolio/">
 
-  <!-- Inline SVG Favicon (Obsidian + Antique Gold + Crimson) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230E0E0E' stroke='%23D6B262' stroke-width='4'/%3E%3Cpolygon points='32,8 56,32 32,56 8,32' fill='none' stroke='%23B8252A' stroke-width='2'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia, serif' font-size='34' font-weight='700' fill='%23E2BF72'%3EN%3C/text%3E%3C/svg%3E">
+  <!-- Inline SVG Favicon (Steampunk Leather + Brass + Damask Crimson) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23121316' stroke='%23D9B45B' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23560F13' stroke='%23D9B45B' stroke-width='3' stroke-dasharray='7 4'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia, serif' font-size='30' font-weight='700' fill='%23F2DCA0'%3EN%3C/text%3E%3C/svg%3E">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
@@ -47,14 +47,22 @@
   <header class="site-header" role="banner">
     <div class="site-header__inner">
       <a class="site-logo" href="#/projects" aria-label="NloobNeon Home">
-        <span class="site-logo__diamond" aria-hidden="true"></span>
+        <svg class="site-logo__gear" viewBox="0 0 32 32" aria-hidden="true">
+          <g fill="currentColor">
+            <rect x="13.5" y="2" width="5" height="28" rx="0.8"/>
+            <rect x="13.5" y="2" width="5" height="28" rx="0.8" transform="rotate(45 16 16)"/>
+            <rect x="13.5" y="2" width="5" height="28" rx="0.8" transform="rotate(90 16 16)"/>
+            <rect x="13.5" y="2" width="5" height="28" rx="0.8" transform="rotate(135 16 16)"/>
+            <circle cx="16" cy="16" r="10.5"/>
+          </g>
+          <circle cx="16" cy="16" r="5" fill="#121316" stroke="#8E1C21" stroke-width="2"/>
+        </svg>
         <span class="site-logo__accent">NloobNeon</span>
       </a>
 
       <nav class="site-nav" aria-label="เมนูหลัก">
         <ul class="site-nav__list">
           <li><a class="site-nav__link" href="#/projects" data-nav="projects" data-i18n="navHome">หน้าหลัก</a></li>
-          <li><a class="site-nav__link" href="#/works" data-nav="works" data-i18n="navWorks">ผลงานทั้งหมด</a></li>
           <li><a class="site-nav__link" href="#/about" data-nav="about" data-i18n="navAbout">เกี่ยวกับฉัน</a></li>
         </ul>
       </nav>
@@ -77,7 +85,6 @@
     </noscript>
 
     <section class="route-section" id="route-projects" data-route="projects" hidden></section>
-    <section class="route-section" id="route-works" data-route="works" hidden></section>
     <section class="route-section" id="route-project-detail" data-route="project-detail" hidden></section>
     <section class="route-section" id="route-about" data-route="about" hidden></section>
   </main>

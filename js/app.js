@@ -10,6 +10,8 @@
   "use strict";
 
   let activeTocObserver = null;
+  let activeDetailRevealObserver = null;
+  let activeDetailScrollCleanup = null;
   let activeHeroVideoObserver = null;
   let activeHeroVisibilityHandler = null;
   let activeFogCleanups = [];
@@ -342,7 +344,7 @@
         : "") +
       `<div class="lightbox__dialog" role="document">` +
       `<img class="lightbox__img" src="${escapeHtml(toRelativeAsset(item.src))}" alt="${escapeHtml(item.title || item.caption || "Technical image")}">` +
-      `<p class="lightbox__caption">${escapeHtml([item.title, item.caption].filter(Boolean).join(" — "))}</p>` +
+      `<p class="lightbox__caption">${escapeHtml([item.title, item.caption].filter(Boolean).join(" · "))}</p>` +
       `</div>`;
     root.querySelector("[data-lb-close]").addEventListener("click", closeLightbox);
     const prevBtn = root.querySelector("[data-lb-prev]");
@@ -665,7 +667,17 @@
     head.className = "cb-section-head";
     head.innerHTML =
       `<h2 class="cb-section-title${isThai ? " cb-section-title--th" : ""}">${escapeHtml(title)}</h2>` +
-      `<div class="cb-split-rule" aria-hidden="true"></div>` +
+      `<div class="cb-split-rule cb-split-rule--pipe" aria-hidden="true">` +
+        `<span class="cb-pipe-rule__collar cb-pipe-rule__collar--start"></span>` +
+        `<span class="cb-pipe-rule__tube"></span>` +
+        `<span class="cb-pipe-rule__joint"><span class="cb-pipe-rule__dial"></span></span>` +
+        `<span class="cb-pipe-rule__tube cb-pipe-rule__tube--brass"></span>` +
+        `<span class="cb-pipe-rule__vent">` +
+          `<span class="cb-pipe-rule__steam cb-pipe-rule__steam--1"></span>` +
+          `<span class="cb-pipe-rule__steam cb-pipe-rule__steam--2"></span>` +
+        `</span>` +
+        `<span class="cb-pipe-rule__collar cb-pipe-rule__collar--end"></span>` +
+      `</div>` +
       (rightText || subText
         ? `<div class="cb-section-meta">` +
           (rightText ? `<span class="cb-section-action">${rightText}</span>` : "") +
@@ -724,21 +736,21 @@
   }
 
   function bindHeaderJumpLinks() {
-    document.querySelectorAll("[data-jump]").forEach((link) => {
-      link.addEventListener("click", (e) => {
-        e.preventDefault();
-        const targetId = link.dataset.jump;
-        const doScroll = () => {
-          const el = document.getElementById(targetId);
-          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-        };
-        if (window.location.hash === "#/projects" || !window.location.hash) {
-          doScroll();
-        } else {
-          window.location.hash = "#/projects";
-          window.setTimeout(doScroll, 80);
-        }
-      });
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("[data-jump]");
+      if (!link) return;
+      e.preventDefault();
+      const targetId = link.dataset.jump;
+      const doScroll = () => {
+        const el = document.getElementById(targetId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      if (window.location.hash === "#/projects" || !window.location.hash) {
+        doScroll();
+      } else {
+        window.location.hash = "#/projects";
+        window.setTimeout(doScroll, 80);
+      }
     });
   }
 
@@ -751,21 +763,571 @@
     "M0,20 L30,28 L62,15 L98,25 L134,17 L172,30 L212,18 L248,26 L288,14 L326,24 L366,19 L404,31 L444,16 L484,26 L522,18 L562,29 L602,15 L642,24 L682,17 L720,28 L760,16 L798,25 L838,19 L876,30 L916,15 L956,26 L996,17 L1036,29 L1076,16 L1116,24 L1156,18 L1196,30 L1236,15 L1276,26 L1316,18 L1356,28 L1396,17 L1440,23 L1440,48 L0,48 Z"
   ];
 
+  /* ========================================================================
+     Steampunk Realistic Metallic Horological Gear Engine
+     ======================================================================== */
+
+  let gearUidCounter = 0;
+
+  function buildCogPath(cx, cy, outerR, innerR, teeth, skew = 0) {
+    const step = (Math.PI * 2) / teeth;
+    let d = "";
+    for (let i = 0; i < teeth; i++) {
+      const a0 = i * step;
+      const a1 = a0 + step * (0.20 + skew);
+      const a2 = a0 + step * (0.44 + skew * 0.4);
+      const a3 = a0 + step * 0.66;
+      const a4 = a0 + step * 0.84;
+      const p = (r, a) => `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`;
+      d += (i === 0 ? `M${p(innerR, a0)}` : ` L${p(innerR, a0)}`) +
+        ` L${p(outerR, a1)} L${p(outerR, a2)} L${p(innerR, a3)} L${p(innerR, a4)}`;
+    }
+    return d + " Z";
+  }
+
+  function buildSlottedScrew(cx, cy, r, angle = 35, uid = "g") {
+    const rad = (angle * Math.PI) / 180;
+    const dx = Math.cos(rad) * r * 0.72;
+    const dy = Math.sin(rad) * r * 0.72;
+    return (
+      `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#${uid}-brass)" stroke="#1B1309" stroke-width="0.9"/>` +
+      `<line x1="${(cx - dx).toFixed(1)}" y1="${(cy - dy).toFixed(1)}" x2="${(cx + dx).toFixed(1)}" y2="${(cy + dy).toFixed(1)}" stroke="#1B1309" stroke-width="1.1"/>`
+    );
+  }
+
+  function buildHorologicalWheel(spec, uid) {
+    const { cx, cy, r, teeth, type, metal = "brass", dir = "cw", dur = 48 } = spec;
+    const fillId = `url(#${uid}-${metal})`;
+    const rimId = `url(#${uid}-${metal}-rim)`;
+    const darkFill = "#111216";
+    const toothDepth = Math.max(4.5, r * 0.115);
+    const rootR = r - toothDepth;
+    const cogPath = buildCogPath(cx, cy, r, rootR, teeth, type === "escapement" ? 0.12 : 0);
+
+    const circleCutout = (hx, hy, hr) =>
+      ` M${(hx + hr).toFixed(1)},${hy.toFixed(1)} A${hr.toFixed(1)},${hr.toFixed(1)} 0 1,0 ${(hx - hr).toFixed(1)},${hy.toFixed(1)} A${hr.toFixed(1)},${hr.toFixed(1)} 0 1,0 ${(hx + hr).toFixed(1)},${hy.toFixed(1)} Z`;
+
+    let inner = "";
+    let bodyPath = cogPath;
+    let useEvenOdd = false;
+
+    if (type === "spoked") {
+      // Classic 6-spoke watchmaker wheel with beveled rim & slotted screws (transparent cutouts)
+      const rimInner = rootR * 0.80;
+      const hubR = rootR * 0.28;
+      const spokes = 6;
+      bodyPath += circleCutout(cx, cy, rimInner);
+      useEvenOdd = true;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${(rootR * 0.96).toFixed(1)}" fill="none" stroke="rgba(255,235,180,0.32)" stroke-width="1.2"/>`;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${rimInner.toFixed(1)}" fill="none" stroke="#0A0B0E" stroke-width="1.6"/>`;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${(rimInner + 2.5).toFixed(1)}" fill="none" stroke="rgba(0,0,0,0.55)" stroke-width="2"/>`;
+      for (let i = 0; i < spokes; i++) {
+        const a = (i * Math.PI * 2) / spokes;
+        const aL1 = a - 0.12, aR1 = a + 0.12;
+        const aL2 = a - 0.055, aR2 = a + 0.055;
+        const pt = (rad, ang) => `${(cx + Math.cos(ang) * rad).toFixed(1)},${(cy + Math.sin(ang) * rad).toFixed(1)}`;
+        inner += `<polygon points="${pt(hubR * 0.9, aL1)} ${pt(rimInner + 1.5, aL2)} ${pt(rimInner + 1.5, aR2)} ${pt(hubR * 0.9, aR1)}" fill="${rimId}" stroke="#121318" stroke-width="0.9"/>`;
+      }
+      inner += `<circle cx="${cx}" cy="${cy}" r="${hubR.toFixed(1)}" fill="${fillId}" stroke="#14151A" stroke-width="1.4"/>`;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${(hubR * 0.44).toFixed(1)}" fill="url(#${uid}-copper)" stroke="#14151A" stroke-width="1.2"/>`;
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI * 2) / 3 + 0.4;
+        inner += buildSlottedScrew(cx + Math.cos(a) * hubR * 0.72, cy + Math.sin(a) * hubR * 0.72, Math.max(2.2, r * 0.032), i * 55, uid);
+      }
+    } else if (type === "planetary") {
+      // Double concentric wheel with inner toothed ring & rim screws
+      const rimInner = rootR * 0.82;
+      const innerWheelR = rootR * 0.62;
+      const innerRootR = innerWheelR * 0.87;
+      const hubR = rootR * 0.24;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${rimInner.toFixed(1)}" fill="${darkFill}" stroke="#0A0B0E" stroke-width="1.8"/>`;
+      for (let i = 0; i < 5; i++) {
+        const a = (i * Math.PI * 2) / 5;
+        const x2 = cx + Math.cos(a) * (rimInner + 1);
+        const y2 = cy + Math.sin(a) * (rimInner + 1);
+        inner += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${rimId}" stroke-width="${Math.max(3.5, r * 0.06).toFixed(1)}" stroke-linecap="butt"/>`;
+      }
+      const subCog = buildCogPath(cx, cy, innerWheelR, innerRootR, Math.max(18, Math.round(teeth * 0.55)));
+      inner += `<path d="${subCog}" fill="url(#${uid}-brass)" stroke="#121318" stroke-width="1"/>`;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${(innerRootR * 0.76).toFixed(1)}" fill="${darkFill}" stroke="#121318" stroke-width="1.2"/>`;
+      for (let i = 0; i < 5; i++) {
+        const a = (i * Math.PI * 2) / 5 + 0.3;
+        const x2 = cx + Math.cos(a) * (innerRootR * 0.8);
+        const y2 = cy + Math.sin(a) * (innerRootR * 0.8);
+        inner += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="url(#${uid}-brass-rim)" stroke-width="${Math.max(2.6, r * 0.042).toFixed(1)}"/>`;
+      }
+      inner += `<circle cx="${cx}" cy="${cy}" r="${hubR.toFixed(1)}" fill="${fillId}" stroke="#111216" stroke-width="1.4"/>`;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${(hubR * 0.42).toFixed(1)}" fill="#14151A" stroke="rgba(242,220,160,0.45)" stroke-width="1.1"/>`;
+      inner += buildSlottedScrew(cx - rootR * 0.36, cy - rootR * 0.79, Math.max(2.6, r * 0.036), 20, uid);
+      inner += buildSlottedScrew(cx + rootR * 0.36, cy - rootR * 0.79, Math.max(2.6, r * 0.036), 115, uid);
+    } else if (type === "escapement") {
+      // Sawtooth bronze wheel with curved 5-spoke arms & center latch bar (transparent cutouts)
+      const rimInner = rootR * 0.78;
+      const hubR = rootR * 0.32;
+      bodyPath += circleCutout(cx, cy, rimInner);
+      useEvenOdd = true;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${rimInner.toFixed(1)}" fill="none" stroke="#0A0B0E" stroke-width="1.6"/>`;
+      for (let i = 0; i < 5; i++) {
+        const a0 = (i * Math.PI * 2) / 5;
+        const aMid = a0 + 0.36;
+        const x1 = cx + Math.cos(a0) * hubR * 0.85;
+        const y1 = cy + Math.sin(a0) * hubR * 0.85;
+        const qx = cx + Math.cos(aMid) * (rimInner * 0.62);
+        const qy = cy + Math.sin(aMid) * (rimInner * 0.62);
+        const x2 = cx + Math.cos(a0 + 0.18) * (rimInner + 1);
+        const y2 = cy + Math.sin(a0 + 0.18) * (rimInner + 1);
+        inner += `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="${rimId}" stroke-width="${Math.max(4, r * 0.075).toFixed(1)}" stroke-linecap="round"/>`;
+      }
+      inner += `<circle cx="${cx}" cy="${cy}" r="${hubR.toFixed(1)}" fill="${fillId}" stroke="#121318" stroke-width="1.5"/>`;
+      inner += `<line x1="${(cx - hubR * 0.95).toFixed(1)}" y1="${(cy + hubR * 0.35).toFixed(1)}" x2="${(cx + hubR * 0.95).toFixed(1)}" y2="${(cy - hubR * 0.35).toFixed(1)}" stroke="url(#${uid}-steel)" stroke-width="${Math.max(2.2, r * 0.036).toFixed(1)}" stroke-linecap="round"/>`;
+      inner += buildSlottedScrew(cx, cy, Math.max(3.5, r * 0.065), 48, uid);
+    } else if (type === "perforated") {
+      // Industrial gunmetal steel gear with 6 machined circular holes & inlaid brass ring (transparent holes)
+      const ringR = rootR * 0.78;
+      const holeRingR = rootR * 0.54;
+      const holeR = rootR * 0.155;
+      const hubR = rootR * 0.25;
+      useEvenOdd = true;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${ringR.toFixed(1)}" fill="none" stroke="url(#${uid}-brass)" stroke-width="${Math.max(2.4, r * 0.04).toFixed(1)}" stroke-opacity="0.72"/>`;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${(rootR * 0.88).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>`;
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI * 2) / 6;
+        const hx = cx + Math.cos(a) * holeRingR;
+        const hy = cy + Math.sin(a) * holeRingR;
+        bodyPath += circleCutout(hx, hy, holeR);
+        inner += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${holeR.toFixed(1)}" fill="none" stroke="#090A0D" stroke-width="1.6"/>`;
+        inner += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${(holeR + 1.4).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.9"/>`;
+      }
+      inner += `<circle cx="${cx}" cy="${cy}" r="${hubR.toFixed(1)}" fill="url(#${uid}-brass)" stroke="#111216" stroke-width="1.5"/>`;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${(hubR * 0.45).toFixed(1)}" fill="${darkFill}" stroke="#111216" stroke-width="1.2"/>`;
+    } else if (type === "solid") {
+      // Lathe-turned solid dish wheel with recessed grooves & rivets
+      const hubR = rootR * 0.34;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${(rootR * 0.82).toFixed(1)}" fill="none" stroke="rgba(0,0,0,0.5)" stroke-width="2.2"/>`;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${(rootR * 0.64).toFixed(1)}" fill="none" stroke="rgba(242,220,160,0.22)" stroke-width="1.2"/>`;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${hubR.toFixed(1)}" fill="${rimId}" stroke="#121318" stroke-width="1.5"/>`;
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI * 2) / 4 + 0.5;
+        inner += buildSlottedScrew(cx + Math.cos(a) * rootR * 0.56, cy + Math.sin(a) * rootR * 0.56, Math.max(2.4, r * 0.04), i * 40, uid);
+      }
+      inner += `<circle cx="${cx}" cy="${cy}" r="${(hubR * 0.4).toFixed(1)}" fill="url(#${uid}-copper)" stroke="#121318" stroke-width="1.2"/>`;
+    } else {
+      // Precision small pinion
+      inner += `<circle cx="${cx}" cy="${cy}" r="${(rootR * 0.62).toFixed(1)}" fill="${rimId}" stroke="#121318" stroke-width="1.2"/>`;
+      inner += `<circle cx="${cx}" cy="${cy}" r="${(rootR * 0.28).toFixed(1)}" fill="${darkFill}" stroke="rgba(242,220,160,0.4)" stroke-width="1"/>`;
+    }
+
+    const animClass = dir === "cw" ? "sp-gear--cw" : "sp-gear--ccw";
+    return (
+      `<g class="sp-gear ${animClass}" style="transform-origin:${cx}px ${cy}px;animation-duration:${dur}s" filter="url(#${uid}-shadow)">` +
+      `<path d="${bodyPath}" fill="${fillId}"${useEvenOdd ? ` fill-rule="evenodd"` : ""} stroke="#121318" stroke-width="1.15" stroke-linejoin="round"/>` +
+      inner +
+      `</g>`
+    );
+  }
+
+  function buildMetalDefs(uid) {
+    return (
+      `<defs>` +
+      `<linearGradient id="${uid}-brass" x1="12%" y1="8%" x2="88%" y2="92%">` +
+      `<stop offset="0%" stop-color="#EED492"/><stop offset="28%" stop-color="#BA8E3B"/>` +
+      `<stop offset="56%" stop-color="#6B4D1D"/><stop offset="82%" stop-color="#C89F4B"/><stop offset="100%" stop-color="#4A3412"/>` +
+      `</linearGradient>` +
+      `<linearGradient id="${uid}-brass-rim" x1="0%" y1="100%" x2="100%" y2="0%">` +
+      `<stop offset="0%" stop-color="#5B4016"/><stop offset="45%" stop-color="#D7B15D"/><stop offset="100%" stop-color="#765620"/>` +
+      `</linearGradient>` +
+      `<linearGradient id="${uid}-bronze" x1="15%" y1="10%" x2="85%" y2="90%">` +
+      `<stop offset="0%" stop-color="#C9945E"/><stop offset="32%" stop-color="#8A5A32"/>` +
+      `<stop offset="62%" stop-color="#442915"/><stop offset="86%" stop-color="#9A683B"/><stop offset="100%" stop-color="#331D0F"/>` +
+      `</linearGradient>` +
+      `<linearGradient id="${uid}-bronze-rim" x1="0%" y1="100%" x2="100%" y2="0%">` +
+      `<stop offset="0%" stop-color="#422814"/><stop offset="50%" stop-color="#B07A48"/><stop offset="100%" stop-color="#57351B"/>` +
+      `</linearGradient>` +
+      `<linearGradient id="${uid}-steel" x1="10%" y1="10%" x2="90%" y2="90%">` +
+      `<stop offset="0%" stop-color="#B8C0CA"/><stop offset="30%" stop-color="#6E7580"/>` +
+      `<stop offset="60%" stop-color="#32363E"/><stop offset="85%" stop-color="#858E9A"/><stop offset="100%" stop-color="#25282E"/>` +
+      `</linearGradient>` +
+      `<linearGradient id="${uid}-steel-rim" x1="0%" y1="100%" x2="100%" y2="0%">` +
+      `<stop offset="0%" stop-color="#333740"/><stop offset="50%" stop-color="#98A1AE"/><stop offset="100%" stop-color="#454B56"/>` +
+      `</linearGradient>` +
+      `<linearGradient id="${uid}-copper" x1="15%" y1="15%" x2="85%" y2="85%">` +
+      `<stop offset="0%" stop-color="#DF9568"/><stop offset="45%" stop-color="#9B522D"/><stop offset="100%" stop-color="#4A2413"/>` +
+      `</linearGradient>` +
+      `<linearGradient id="${uid}-copper-rim" x1="0%" y1="100%" x2="100%" y2="0%">` +
+      `<stop offset="0%" stop-color="#542815"/><stop offset="50%" stop-color="#C8794D"/><stop offset="100%" stop-color="#633019"/>` +
+      `</linearGradient>` +
+      `<linearGradient id="${uid}-pipe-copper-h" x1="0%" y1="0%" x2="0%" y2="100%">` +
+      `<stop offset="0%" stop-color="#4A2413"/><stop offset="28%" stop-color="#DF9568"/>` +
+      `<stop offset="52%" stop-color="#B06237"/><stop offset="82%" stop-color="#5A2C17"/><stop offset="100%" stop-color="#2B140A"/>` +
+      `</linearGradient>` +
+      `<linearGradient id="${uid}-pipe-copper-v" x1="0%" y1="0%" x2="100%" y2="0%">` +
+      `<stop offset="0%" stop-color="#4A2413"/><stop offset="28%" stop-color="#DF9568"/>` +
+      `<stop offset="52%" stop-color="#B06237"/><stop offset="82%" stop-color="#5A2C17"/><stop offset="100%" stop-color="#2B140A"/>` +
+      `</linearGradient>` +
+      `<linearGradient id="${uid}-pipe-brass-h" x1="0%" y1="0%" x2="0%" y2="100%">` +
+      `<stop offset="0%" stop-color="#4A3412"/><stop offset="28%" stop-color="#EED492"/>` +
+      `<stop offset="55%" stop-color="#B08434"/><stop offset="84%" stop-color="#5A3F16"/><stop offset="100%" stop-color="#2C1E0A"/>` +
+      `</linearGradient>` +
+      `<radialGradient id="${uid}-steam" cx="50%" cy="50%" r="50%">` +
+      `<stop offset="0%" stop-color="#E8E2D5" stop-opacity="0.55"/>` +
+      `<stop offset="55%" stop-color="#CFC8B8" stop-opacity="0.22"/>` +
+      `<stop offset="100%" stop-color="#CFC8B8" stop-opacity="0"/>` +
+      `</radialGradient>` +
+      `<filter id="${uid}-shadow" x="-20%" y="-20%" width="140%" height="140%">` +
+      `<feDropShadow dx="0" dy="4" stdDeviation="4.5" flood-color="#000000" flood-opacity="0.72"/>` +
+      `</filter>` +
+      `</defs>`
+    );
+  }
+
+  const GEAR_ASSEMBLIES = {
+    // Gameplay Band (Top-Right): Intricate watchmaker planetary + escapement + steel pinion
+    gameplay: {
+      placement: "tr",
+      viewBox: "0 0 420 340",
+      wheels: [
+        { cx: 292, cy: 118, r: 108, teeth: 54, type: "planetary", metal: "brass", dir: "cw", dur: 74 },
+        { cx: 146, cy: 168, r: 74, teeth: 38, type: "escapement", metal: "bronze", dir: "ccw", dur: 52 },
+        { cx: 238, cy: 256, r: 58, teeth: 30, type: "perforated", metal: "steel", dir: "ccw", dur: 41 }
+      ]
+    },
+    // Minecraft Mods Band (Bottom-Left): Heavy industrial steel + 6-spoke brass + solid bronze dish
+    mods: {
+      placement: "bl",
+      viewBox: "0 0 430 340",
+      wheels: [
+        { cx: 126, cy: 212, r: 104, teeth: 46, type: "perforated", metal: "steel", dir: "cw", dur: 70 },
+        { cx: 274, cy: 238, r: 78, teeth: 48, type: "spoked", metal: "brass", dir: "ccw", dur: 54 },
+        { cx: 212, cy: 102, r: 62, teeth: 36, type: "solid", metal: "bronze", dir: "ccw", dur: 44 },
+        { cx: 348, cy: 152, r: 42, teeth: 24, type: "escapement", metal: "copper", dir: "cw", dur: 32 }
+      ]
+    },
+    // About Me Band (Bottom-Right): Refined classic watchmaker 6-spoke + bronze balance + micro pinions
+    about: {
+      placement: "br",
+      viewBox: "0 0 400 320",
+      wheels: [
+        { cx: 282, cy: 204, r: 98, teeth: 56, type: "spoked", metal: "brass", dir: "ccw", dur: 76 },
+        { cx: 148, cy: 224, r: 64, teeth: 34, type: "solid", metal: "bronze", dir: "cw", dur: 49 },
+        { cx: 226, cy: 96, r: 54, teeth: 28, type: "perforated", metal: "steel", dir: "cw", dur: 42 },
+        { cx: 112, cy: 132, r: 34, teeth: 20, type: "pinion", metal: "copper", dir: "ccw", dur: 28 }
+      ]
+    }
+  };
+
+  function buildGameplayPipeNetwork(uid) {
+    // Shaded copper & brass steam conduits, bolted flanges, valve wheel, pressure gauge, and exhaust nozzle
+    const pCopperH = `url(#${uid}-pipe-copper-h)`;
+    const pCopperV = `url(#${uid}-pipe-copper-v)`;
+    const pBrassH = `url(#${uid}-pipe-brass-h)`;
+    const brass = `url(#${uid}-brass)`;
+    const copperRim = `url(#${uid}-copper-rim)`;
+    const steam = `url(#${uid}-steam)`;
+
+    const hFlange = (x, y, h = 22) =>
+      `<rect x="${x - 4}" y="${y - h / 2}" width="8" height="${h}" rx="1.5" fill="${brass}" stroke="#121318" stroke-width="1"/>` +
+      `<circle cx="${x}" cy="${y - h / 2 + 4}" r="1.4" fill="#2A1D0B"/>` +
+      `<circle cx="${x}" cy="${y + h / 2 - 4}" r="1.4" fill="#2A1D0B"/>`;
+
+    const vFlange = (x, y, w = 22) =>
+      `<rect x="${x - w / 2}" y="${y - 4}" width="${w}" height="8" rx="1.5" fill="${brass}" stroke="#121318" stroke-width="1"/>` +
+      `<circle cx="${x - w / 2 + 4}" cy="${y}" r="1.4" fill="#2A1D0B"/>` +
+      `<circle cx="${x + w / 2 - 4}" cy="${y}" r="1.4" fill="#2A1D0B"/>`;
+
+    return (
+      `<g class="sp-pipes" filter="url(#${uid}-shadow)">` +
+      // Main vertical supply pipe along right side (enters top-right, bends down to exhaust nozzle)
+      `<rect x="356" y="0" width="14" height="238" fill="${pCopperV}" stroke="#121318" stroke-width="1.1"/>` +
+      // Upper horizontal branch linking right supply pipe across to bronze gear & valve
+      `<rect x="78" y="66" width="286" height="12" fill="${pCopperH}" stroke="#121318" stroke-width="1.1"/>` +
+      // Lower horizontal conduit linking bronze hub to steel hub & right pipe
+      `<rect x="142" y="248" width="224" height="11" fill="${pBrassH}" stroke="#121318" stroke-width="1.1"/>` +
+      // Vertical connector dropping from upper branch down to bronze gear hub
+      `<rect x="140" y="72" width="12" height="184" fill="${pCopperV}" stroke="#121318" stroke-width="1.1"/>` +
+      // Elbow & T-junction fittings
+      `<circle cx="363" cy="72" r="11" fill="${brass}" stroke="#121318" stroke-width="1.1"/>` +
+      `<circle cx="363" cy="72" r="5" fill="${copperRim}" stroke="#121318" stroke-width="0.9"/>` +
+      `<circle cx="146" cy="72" r="10" fill="${brass}" stroke="#121318" stroke-width="1.1"/>` +
+      `<circle cx="363" cy="253" r="10.5" fill="${brass}" stroke="#121318" stroke-width="1.1"/>` +
+      // Flanges with bolts
+      vFlange(363, 34, 22) +
+      vFlange(363, 186, 22) +
+      hFlange(220, 72, 20) +
+      hFlange(106, 72, 20) +
+      hFlange(296, 253, 19) +
+      vFlange(146, 114, 20) +
+      // Small brass pressure gauge mounted on upper pipe (x=220, y=42)
+      `<rect x="217" y="48" width="6" height="18" fill="${brass}" stroke="#121318" stroke-width="0.9"/>` +
+      `<circle cx="220" cy="36" r="15" fill="${brass}" stroke="#121318" stroke-width="1.2"/>` +
+      `<circle cx="220" cy="36" r="11" fill="#181512" stroke="#5A3F16" stroke-width="1"/>` +
+      `<line x1="220" y1="36" x2="227" y2="29" stroke="#D9B45B" stroke-width="1.6" stroke-linecap="round" class="cb-gauge-needle" style="transform-origin:220px 36px"/>` +
+      `<circle cx="220" cy="36" r="2.2" fill="#DF9568"/>` +
+      // Steam exhaust nozzle pointing left-up from left end of upper pipe (x=78, y=72)
+      `<polygon points="78,63 62,59 62,85 78,81" fill="${brass}" stroke="#121318" stroke-width="1.1"/>` +
+      `<line x1="66" y1="60" x2="66" y2="84" stroke="#2A1D0B" stroke-width="1.2"/>` +
+      // Crimson-copper hand valve wheel at (146, 72)
+      `<circle cx="146" cy="72" r="16" fill="none" stroke="#8E1C21" stroke-width="3.2"/>` +
+      `<circle cx="146" cy="72" r="16" fill="none" stroke="#DF9568" stroke-width="0.9" stroke-dasharray="6 4"/>` +
+      `<line x1="130" y1="72" x2="162" y2="72" stroke="#8E1C21" stroke-width="2.2"/>` +
+      `<line x1="146" y1="56" x2="146" y2="88" stroke="#8E1C21" stroke-width="2.2"/>` +
+      `<circle cx="146" cy="72" r="4" fill="${brass}" stroke="#121318" stroke-width="0.9"/>` +
+      `</g>` +
+      // Subtle ambient steam wisps drifting out of the exhaust nozzle (x=56, y=72)
+      `<g class="sp-steam-group" aria-hidden="true">` +
+      `<circle class="sp-steam-puff sp-steam-puff--1" cx="56" cy="72" r="16" fill="${steam}"/>` +
+      `<circle class="sp-steam-puff sp-steam-puff--2" cx="54" cy="70" r="20" fill="${steam}"/>` +
+      `<circle class="sp-steam-puff sp-steam-puff--3" cx="58" cy="74" r="14" fill="${steam}"/>` +
+      `</g>`
+    );
+  }
+
+  function buildTreadPipeManifold(uid) {
+    const pCopperH = `url(#${uid}-pipe-copper-h)`;
+    const pBrassH = `url(#${uid}-pipe-brass-h)`;
+    const brass = `url(#${uid}-brass)`;
+    const copperRim = `url(#${uid}-copper-rim)`;
+
+    const flange = (x, y) =>
+      `<rect x="${x - 5}" y="${y - 13}" width="10" height="26" rx="2" fill="${brass}" stroke="#121318" stroke-width="1.2"/>` +
+      `<circle cx="${x}" cy="${y - 8}" r="1.8" fill="#2A1D0B"/>` +
+      `<circle cx="${x}" cy="${y + 8}" r="1.8" fill="#2A1D0B"/>`;
+
+    return (
+      `<svg class="cb-tread-pipes" viewBox="0 0 1000 300" preserveAspectRatio="none" fill="none" aria-hidden="true">` +
+      buildMetalDefs(uid) +
+      `<g filter="url(#${uid}-shadow)">` +
+      // Top horizontal copper conduit connecting left drive cluster to right drive cluster
+      `<rect x="115" y="88" width="770" height="14" fill="${pCopperH}" stroke="#121318" stroke-width="1.2"/>` +
+      // Bottom horizontal brass conduit connecting left drive cluster to right drive cluster
+      `<rect x="115" y="198" width="770" height="14" fill="${pBrassH}" stroke="#121318" stroke-width="1.2"/>` +
+      // Central vertical cross-brace linking top & bottom conduits
+      `<rect x="493" y="95" width="14" height="110" fill="${brass}" stroke="#121318" stroke-width="1.2"/>` +
+      // Bolted flanges along conduits
+      flange(240, 95) + flange(390, 95) + flange(610, 95) + flange(760, 95) +
+      flange(240, 205) + flange(390, 205) + flange(610, 205) + flange(760, 205) +
+      // Central pressure gauge housing
+      `<circle cx="500" cy="150" r="24" fill="${brass}" stroke="#121318" stroke-width="1.4"/>` +
+      `<circle cx="500" cy="150" r="18" fill="#161412" stroke="${copperRim}" stroke-width="1.2"/>` +
+      `<line x1="500" y1="150" x2="510" y2="139" stroke="#EED492" stroke-width="2" stroke-linecap="round" class="cb-gauge-needle" style="transform-origin:500px 150px"/>` +
+      `<circle cx="500" cy="150" r="3.5" fill="#DF9568" stroke="#121318" stroke-width="0.9"/>` +
+      // Left-top steam vent nozzle (x=240, pointing up)
+      `<rect x="234" y="66" width="12" height="18" fill="${brass}" stroke="#121318" stroke-width="1.1"/>` +
+      `<polygon points="230,66 250,66 246,56 234,56" fill="${copperRim}" stroke="#121318" stroke-width="1.1"/>` +
+      // Right-top steam vent nozzle (x=760, pointing up)
+      `<rect x="754" y="66" width="12" height="18" fill="${brass}" stroke="#121318" stroke-width="1.1"/>` +
+      `<polygon points="750,66 770,66 766,56 754,56" fill="${copperRim}" stroke="#121318" stroke-width="1.1"/>` +
+      `</g>` +
+      `</svg>`
+    );
+  }
+
+  function buildModsPipeNetwork(uid) {
+    const pCopperH = `url(#${uid}-pipe-copper-h)`;
+    const pCopperV = `url(#${uid}-pipe-copper-v)`;
+    const pBrassH = `url(#${uid}-pipe-brass-h)`;
+    const brass = `url(#${uid}-brass)`;
+    const copperRim = `url(#${uid}-copper-rim)`;
+    const steam = `url(#${uid}-steam)`;
+
+    const hFlange = (x, y, h = 21) =>
+      `<rect x="${x - 4}" y="${y - h / 2}" width="8" height="${h}" rx="1.5" fill="${brass}" stroke="#121318" stroke-width="1"/>` +
+      `<circle cx="${x}" cy="${y - h / 2 + 4}" r="1.4" fill="#2A1D0B"/>` +
+      `<circle cx="${x}" cy="${y + h / 2 - 4}" r="1.4" fill="#2A1D0B"/>`;
+
+    const vFlange = (x, y, w = 21) =>
+      `<rect x="${x - w / 2}" y="${y - 4}" width="${w}" height="8" rx="1.5" fill="${brass}" stroke="#121318" stroke-width="1"/>` +
+      `<circle cx="${x - w / 2 + 4}" cy="${y}" r="1.4" fill="#2A1D0B"/>` +
+      `<circle cx="${x + w / 2 - 4}" cy="${y}" r="1.4" fill="#2A1D0B"/>`;
+
+    return (
+      `<g class="sp-pipes" filter="url(#${uid}-shadow)">` +
+      // Left vertical supply rising from bottom-left edge
+      `<rect x="58" y="96" width="14" height="244" fill="${pCopperV}" stroke="#121318" stroke-width="1.1"/>` +
+      // Upper horizontal conduit connecting left pipe to bronze gear & exhaust nozzle
+      `<rect x="64" y="96" width="296" height="12" fill="${pCopperH}" stroke="#121318" stroke-width="1.1"/>` +
+      // Lower brass pipe connecting left edge across gears
+      `<rect x="0" y="232" width="320" height="11" fill="${pBrassH}" stroke="#121318" stroke-width="1.1"/>` +
+      // Vertical riser from lower brass pipe up to upper copper pipe
+      `<rect x="268" y="102" width="12" height="138" fill="${pCopperV}" stroke="#121318" stroke-width="1.1"/>` +
+      // Fittings
+      `<circle cx="65" cy="102" r="10.5" fill="${brass}" stroke="#121318" stroke-width="1.1"/>` +
+      `<circle cx="65" cy="237" r="11" fill="${brass}" stroke="#121318" stroke-width="1.1"/>` +
+      `<circle cx="65" cy="237" r="5" fill="${copperRim}" stroke="#121318" stroke-width="0.9"/>` +
+      `<circle cx="274" cy="102" r="10" fill="${brass}" stroke="#121318" stroke-width="1.1"/>` +
+      // Flanges
+      vFlange(65, 166, 22) +
+      vFlange(65, 292, 22) +
+      hFlange(156, 102, 20) +
+      hFlange(318, 102, 20) +
+      hFlange(192, 237, 19) +
+      // Brass pressure gauge on upper pipe
+      `<rect x="153" y="76" width="6" height="20" fill="${brass}" stroke="#121318" stroke-width="0.9"/>` +
+      `<circle cx="156" cy="64" r="15" fill="${brass}" stroke="#121318" stroke-width="1.2"/>` +
+      `<circle cx="156" cy="64" r="11" fill="#181512" stroke="#5A3F16" stroke-width="1"/>` +
+      `<line x1="156" y1="64" x2="163" y2="57" stroke="#D9B45B" stroke-width="1.6" stroke-linecap="round" class="cb-gauge-needle" style="transform-origin:156px 64px"/>` +
+      `<circle cx="156" cy="64" r="2.2" fill="#DF9568"/>` +
+      // Crimson hand valve wheel at (274, 102)
+      `<circle cx="274" cy="102" r="15" fill="none" stroke="#8E1C21" stroke-width="3.2"/>` +
+      `<circle cx="274" cy="102" r="15" fill="none" stroke="#DF9568" stroke-width="0.9" stroke-dasharray="6 4"/>` +
+      `<line x1="259" y1="102" x2="289" y2="102" stroke="#8E1C21" stroke-width="2.2"/>` +
+      `<line x1="274" y1="87" x2="274" y2="117" stroke="#8E1C21" stroke-width="2.2"/>` +
+      `<circle cx="274" cy="102" r="4" fill="${brass}" stroke="#121318" stroke-width="0.9"/>` +
+      // Exhaust nozzle pointing right at (360, 102)
+      `<polygon points="360,93 376,89 376,115 360,111" fill="${brass}" stroke="#121318" stroke-width="1.1"/>` +
+      `<line x1="372" y1="90" x2="372" y2="114" stroke="#2A1D0B" stroke-width="1.2"/>` +
+      `</g>` +
+      `<g class="sp-steam-group" aria-hidden="true">` +
+      `<circle class="sp-steam-puff sp-steam-puff--right sp-steam-puff--1" cx="382" cy="102" r="16" fill="${steam}"/>` +
+      `<circle class="sp-steam-puff sp-steam-puff--right sp-steam-puff--2" cx="384" cy="100" r="20" fill="${steam}"/>` +
+      `<circle class="sp-steam-puff sp-steam-puff--right sp-steam-puff--3" cx="380" cy="104" r="14" fill="${steam}"/>` +
+      `</g>`
+    );
+  }
+
+  function buildAboutPipeNetwork(uid) {
+    const pCopperH = `url(#${uid}-pipe-copper-h)`;
+    const pCopperV = `url(#${uid}-pipe-copper-v)`;
+    const pBrassH = `url(#${uid}-pipe-brass-h)`;
+    const brass = `url(#${uid}-brass)`;
+    const copperRim = `url(#${uid}-copper-rim)`;
+    const steam = `url(#${uid}-steam)`;
+
+    const hFlange = (x, y, h = 21) =>
+      `<rect x="${x - 4}" y="${y - h / 2}" width="8" height="${h}" rx="1.5" fill="${brass}" stroke="#121318" stroke-width="1"/>` +
+      `<circle cx="${x}" cy="${y - h / 2 + 4}" r="1.4" fill="#2A1D0B"/>` +
+      `<circle cx="${x}" cy="${y + h / 2 - 4}" r="1.4" fill="#2A1D0B"/>`;
+
+    const vFlange = (x, y, w = 21) =>
+      `<rect x="${x - w / 2}" y="${y - 4}" width="${w}" height="8" rx="1.5" fill="${brass}" stroke="#121318" stroke-width="1"/>` +
+      `<circle cx="${x - w / 2 + 4}" cy="${y}" r="1.4" fill="#2A1D0B"/>` +
+      `<circle cx="${x + w / 2 - 4}" cy="${y}" r="1.4" fill="#2A1D0B"/>`;
+
+    return (
+      `<g class="sp-pipes" filter="url(#${uid}-shadow)">` +
+      // Right vertical supply rising from bottom-right edge
+      `<rect x="334" y="88" width="14" height="232" fill="${pCopperV}" stroke="#121318" stroke-width="1.1"/>` +
+      // Upper horizontal conduit connecting right pipe across to left nozzle
+      `<rect x="74" y="90" width="268" height="12" fill="${pCopperH}" stroke="#121318" stroke-width="1.1"/>` +
+      // Lower brass pipe connecting bottom gears to right edge
+      `<rect x="118" y="218" width="282" height="11" fill="${pBrassH}" stroke="#121318" stroke-width="1.1"/>` +
+      // Vertical connector
+      `<rect x="142" y="96" width="12" height="130" fill="${pCopperV}" stroke="#121318" stroke-width="1.1"/>` +
+      // Fittings
+      `<circle cx="341" cy="96" r="10.5" fill="${brass}" stroke="#121318" stroke-width="1.1"/>` +
+      `<circle cx="341" cy="223" r="11" fill="${brass}" stroke="#121318" stroke-width="1.1"/>` +
+      `<circle cx="341" cy="223" r="5" fill="${copperRim}" stroke="#121318" stroke-width="0.9"/>` +
+      `<circle cx="148" cy="96" r="10" fill="${brass}" stroke="#121318" stroke-width="1.1"/>` +
+      // Flanges
+      vFlange(341, 156, 22) +
+      vFlange(341, 278, 22) +
+      hFlange(256, 96, 20) +
+      hFlange(104, 96, 20) +
+      hFlange(226, 223, 19) +
+      // Brass pressure gauge
+      `<rect x="253" y="70" width="6" height="20" fill="${brass}" stroke="#121318" stroke-width="0.9"/>` +
+      `<circle cx="256" cy="58" r="14" fill="${brass}" stroke="#121318" stroke-width="1.2"/>` +
+      `<circle cx="256" cy="58" r="10" fill="#181512" stroke="#5A3F16" stroke-width="1"/>` +
+      `<line x1="256" y1="58" x2="262" y2="51" stroke="#D9B45B" stroke-width="1.6" stroke-linecap="round" class="cb-gauge-needle" style="transform-origin:256px 58px"/>` +
+      `<circle cx="256" cy="58" r="2.1" fill="#DF9568"/>` +
+      // Hand valve wheel at (148, 96)
+      `<circle cx="148" cy="96" r="15" fill="none" stroke="#8E1C21" stroke-width="3.2"/>` +
+      `<circle cx="148" cy="96" r="15" fill="none" stroke="#DF9568" stroke-width="0.9" stroke-dasharray="6 4"/>` +
+      `<line x1="133" y1="96" x2="163" y2="96" stroke="#8E1C21" stroke-width="2.2"/>` +
+      `<line x1="148" y1="81" x2="148" y2="111" stroke="#8E1C21" stroke-width="2.2"/>` +
+      `<circle cx="148" cy="96" r="4" fill="${brass}" stroke="#121318" stroke-width="0.9"/>` +
+      // Exhaust nozzle pointing left at (74, 96)
+      `<polygon points="74,87 58,83 58,109 74,105" fill="${brass}" stroke="#121318" stroke-width="1.1"/>` +
+      `<line x1="62" y1="84" x2="62" y2="108" stroke="#2A1D0B" stroke-width="1.2"/>` +
+      `</g>` +
+      `<g class="sp-steam-group" aria-hidden="true">` +
+      `<circle class="sp-steam-puff sp-steam-puff--1" cx="52" cy="96" r="16" fill="${steam}"/>` +
+      `<circle class="sp-steam-puff sp-steam-puff--2" cx="50" cy="94" r="20" fill="${steam}"/>` +
+      `<circle class="sp-steam-puff sp-steam-puff--3" cx="54" cy="98" r="14" fill="${steam}"/>` +
+      `</g>`
+    );
+  }
+
+  function createGearCluster(preset = "gameplay") {
+    const cfg = GEAR_ASSEMBLIES[preset] || GEAR_ASSEMBLIES.gameplay;
+    const uid = `spg${++gearUidCounter}`;
+    const wrap = document.createElement("div");
+    wrap.className = `sp-gears sp-gears--${cfg.placement}`;
+    wrap.setAttribute("aria-hidden", "true");
+    let pipesSvg = "";
+    if (preset === "gameplay") pipesSvg = buildGameplayPipeNetwork(uid);
+    else if (preset === "mods") pipesSvg = buildModsPipeNetwork(uid);
+    else if (preset === "about") pipesSvg = buildAboutPipeNetwork(uid);
+    const wheelsSvg = cfg.wheels.map((w) => buildHorologicalWheel(w, uid)).join("");
+    wrap.innerHTML = `<svg viewBox="${cfg.viewBox}" fill="none">${buildMetalDefs(uid)}${pipesSvg}${wheelsSvg}</svg>`;
+    return wrap;
+  }
+
   function createTornDivider(opts = {}) {
     const wrap = document.createElement("div");
     const variant = opts.variant || "stone";
-    const flipCls = opts.flip === "y" ? " cb-torn-divider--flip-y" : (opts.flip ? " cb-torn-divider--flip" : "");
-    wrap.className = `cb-torn-divider cb-torn-divider--${variant}${flipCls}`;
+    const flipCls = opts.flip === "y" ? " cb-pipe-divider--alt" : (opts.flip ? " cb-pipe-divider--flip" : "");
+    wrap.className = `cb-pipe-divider cb-pipe-divider--${variant}${flipCls}`;
     wrap.setAttribute("aria-hidden", "true");
-    const src = variant === "gold"
-      ? "./assets/img/torn-edge-gold.png"
-      : (variant === "obsidian" ? "./assets/img/torn-edge-obsidian.png" : "./assets/img/torn-edge-stone.png");
-    const img = document.createElement("img");
-    img.className = "cb-torn-divider__img";
-    img.src = src;
-    img.alt = "";
-    img.decoding = "async";
-    wrap.appendChild(img);
+
+    const uid = `spd${++gearUidCounter}`;
+    const brass = `url(#${uid}-brass)`;
+    const copperRim = `url(#${uid}-copper-rim)`;
+
+    const collar = (x) =>
+      `<rect x="${x - 5}" y="11" width="10" height="30" rx="2" fill="${brass}" stroke="#121318" stroke-width="1.2"/>` +
+      `<circle cx="${x}" cy="16" r="1.6" fill="#2A1D0B"/>` +
+      `<circle cx="${x}" cy="36" r="1.6" fill="#2A1D0B"/>`;
+
+    const miniGear = buildHorologicalWheel(
+      { cx: 600, cy: 26, r: 21, teeth: 18, type: "spoked", metal: variant === "gold" ? "brass" : "copper", dir: opts.flip ? "ccw" : "cw", dur: 32 },
+      uid
+    );
+
+    const centerX = opts.flip === "y" ? 420 : (opts.flip ? 780 : 600);
+    const gaugeX = opts.flip === "y" ? 780 : (opts.flip ? 420 : 340);
+    const valveX = opts.flip === "y" ? 600 : (opts.flip ? 600 : 860);
+
+    wrap.innerHTML =
+      `<div class="cb-pipe-divider__rails">` +
+        `<span class="cb-pipe-divider__main-tube"></span>` +
+        `<span class="cb-pipe-divider__sub-tube"></span>` +
+      `</div>` +
+      `<div class="cb-pipe-divider__ornament">` +
+        `<svg class="cb-pipe-divider__svg" viewBox="0 0 1200 52" fill="none" preserveAspectRatio="xMidYMid meet">` +
+          buildMetalDefs(uid) +
+          `<g filter="url(#${uid}-shadow)">` +
+            // Bolted collars spaced across the pipe
+            collar(110) + collar(240) + collar(490) + collar(710) + collar(960) + collar(1090) +
+            // Mini interlocking gear mounted behind the pipe seam
+            `<g transform="translate(${centerX - 600}, 0)">${miniGear}</g>` +
+            // Center collar & hub cap over the mini gear
+            `<circle cx="${centerX}" cy="26" r="9.5" fill="${brass}" stroke="#121318" stroke-width="1.2"/>` +
+            `<circle cx="${centerX}" cy="26" r="4" fill="${copperRim}" stroke="#121318" stroke-width="0.9"/>` +
+            // Brass pressure gauge mounted on the pipe
+            `<circle cx="${gaugeX}" cy="26" r="15" fill="${brass}" stroke="#121318" stroke-width="1.3"/>` +
+            `<circle cx="${gaugeX}" cy="26" r="11" fill="#161412" stroke="${copperRim}" stroke-width="1"/>` +
+            `<line x1="${gaugeX}" y1="26" x2="${gaugeX + 6}" y2="19" stroke="#EED492" stroke-width="1.6" stroke-linecap="round" class="cb-gauge-needle" style="transform-origin:${gaugeX}px 26px"/>` +
+            `<circle cx="${gaugeX}" cy="26" r="2.2" fill="#DF9568"/>` +
+            // Crimson-copper hand valve wheel
+            `<circle cx="${valveX}" cy="26" r="14" fill="none" stroke="#8E1C21" stroke-width="3"/>` +
+            `<circle cx="${valveX}" cy="26" r="14" fill="none" stroke="#DF9568" stroke-width="0.9" stroke-dasharray="5 4"/>` +
+            `<line x1="${valveX - 14}" y1="26" x2="${valveX + 14}" y2="26" stroke="#8E1C21" stroke-width="2"/>` +
+            `<line x1="${valveX}" y1="12" x2="${valveX}" y2="40" stroke="#8E1C21" stroke-width="2"/>` +
+            `<circle cx="${valveX}" cy="26" r="4.2" fill="${brass}" stroke="#121318" stroke-width="1"/>` +
+            // Two small upward steam relief nozzles
+            `<polygon points="234,12 246,12 243,4 237,4" fill="${copperRim}" stroke="#121318" stroke-width="1"/>` +
+            `<polygon points="954,12 966,12 963,4 957,4" fill="${copperRim}" stroke="#121318" stroke-width="1"/>` +
+          `</g>` +
+        `</svg>` +
+        `<span class="cb-divider-vent cb-divider-vent--left">` +
+          `<span class="cb-divider-steam cb-divider-steam--1"></span>` +
+          `<span class="cb-divider-steam cb-divider-steam--2"></span>` +
+        `</span>` +
+        `<span class="cb-divider-vent cb-divider-vent--right">` +
+          `<span class="cb-divider-steam cb-divider-steam--1"></span>` +
+          `<span class="cb-divider-steam cb-divider-steam--2"></span>` +
+        `</span>` +
+      `</div>`;
     return wrap;
   }
 
@@ -1101,8 +1663,8 @@
       gpWrap.appendChild(
         createSectionHead(
           t("gpSectionTitle"),
-          `<a class="cb-section-action" href="#/works">${escapeHtml(t("modsAllWorksBtn"))}</a>`,
-          t("gpSub")
+          "",
+          ""
         )
       );
 
@@ -1125,32 +1687,78 @@
       nextBtn.textContent = "›";
 
       const viewport = document.createElement("div");
-      viewport.className = "cb-gp-viewport";
+      viewport.className = "cb-gp-viewport cb-tread-viewport";
 
       const tabsBar = document.createElement("div");
-      tabsBar.className = "cb-gp-track";
+      tabsBar.className = "cb-gp-track cb-tread-track";
       tabsBar.setAttribute("role", "tablist");
 
-      const visibleCount = 3;
+      const railSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      railSvg.setAttribute("class", "cb-tread-rail");
+      railSvg.setAttribute("viewBox", "0 0 1000 300");
+      railSvg.setAttribute("preserveAspectRatio", "none");
+      railSvg.setAttribute("aria-hidden", "true");
+      railSvg.innerHTML =
+        `<rect class="cb-tread-rail__outer" x="4" y="4" width="992" height="292" rx="146" ry="146" />` +
+        `<rect class="cb-tread-rail__path" x="10" y="10" width="980" height="280" rx="140" ry="140" pathLength="100" />`;
+      tabsBar.appendChild(railSvg);
+
+      const treadMech = document.createElement("div");
+      treadMech.className = "cb-tread-mech";
+      treadMech.setAttribute("aria-hidden", "true");
+      const treadUid = `spg${++gearUidCounter}`;
+      const makeUnitGear = (spec, cls) => {
+        const w = buildHorologicalWheel(
+          { cx: 120, cy: 120, r: 106, teeth: spec.teeth, type: spec.type, metal: spec.metal, dir: spec.dir, dur: spec.dur },
+          treadUid
+        );
+        return `<svg class="cb-tread-gear ${cls}" viewBox="0 0 240 240" fill="none">${buildMetalDefs(treadUid)}${w}</svg>`;
+      };
+      const treadPipeUid = `spg${++gearUidCounter}`;
+      treadMech.innerHTML =
+        buildTreadPipeManifold(treadPipeUid) +
+        `<div class="cb-steam-vent cb-steam-vent--left" aria-hidden="true">` +
+          `<span class="cb-steam-puff cb-steam-puff--1"></span>` +
+          `<span class="cb-steam-puff cb-steam-puff--2"></span>` +
+          `<span class="cb-steam-puff cb-steam-puff--3"></span>` +
+        `</div>` +
+        `<div class="cb-steam-vent cb-steam-vent--right" aria-hidden="true">` +
+          `<span class="cb-steam-puff cb-steam-puff--1"></span>` +
+          `<span class="cb-steam-puff cb-steam-puff--2"></span>` +
+          `<span class="cb-steam-puff cb-steam-puff--3"></span>` +
+        `</div>` +
+        makeUnitGear({ teeth: 52, type: "planetary", metal: "brass", dir: "ccw", dur: 40 }, "cb-tread-gear--l1") +
+        makeUnitGear({ teeth: 36, type: "perforated", metal: "steel", dir: "cw", dur: 28 }, "cb-tread-gear--l2") +
+        makeUnitGear({ teeth: 34, type: "escapement", metal: "bronze", dir: "cw", dur: 25 }, "cb-tread-gear--l3") +
+        makeUnitGear({ teeth: 22, type: "pinion", metal: "copper", dir: "ccw", dur: 18 }, "cb-tread-gear--l4") +
+        makeUnitGear({ teeth: 48, type: "perforated", metal: "steel", dir: "ccw", dur: 38 }, "cb-tread-gear--r1") +
+        makeUnitGear({ teeth: 44, type: "spoked", metal: "brass", dir: "cw", dur: 30 }, "cb-tread-gear--r2") +
+        makeUnitGear({ teeth: 32, type: "escapement", metal: "bronze", dir: "cw", dur: 24 }, "cb-tread-gear--r3") +
+        makeUnitGear({ teeth: 24, type: "solid", metal: "copper", dir: "ccw", dur: 19 }, "cb-tread-gear--r4");
+      tabsBar.appendChild(treadMech);
+
+      let ventResetTimer = null;
+      const triggerSteamVent = () => {
+        if (prefersReducedMotion()) return;
+        treadMech.classList.remove("is-venting");
+        void treadMech.offsetWidth;
+        treadMech.classList.add("is-venting");
+        if (ventResetTimer) window.clearTimeout(ventResetTimer);
+        ventResetTimer = window.setTimeout(() => {
+          treadMech.classList.remove("is-venting");
+          ventResetTimer = null;
+        }, 1200);
+      };
+
       const totalItems = showcaseItems.length;
       let activeIndex = 0;
-      let windowStart = 0;
-
-      const ensureVisibleInWindow = (idx) => {
-        if (totalItems <= visibleCount) {
-          windowStart = 0;
-          return;
-        }
-        if (idx < windowStart) windowStart = idx;
-        else if (idx >= windowStart + visibleCount) windowStart = idx - visibleCount + 1;
-      };
 
       const renderDots = document.createElement("div");
       renderDots.className = "cb-gp-dots";
 
-      const updateCarousel = (idx) => {
+      const updateCarousel = (idx, shouldVent = false) => {
         activeIndex = (idx + totalItems) % totalItems;
-        ensureVisibleInWindow(activeIndex);
+        if (shouldVent) triggerSteamVent();
         const proj = showcaseItems[activeIndex];
 
         stage.innerHTML = "";
@@ -1200,9 +1808,10 @@
         overlay.appendChild(btns);
         stage.appendChild(overlay);
 
-        tabsBar.style.transform = `translateX(-${(windowStart * 100) / visibleCount}%)`;
         tabsBar.querySelectorAll(".cb-gameplay-tab").forEach((tabEl, i) => {
-          const active = i === activeIndex;
+          const slot = (i - activeIndex + totalItems) % totalItems;
+          const active = slot === 0;
+          tabEl.dataset.slot = String(slot);
           tabEl.classList.toggle("is-active", active);
           tabEl.setAttribute("aria-selected", active ? "true" : "false");
         });
@@ -1232,7 +1841,7 @@
         tab.appendChild(thumbWrap);
         tab.appendChild(meta);
         tab.addEventListener("click", () => {
-          updateCarousel(idx);
+          updateCarousel(idx, true);
           restartTimer();
         });
         tabsBar.appendChild(tab);
@@ -1242,7 +1851,7 @@
         dot.className = `cb-gp-dot${idx === 0 ? " is-active" : ""}`;
         dot.setAttribute("aria-label", proj.title);
         dot.addEventListener("click", () => {
-          updateCarousel(idx);
+          updateCarousel(idx, true);
           restartTimer();
         });
         renderDots.appendChild(dot);
@@ -1261,7 +1870,7 @@
         if (prefersReducedMotion() || totalItems <= 1 || isPaused) return;
         autoTimer = window.setInterval(() => {
           if (!document.hidden && gpBand.isConnected) {
-            updateCarousel(activeIndex + 1);
+            updateCarousel(activeIndex + 1, true);
           }
         }, 5500);
       };
@@ -1270,8 +1879,8 @@
         startTimer();
       };
 
-      prevBtn.addEventListener("click", () => { updateCarousel(activeIndex - 1); restartTimer(); });
-      nextBtn.addEventListener("click", () => { updateCarousel(activeIndex + 1); restartTimer(); });
+      prevBtn.addEventListener("click", () => { updateCarousel(activeIndex - 1, true); restartTimer(); });
+      nextBtn.addEventListener("click", () => { updateCarousel(activeIndex + 1, true); restartTimer(); });
 
       const pause = () => { isPaused = true; stopTimer(); };
       const resume = () => { isPaused = false; startTimer(); };
@@ -1282,6 +1891,10 @@
 
       activeCarouselCleanup = () => {
         stopTimer();
+        if (ventResetTimer) {
+          window.clearTimeout(ventResetTimer);
+          ventResetTimer = null;
+        }
       };
 
       viewport.appendChild(tabsBar);
@@ -1293,6 +1906,7 @@
       gpWrap.appendChild(stage);
       gpWrap.appendChild(carousel);
       gpWrap.appendChild(renderDots);
+      gpBand.appendChild(createGearCluster("gameplay"));
       gpBand.appendChild(gpWrap);
       mountFogLayer(gpBand, { count: 9, opacity: 0.24, subtle: true });
       section.appendChild(gpBand);
@@ -1315,8 +1929,8 @@
       modsWrap.appendChild(
         createSectionHead(
           t("modsSectionTitle"),
-          `<span data-total-mod-downloads data-dl-suffix="+">${escapeHtml(totalDlStr)}+</span> DOWNLOADS`,
-          t("modsSub", { n: sortedMods.length })
+          "",
+          ""
         )
       );
 
@@ -1441,6 +2055,7 @@
       renderPreview(sortedMods[0]);
       split.append(listCol, previewCol);
       modsWrap.appendChild(split);
+      modsBand.appendChild(createGearCluster("mods"));
       modsBand.appendChild(modsWrap);
       section.appendChild(modsBand);
       section.appendChild(createTornDivider({ variant: "stone", flip: "y" }));
@@ -1454,13 +2069,10 @@
 
     const aboutWrap = document.createElement("div");
     aboutWrap.className = "cb-wrap";
-    aboutWrap.appendChild(
-      createSectionHead(
-        t("homeAboutTitle"),
-        `<a class="cb-section-action" href="#/about">${escapeHtml(t("homeAboutMoreBtn"))}</a>`,
-        t("homeAboutSub")
-      )
-    );
+    const aboutHead = document.createElement("div");
+    aboutHead.className = "cb-section-head cb-section-head--center";
+    aboutHead.innerHTML = `<h2 class="cb-section-title">${escapeHtml(t("homeAboutTitle"))}</h2>`;
+    aboutWrap.appendChild(aboutHead);
 
     const nameEn = getProfileName(profile, "en");
     const nameTh = getProfileName(profile, "th");
@@ -1485,7 +2097,6 @@
     teaserBody.innerHTML =
       `<h3 class="cb-about-teaser__name">${escapeHtml(primaryTitle)}</h3>` +
       `<p class="cb-about-teaser__subtitle">${escapeHtml([secondaryName, `${t("portraitNicknamePrefix")}${nicknameText}`, roleDisplay].filter(Boolean).join(" · "))}</p>` +
-      (!isTodo(profile.philosophy) ? `<blockquote class="about-philosophy cb-about-teaser__quote">${escapeHtml(profile.philosophy)}</blockquote>` : "") +
       (!isTodo(introParagraph) ? `<p class="cb-about-teaser__bio">${escapeHtml(introParagraph)}</p>` : "") +
       `<dl class="cb-about-teaser__facts">` +
       `<div class="cb-about-teaser__fact"><dt>${escapeHtml(t("factUniversity"))}</dt><dd>${escapeHtml([uniShort, edu.year].filter(Boolean).join(" · "))}</dd></div>` +
@@ -1495,175 +2106,15 @@
       `</dl>` +
       `<div class="cb-about-teaser__actions">` +
       `<a class="cb-cta cb-cta--gold" href="#/about">${escapeHtml(t("homeAboutMoreBtn"))}</a>` +
-      `<a class="cb-cta cb-cta--outline" href="#/works">${escapeHtml(t("ctaAllProjects"))}</a>` +
+      `<a class="cb-cta cb-cta--outline" href="#/projects" data-jump="cb-gameplay">${escapeHtml(t("ctaAllProjects"))}</a>` +
       `</div>`;
 
     teaser.append(teaserMedia, teaserBody);
     aboutWrap.appendChild(teaser);
+    aboutBand.appendChild(createGearCluster("about"));
     aboutBand.appendChild(aboutWrap);
     section.appendChild(aboutBand);
     section.appendChild(createTornDivider({ variant: "gold" }));
-  }
-
-  /* ========================================================================
-     1B. ALL WORKS SHOWCASE (#/works — Uniform Steam Showcase Cards)
-     ======================================================================== */
-
-  function renderWorks(section, data) {
-    const { projects = [] } = data;
-    section.innerHTML = "";
-
-    const band = document.createElement("div");
-    band.className = "cb-band cb-band--works";
-    const wrap = document.createElement("div");
-    wrap.className = "cb-wrap";
-
-    wrap.appendChild(createSectionHead(t("worksTitle"), `${projects.length} ITEMS`, t("worksSub"), currentLang === "th"));
-
-    // Simple filter bar
-    const filterBar = document.createElement("div");
-    filterBar.className = "cb-works-filters";
-    const filters = [
-      { key: "all", label: t("worksFilterAll") },
-      { key: "games", label: t("worksFilterGames") },
-      { key: "mods", label: t("worksFilterMods") }
-    ];
-    let currentFilter = "all";
-
-    const listEl = document.createElement("div");
-    listEl.className = "cb-works-list";
-
-    const renderList = () => {
-      listEl.innerHTML = "";
-      const filtered = projects.filter((p) => {
-        if (currentFilter === "games") return p.category !== "minecraft";
-        if (currentFilter === "mods") return p.category === "minecraft";
-        return true;
-      });
-      const ordered = [...filtered].sort((a, b) => {
-        const aGame = a.category !== "minecraft" ? 0 : 1;
-        const bGame = b.category !== "minecraft" ? 0 : 1;
-        if (aGame !== bGame) return aGame - bGame;
-        if (aGame === 0) {
-          return (a.featuredOrder || 999) - (b.featuredOrder || 999);
-        }
-        const da = modDownloadsMap.get(a.id) ?? (a.stats && a.stats.downloads ? a.stats.downloads : 0);
-        const db = modDownloadsMap.get(b.id) ?? (b.stats && b.stats.downloads ? b.stats.downloads : 0);
-        return db - da;
-      });
-
-      ordered.forEach((proj) => {
-        const card = document.createElement("article");
-        card.className = "cb-work-card";
-
-        // Header row: title + meta left, buttons right
-        const head = document.createElement("div");
-        head.className = "cb-work-card__head";
-        const metaParts = [getCategoryLabel(data, proj.category), proj.year];
-        if (proj.stats && typeof proj.stats.downloads === "number") {
-          const dl = modDownloadsMap.get(proj.id) ?? proj.stats.downloads;
-          metaParts.push(`${formatDownloadCount(dl)} ${t("downloadsShort")}`);
-        }
-        head.innerHTML =
-          `<div class="cb-work-card__title-group">` +
-          `<h2 class="cb-work-card__title"><a href="#/projects/${encodeURIComponent(proj.id)}">${escapeHtml(proj.title)}</a></h2>` +
-          `<span class="cb-work-card__meta">${escapeHtml(metaParts.filter(Boolean).join(" · "))}</span>` +
-          `</div>`;
-
-        const headBtns = document.createElement("div");
-        headBtns.className = "cb-work-card__btns";
-        const detailA = document.createElement("a");
-        detailA.className = "cb-work-btn cb-work-btn--primary";
-        detailA.href = `#/projects/${encodeURIComponent(proj.id)}`;
-        detailA.textContent = t("worksBtnDetail");
-        headBtns.appendChild(detailA);
-
-        const extLink = (proj.links || []).find((l) => !isTodo(l.url));
-        if (extLink) {
-          const extA = document.createElement("a");
-          extA.className = "cb-work-btn";
-          extA.href = extLink.url;
-          extA.target = "_blank";
-          extA.rel = "noopener noreferrer";
-          extA.textContent = `${extLink.label} ↗`;
-          headBtns.appendChild(extA);
-        }
-        head.appendChild(headBtns);
-        card.appendChild(head);
-
-        // Uniform body: large 16:9 media left, 2x2 gallery OR readable summary right
-        const body = document.createElement("div");
-        body.className = "cb-work-card__body";
-
-        const mainMedia = document.createElement("a");
-        mainMedia.className = "cb-work-card__main-media";
-        mainMedia.href = `#/projects/${encodeURIComponent(proj.id)}`;
-        mainMedia.appendChild(createProjectThumbElement(proj, ""));
-        body.appendChild(mainMedia);
-
-        const side = document.createElement("div");
-        side.className = "cb-work-card__side";
-        const extraImgs = (proj.technicalMedia || []).filter((m) => m && !isTodo(m.src));
-
-        if (extraImgs.length >= 2) {
-          const grid = document.createElement("div");
-          grid.className = "cb-work-card__thumb-grid";
-          extraImgs.slice(0, 4).forEach((item) => {
-            const imgWrap = document.createElement("div");
-            imgWrap.className = "cb-work-card__sub-img";
-            const img = document.createElement("img");
-            img.src = toRelativeAsset(item.src);
-            img.alt = item.title || proj.title;
-            img.loading = "lazy";
-            imgWrap.appendChild(img);
-            grid.appendChild(imgWrap);
-          });
-          side.appendChild(grid);
-        } else {
-          const infoBox = document.createElement("div");
-          infoBox.className = "cb-work-card__info";
-          if (!isTodo(proj.summary)) {
-            const p = document.createElement("p");
-            p.className = "cb-work-card__desc";
-            p.textContent = proj.summary;
-            infoBox.appendChild(p);
-          }
-          const chips = document.createElement("div");
-          chips.className = "cb-work-card__tags";
-          [...(proj.roles || []).slice(0, 2), ...(proj.tech || []).slice(0, 3)].forEach((tg) => {
-            const sp = document.createElement("span");
-            sp.className = "cb-steam-tag";
-            sp.textContent = tg;
-            chips.appendChild(sp);
-          });
-          infoBox.appendChild(chips);
-          side.appendChild(infoBox);
-        }
-
-        body.appendChild(side);
-        card.appendChild(body);
-        listEl.appendChild(card);
-      });
-    };
-
-    filters.forEach((f) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `cb-works-filter${f.key === currentFilter ? " is-active" : ""}`;
-      btn.textContent = f.label;
-      btn.addEventListener("click", () => {
-        currentFilter = f.key;
-        filterBar.querySelectorAll(".cb-works-filter").forEach((b) => b.classList.toggle("is-active", b === btn));
-        renderList();
-      });
-      filterBar.appendChild(btn);
-    });
-
-    wrap.appendChild(filterBar);
-    wrap.appendChild(listEl);
-    renderList();
-    band.appendChild(wrap);
-    section.appendChild(band);
   }
 
   /* ========================================================================
@@ -1675,6 +2126,14 @@
       activeTocObserver.disconnect();
       activeTocObserver = null;
     }
+    if (activeDetailRevealObserver) {
+      activeDetailRevealObserver.disconnect();
+      activeDetailRevealObserver = null;
+    }
+    if (activeDetailScrollCleanup) {
+      activeDetailScrollCleanup();
+      activeDetailScrollCleanup = null;
+    }
   }
 
   function renderProjectDetail(section, projectId, data) {
@@ -1685,25 +2144,47 @@
 
     if (!project) {
       section.innerHTML =
+        `<div class="cb-detail-body-band"><div class="cb-detail-wrap">` +
         `<div class="detail-not-found hud-card">` +
         `<span class="section-header__kicker">404</span>` +
         `<h1 tabindex="-1">${escapeHtml(t("detailNotFound"))}</h1>` +
         `<a class="cb-cta cb-cta--gold" href="#/projects">${escapeHtml(t("backHome"))}</a>` +
-        `</div>`;
+        `</div></div></div>`;
       return;
     }
 
     const catLabel = getCategoryLabel(data, project.category);
     const tier = getProjectTier(project);
+    const media = project.media || {};
+
+    // Full-bleed Steampunk Hero Band (matches landing page atmosphere)
+    const heroBand = document.createElement("div");
+    heroBand.className = "cb-detail-hero-band";
+
+    const bgSrc = !isTodo(media.image)
+      ? toRelativeAsset(media.image)
+      : (!isTodo(media.youtubeId) ? getYoutubeThumbUrl(media.youtubeId, "hqdefault") : "");
+    if (bgSrc) {
+      const bgImg = document.createElement("img");
+      bgImg.className = "cb-detail-hero-band__bg";
+      bgImg.src = bgSrc;
+      bgImg.alt = "";
+      bgImg.setAttribute("aria-hidden", "true");
+      bgImg.addEventListener("error", () => { bgImg.remove(); }, { once: true });
+      heroBand.appendChild(bgImg);
+    }
+
+    const heroWrap = document.createElement("div");
+    heroWrap.className = "cb-detail-wrap";
 
     const topBar = document.createElement("div");
     topBar.className = "detail-topbar";
     topBar.innerHTML =
-      `<a class="btn btn--secondary" href="#/projects">${escapeHtml(t("backHome"))}</a>` +
+      `<a class="cb-cta cb-cta--ghost cb-cta--sm" href="#/projects">${escapeHtml(t("backHome"))}</a>` +
       `<nav class="detail-breadcrumb" aria-label="Breadcrumb">` +
-      `<a href="#/projects">${escapeHtml(t("breadcrumbHome"))}</a><span>/</span><span>${escapeHtml(catLabel)}</span><span>/</span><span>${escapeHtml(project.title)}</span>` +
+      `<a href="#/projects">${escapeHtml(t("breadcrumbHome"))}</a><span>/</span><span>${escapeHtml(catLabel)}</span><span>/</span><span class="detail-breadcrumb__current">${escapeHtml(project.title)}</span>` +
       `</nav>`;
-    section.appendChild(topBar);
+    heroWrap.appendChild(topBar);
 
     const heroCard = document.createElement("header");
     heroCard.className = "detail-hero hud-card";
@@ -1718,6 +2199,13 @@
       (!isTodo(project.status) ? `<span class="flagship-card__status">${escapeHtml(project.status)}${!isTodo(project.year) ? ` · ${escapeHtml(project.year)}` : ""}</span>` : "") +
       `</div>` +
       `<h1 class="detail-hero__title" tabindex="-1">${escapeHtml(project.title)}</h1>` +
+      `<div class="cb-split-rule cb-split-rule--pipe detail-hero__pipe" aria-hidden="true">` +
+        `<span class="cb-pipe-rule__collar cb-pipe-rule__collar--start"></span>` +
+        `<span class="cb-pipe-rule__tube"></span>` +
+        `<span class="cb-pipe-rule__joint"><span class="cb-pipe-rule__dial"></span></span>` +
+        `<span class="cb-pipe-rule__tube cb-pipe-rule__tube--brass"></span>` +
+        `<span class="cb-pipe-rule__collar cb-pipe-rule__collar--end"></span>` +
+      `</div>` +
       (!isTodo(project.summary) ? `<p class="detail-hero__summary">${formatInlineMarkdown(project.summary)}</p>` : "") +
       (!isTodo(project.award)
         ? `<div class="detail-award-callout"><strong class="detail-award-callout__title">★ ${escapeHtml(project.award)}</strong>` +
@@ -1750,7 +2238,7 @@
     actionRow.className = "detail-hero__actions";
     validLinks.forEach((link, idx) => {
       const a = document.createElement("a");
-      a.className = `btn ${idx === 0 ? "btn--primary" : "btn--secondary"}`;
+      a.className = `cb-cta ${idx === 0 ? "cb-cta--crimson" : "cb-cta--gold"}`;
       a.href = link.url;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
@@ -1759,12 +2247,26 @@
     });
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
-    copyBtn.className = "btn btn--ghost";
+    copyBtn.className = "cb-cta cb-cta--ghost";
     copyBtn.textContent = t("copyProjectLink");
     copyBtn.addEventListener("click", () => copyToClipboard(window.location.href, t("copiedProjectLink")));
     actionRow.appendChild(copyBtn);
     heroCard.appendChild(actionRow);
-    section.appendChild(heroCard);
+
+    heroWrap.appendChild(heroCard);
+    heroBand.appendChild(heroWrap);
+    heroBand.appendChild(createGearCluster("gameplay"));
+    section.appendChild(heroBand);
+
+    // Full-width Steampunk Brass Pipe Divider between Hero and Body
+    section.appendChild(createTornDivider({ variant: "gold" }));
+
+    // Body Band
+    const bodyBand = document.createElement("div");
+    bodyBand.className = "cb-detail-body-band";
+    bodyBand.appendChild(createGearCluster("mods"));
+    const bodyWrap = document.createElement("div");
+    bodyWrap.className = "cb-detail-wrap";
 
     const layout = document.createElement("div");
     layout.className = "detail-layout";
@@ -1773,17 +2275,29 @@
     const tocEntries = [];
 
     const addSec = (id, tocLabel, kicker, title, bodyNode) => {
+      const secUid = `spdsec${++gearUidCounter}`;
+      const secGearSvg =
+        `<svg class="cb-sec-gear" viewBox="0 0 80 80" fill="none" aria-hidden="true">` +
+          `${buildMetalDefs(secUid)}` +
+          `${buildHorologicalWheel({ cx: 40, cy: 40, r: 34, teeth: 18, type: "spoked", metal: "brass", dir: "cw", dur: 0 }, secUid)}` +
+        `</svg>`;
       const sec = document.createElement("section");
-      sec.className = "detail-section hud-card";
+      sec.className = "detail-section hud-card cb-elev-reveal";
       sec.id = id;
-      sec.innerHTML = `<div class="detail-section__head"><span class="detail-section__kicker">${escapeHtml(kicker)}</span><h2 class="detail-section__title">${escapeHtml(title)}</h2></div>`;
+      sec.innerHTML =
+        `<div class="detail-section__head">` +
+          `<div class="detail-section__head-text">` +
+            `<span class="detail-section__kicker">${escapeHtml(kicker)}</span>` +
+            `<h2 class="detail-section__title">${escapeHtml(title)}</h2>` +
+          `</div>` +
+          `<span class="cb-sec-gear-wrap" aria-hidden="true">${secGearSvg}</span>` +
+        `</div>`;
       sec.appendChild(bodyNode);
       contentCol.appendChild(sec);
       tocEntries.push({ id, label: tocLabel });
     };
 
     // Media
-    const media = project.media || {};
     const mediaBody = document.createElement("div");
     mediaBody.className = "detail-media-body";
     if (!isTodo(media.youtubeId) && !isTodo(media.shortsId)) {
@@ -1792,11 +2306,21 @@
       const m1 = document.createElement("div");
       m1.className = "flagship-media-item";
       m1.appendChild(createMediaBox(project, { youtubeId: media.youtubeId }));
-      if (!isTodo(media.youtubeCaption)) m1.innerHTML += `<p class="media-caption">${escapeHtml(media.youtubeCaption)}</p>`;
+      if (!isTodo(media.youtubeCaption)) {
+        const cap1 = document.createElement("p");
+        cap1.className = "media-caption";
+        cap1.textContent = media.youtubeCaption;
+        m1.appendChild(cap1);
+      }
       const m2 = document.createElement("div");
       m2.className = "flagship-media-item flagship-media-item--vertical";
       m2.appendChild(createMediaBox(project, { youtubeId: media.shortsId, isVertical: true }));
-      if (!isTodo(media.shortsCaption)) m2.innerHTML += `<p class="media-caption">${escapeHtml(media.shortsCaption)}</p>`;
+      if (!isTodo(media.shortsCaption)) {
+        const cap2 = document.createElement("p");
+        cap2.className = "media-caption";
+        cap2.textContent = media.shortsCaption;
+        m2.appendChild(cap2);
+      }
       row.append(m1, m2);
       mediaBody.appendChild(row);
     } else if (!isTodo(media.youtubeId) || !isTodo(media.image) || project.id === "this-order") {
@@ -1891,7 +2415,12 @@
         code.textContent = snip.code;
         pre.appendChild(code);
         block.append(head, pre);
-        if (!isTodo(snip.caption)) block.innerHTML += `<p class="code-block__caption">${escapeHtml(snip.caption)}</p>`;
+        if (!isTodo(snip.caption)) {
+          const cap = document.createElement("p");
+          cap.className = "code-block__caption";
+          cap.textContent = snip.caption;
+          block.appendChild(cap);
+        }
         list.appendChild(block);
       });
       addSec("sec-code", t("secCodeToc"), t("secCodeKicker"), t("secCodeTitle"), list);
@@ -1925,7 +2454,10 @@
       });
       road.appendChild(grid);
       if (!isTodo(project.steamPlan)) {
-        road.innerHTML += `<div class="detail-callout detail-callout--next"><span class="detail-callout__label">${escapeHtml(t("nextPlanLabel"))}</span><p>${formatInlineMarkdown(project.steamPlan)}</p></div>`;
+        const callout = document.createElement("div");
+        callout.className = "detail-callout detail-callout--next";
+        callout.innerHTML = `<span class="detail-callout__label">${escapeHtml(t("nextPlanLabel"))}</span><p>${formatInlineMarkdown(project.steamPlan)}</p>`;
+        road.appendChild(callout);
       }
       addSec("sec-roadmap", t("secRoadmapToc"), t("secRoadmapKicker"), t("secRoadmapTitle"), road);
     }
@@ -1937,58 +2469,223 @@
       addSec("sec-takeaways", t("secTakeawaysToc"), t("secTakeawaysKicker"), t("secTakeawaysTitle"), q);
     }
 
-    // Sticky TOC
+    // Sticky Steampunk Clockwork Elevator TOC
     const tocAside = document.createElement("aside");
     tocAside.className = "detail-toc-col";
     const tocNav = document.createElement("nav");
-    tocNav.className = "detail-toc hud-card";
-    tocNav.innerHTML = `<p class="detail-toc__title">${escapeHtml(t("tocTitle"))}</p>`;
+    tocNav.className = "detail-toc cb-elev-toc hud-card";
+    tocNav.setAttribute("aria-label", t("tocTitle"));
+
+    const elevUid = `spelev${++gearUidCounter}`;
+    const totalFloors = String(tocEntries.length).padStart(2, "0");
+    const floorPrefix = currentLang === "en" ? "FLOOR" : "ชั้น";
+
+    const elevHead = document.createElement("div");
+    elevHead.className = "cb-elev-head";
+    elevHead.innerHTML =
+      `<div class="cb-elev-head__info">` +
+        `<p class="detail-toc__title">${escapeHtml(t("tocTitle"))}</p>` +
+        `<span class="cb-elev-floor">${floorPrefix} <strong class="cb-elev-floor__num">01</strong> / ${totalFloors}</span>` +
+      `</div>` +
+      `<div class="cb-elev-gears" aria-hidden="true">` +
+        `<svg class="cb-elev-gears__svg" viewBox="0 0 112 64" fill="none">` +
+          `${buildMetalDefs(elevUid)}` +
+          `<g class="cb-elev-gear-a" style="transform-origin:34px 34px">` +
+            `${buildHorologicalWheel({ cx: 34, cy: 34, r: 26, teeth: 18, type: "spoked", metal: "brass", dir: "cw", dur: 0 }, elevUid)}` +
+          `</g>` +
+          `<g class="cb-elev-gear-b" style="transform-origin:78px 26px">` +
+            `${buildHorologicalWheel({ cx: 78, cy: 26, r: 19, teeth: 14, type: "perforated", metal: "copper", dir: "ccw", dur: 0 }, elevUid)}` +
+          `</g>` +
+        `</svg>` +
+      `</div>`;
+    tocNav.appendChild(elevHead);
+
+    const elevGauge = document.createElement("div");
+    elevGauge.className = "cb-elev-gauge";
+    elevGauge.setAttribute("aria-hidden", "true");
+    elevGauge.innerHTML = `<span class="cb-elev-gauge__fill"></span>`;
+    tocNav.appendChild(elevGauge);
+
+    const elevShaftWrap = document.createElement("div");
+    elevShaftWrap.className = "cb-elev-shaft-wrap";
+
+    const elevRail = document.createElement("div");
+    elevRail.className = "cb-elev-rail";
+    elevRail.setAttribute("aria-hidden", "true");
+    elevRail.innerHTML =
+      `<span class="cb-elev-rail__cable"></span>` +
+      `<span class="cb-elev-car">` +
+        `<span class="cb-elev-car__cab"></span>` +
+        `<span class="cb-elev-car__steam"></span>` +
+      `</span>`;
+    elevShaftWrap.appendChild(elevRail);
+
     const tocList = document.createElement("ol");
     tocList.className = "detail-toc__list";
     const tocButtons = new Map();
+    const floorNumEl = elevHead.querySelector(".cb-elev-floor__num");
+    const elevCarEl = elevRail.querySelector(".cb-elev-car");
+    const elevGaugeFill = elevGauge.querySelector(".cb-elev-gauge__fill");
+    const gearA = elevHead.querySelector(".cb-elev-gear-a");
+    const gearB = elevHead.querySelector(".cb-elev-gear-b");
+    let currentActiveId = tocEntries[0] ? tocEntries[0].id : null;
+    let steamBurstTimer = null;
+
+    const moveElevatorCar = (activeBtn, triggerSteam = false) => {
+      if (!activeBtn || !elevCarEl) return;
+      const top = activeBtn.offsetTop;
+      const h = activeBtn.offsetHeight || 34;
+      elevCarEl.style.transform = `translateY(${top}px)`;
+      elevCarEl.style.height = `${h}px`;
+      if (triggerSteam) {
+        elevCarEl.classList.remove("is-puffing");
+        void elevCarEl.offsetWidth;
+        elevCarEl.classList.add("is-puffing");
+        window.clearTimeout(steamBurstTimer);
+        steamBurstTimer = window.setTimeout(() => elevCarEl.classList.remove("is-puffing"), 650);
+      }
+    };
+
+    const setActiveToc = (activeId, triggerSteam = true) => {
+      const changed = activeId !== currentActiveId;
+      currentActiveId = activeId;
+      const idx = tocEntries.findIndex((e) => e.id === activeId);
+      if (floorNumEl && idx >= 0) {
+        floorNumEl.textContent = String(idx + 1).padStart(2, "0");
+      }
+      let activeBtn = null;
+      tocButtons.forEach((b, id) => {
+        const isOn = id === activeId;
+        b.classList.toggle("is-active", isOn);
+        if (isOn) {
+          b.setAttribute("aria-current", "true");
+          activeBtn = b;
+        } else {
+          b.removeAttribute("aria-current");
+        }
+      });
+      moveElevatorCar(activeBtn, triggerSteam && changed);
+    };
+
     tocEntries.forEach((entry, idx) => {
       const li = document.createElement("li");
+      li.className = "detail-toc__item";
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `detail-toc__link${idx === 0 ? " is-active" : ""}`;
+      if (idx === 0) btn.setAttribute("aria-current", "true");
       btn.innerHTML = `<span class="detail-toc__num">${String(idx + 1).padStart(2, "0")}</span><span>${escapeHtml(entry.label)}</span>`;
       btn.addEventListener("click", () => {
         const targetEl = document.getElementById(entry.id);
-        if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (targetEl) {
+          setActiveToc(entry.id, true);
+          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       });
       li.appendChild(btn);
       tocList.appendChild(li);
       tocButtons.set(entry.id, btn);
     });
-    tocNav.appendChild(tocList);
-    tocNav.innerHTML += `<a class="detail-toc__back" href="#/projects">${escapeHtml(t("backHome"))}</a>`;
+
+    elevShaftWrap.appendChild(tocList);
+    tocNav.appendChild(elevShaftWrap);
+
+    const backLink = document.createElement("a");
+    backLink.className = "detail-toc__back";
+    backLink.href = "#/projects";
+    backLink.textContent = t("backHome");
+    tocNav.appendChild(backLink);
+
     tocAside.appendChild(tocNav);
     layout.append(tocAside, contentCol);
-    section.appendChild(layout);
+    bodyWrap.appendChild(layout);
 
     const bottomNav = document.createElement("div");
     bottomNav.className = "detail-bottom-nav";
     const nextIdx = (projects.findIndex((p) => p.id === project.id) + 1) % projects.length;
     const nextProj = projects[nextIdx];
     bottomNav.innerHTML =
-      `<a class="btn btn--secondary" href="#/projects">${escapeHtml(t("backHome"))}</a>` +
-      (nextProj ? `<a class="btn btn--primary" href="#/projects/${encodeURIComponent(nextProj.id)}">${escapeHtml(t("nextProjectBtn", { title: nextProj.title }))}</a>` : "");
-    section.appendChild(bottomNav);
+      `<a class="cb-cta cb-cta--ghost" href="#/projects">${escapeHtml(t("backHome"))}</a>` +
+      (nextProj ? `<a class="cb-cta cb-cta--crimson" href="#/projects/${encodeURIComponent(nextProj.id)}">${escapeHtml(t("nextProjectBtn", { title: nextProj.title }))}</a>` : "");
+    bodyWrap.appendChild(bottomNav);
+
+    bodyBand.appendChild(bodyWrap);
+    section.appendChild(bodyBand);
+
+    // Position elevator car on initial paint
+    window.requestAnimationFrame(() => {
+      const firstBtn = tocEntries[0] ? tocButtons.get(tocEntries[0].id) : null;
+      moveElevatorCar(firstBtn, false);
+    });
+
+    // Scroll-linked clockwork drive gears & pressure gauge
+    let rafTick = false;
+    const syncScrollMechanics = () => {
+      rafTick = false;
+      const y = window.scrollY || 0;
+      if (gearA) gearA.style.transform = `rotate(${(y * 0.24).toFixed(1)}deg)`;
+      if (gearB) gearB.style.transform = `rotate(${(-y * 0.36).toFixed(1)}deg)`;
+      if (elevGaugeFill) {
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.max(0, Math.min(100, (y / docH) * 100));
+        elevGaugeFill.style.width = `${pct.toFixed(1)}%`;
+      }
+    };
+    const onDetailScroll = () => {
+      if (!rafTick) {
+        rafTick = true;
+        window.requestAnimationFrame(syncScrollMechanics);
+      }
+    };
+    const onDetailResize = () => {
+      const activeBtn = currentActiveId ? tocButtons.get(currentActiveId) : null;
+      moveElevatorCar(activeBtn, false);
+    };
+    window.addEventListener("scroll", onDetailScroll, { passive: true });
+    window.addEventListener("resize", onDetailResize, { passive: true });
+    syncScrollMechanics();
+    activeDetailScrollCleanup = () => {
+      window.removeEventListener("scroll", onDetailScroll);
+      window.removeEventListener("resize", onDetailResize);
+      window.clearTimeout(steamBurstTimer);
+    };
 
     if (typeof IntersectionObserver === "function" && tocEntries.length) {
+      const visibleSet = new Set();
       activeTocObserver = new IntersectionObserver(
         (entries) => {
-          const hit = entries.find((e) => e.isIntersecting);
-          if (hit) {
-            tocButtons.forEach((b, id) => b.classList.toggle("is-active", id === hit.target.id));
-          }
+          entries.forEach((e) => {
+            if (e.isIntersecting) visibleSet.add(e.target.id);
+            else visibleSet.delete(e.target.id);
+          });
+          const firstVisible = tocEntries.find((entry) => visibleSet.has(entry.id));
+          if (firstVisible) setActiveToc(firstVisible.id, true);
         },
-        { rootMargin: "-100px 0px -55% 0px", threshold: [0, 0.25] }
+        { rootMargin: "-90px 0px -55% 0px", threshold: [0, 0.15] }
       );
       tocEntries.forEach((entry) => {
         const el = document.getElementById(entry.id);
         if (el) activeTocObserver.observe(el);
       });
+
+      // Elevator-lift platform reveal for each dossier section
+      activeDetailRevealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("is-revealed");
+              activeDetailRevealObserver.unobserve(e.target);
+            }
+          });
+        },
+        { rootMargin: "0px 0px -8% 0px", threshold: 0.06 }
+      );
+      contentCol.querySelectorAll(".cb-elev-reveal").forEach((el, i) => {
+        if (i === 0) el.classList.add("is-revealed");
+        else activeDetailRevealObserver.observe(el);
+      });
+    } else {
+      contentCol.querySelectorAll(".cb-elev-reveal").forEach((el) => el.classList.add("is-revealed"));
     }
   }
 
@@ -2096,7 +2793,7 @@
     contactPanel.className = "about-panel about-panel--contact hud-card";
     contactPanel.innerHTML =
       `<h2 class="about-panel__title">${escapeHtml(t("contactTitle"))}</h2>` +
-      `<p class="about-contact-meta">${escapeHtml([avail.period, (avail.workMode || []).join(" · "), avail.location].filter(Boolean).join(" — "))}</p>`;
+      `<p class="about-contact-meta">${escapeHtml([avail.period, (avail.workMode || []).join(" · "), avail.location].filter(Boolean).join(" · "))}</p>`;
     const cGrid = document.createElement("div");
     cGrid.className = "contact-grid";
 
@@ -2194,49 +2891,110 @@
     goldBand.appendChild(gInner);
     footer.appendChild(goldBand);
 
-    // Tier 2: Diamond Social Icons Strip
+    // Tier 2: Diamond Social Icons Strip (grouped: Primary Contact vs Showcase)
     const commBand = document.createElement("div");
     commBand.className = "cb-footer-community";
-    const row = document.createElement("div");
-    row.className = "cb-diamond-socials";
+    const groupsWrap = document.createElement("div");
+    groupsWrap.className = "cb-footer-groups";
 
-    const addDiamond = (key, value) => {
-      if (isTodo(value)) return;
+    const createDiamond = (key, value, isPrimary = false) => {
+      if (isTodo(value)) return null;
       const icon = SOCIAL_ICONS[key] || SOCIAL_ICONS.github;
       const label = key === "email" ? "Email" : getBrandLabel(key);
+
+      const slot = document.createElement("div");
+      slot.className = "cb-diamond-slot";
+
+      const piston = document.createElement("span");
+      piston.className = "cb-diamond-piston";
+      piston.setAttribute("aria-hidden", "true");
+      piston.innerHTML =
+        `<span class="cb-diamond-piston__collar"></span>` +
+        `<span class="cb-diamond-piston__pipe"></span>`;
+
+      const steam = document.createElement("span");
+      steam.className = "cb-diamond-steam";
+      steam.setAttribute("aria-hidden", "true");
+      steam.innerHTML =
+        `<span class="cb-diamond-steam__puff cb-diamond-steam__puff--l"></span>` +
+        `<span class="cb-diamond-steam__puff cb-diamond-steam__puff--r"></span>` +
+        `<span class="cb-diamond-steam__puff cb-diamond-steam__puff--c"></span>`;
+
+      let el;
       if (key === "email" || !/^https?:\/\//i.test(value)) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "cb-diamond-social";
-        b.setAttribute("aria-label", t("copyAria", { label, val: value }));
-        b.title = t("copyTitle", { label, val: value });
-        b.innerHTML = icon;
-        b.addEventListener("click", () => copyToClipboard(value, t("copiedItem", { label, val: value })));
-        row.appendChild(b);
+        el = document.createElement("button");
+        el.type = "button";
+        el.setAttribute("aria-label", t("copyAria", { label, val: value }));
+        el.title = t("copyTitle", { label, val: value });
+        el.addEventListener("click", () => copyToClipboard(value, t("copiedItem", { label, val: value })));
       } else {
-        const a = document.createElement("a");
-        a.className = "cb-diamond-social";
-        a.href = value;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.setAttribute("aria-label", label);
-        a.title = label;
-        a.innerHTML = icon;
-        row.appendChild(a);
+        el = document.createElement("a");
+        el.href = value;
+        el.target = "_blank";
+        el.rel = "noopener noreferrer";
+        el.setAttribute("aria-label", label);
+        el.title = label;
       }
+      el.className = `cb-diamond-social${isPrimary ? " cb-diamond-social--white" : ""}`;
+      el.innerHTML = icon;
+
+      slot.appendChild(piston);
+      slot.appendChild(steam);
+      slot.appendChild(el);
+      return slot;
     };
 
     const s = profile.socials || {};
-    addDiamond("facebook", s.facebook);
-    addDiamond("instagram", s.instagram);
-    addDiamond("github", s.github);
-    addDiamond("youtube", s.youtube);
-    addDiamond("itchio", s.itchio);
-    addDiamond("curseforge", s.curseforge);
-    addDiamond("discord", s.discord);
-    addDiamond("email", profile.email);
 
-    commBand.appendChild(row);
+    const buildGroup = (labelText, items, isPrimary = false) => {
+      const group = document.createElement("div");
+      group.className = `cb-footer-group${isPrimary ? " cb-footer-group--contact" : ""}`;
+      const heading = document.createElement("span");
+      heading.className = "cb-footer-group__label";
+      heading.textContent = labelText;
+      const row = document.createElement("div");
+      row.className = "cb-diamond-socials";
+      items.forEach(([key, val]) => {
+        const node = createDiamond(key, val, isPrimary);
+        if (node) row.appendChild(node);
+      });
+      if (!row.children.length) return null;
+      group.appendChild(heading);
+      group.appendChild(row);
+      return group;
+    };
+
+    const contactGroup = buildGroup(
+      currentLang === "en" ? "Contact" : "ช่องทางติดต่อ",
+      [
+        ["facebook", s.facebook],
+        ["instagram", s.instagram],
+        ["email", profile.email]
+      ],
+      true
+    );
+
+    const showcaseGroup = buildGroup(
+      currentLang === "en" ? "Showcase" : "แพลตฟอร์มผลงาน",
+      [
+        ["youtube", s.youtube],
+        ["github", s.github],
+        ["itchio", s.itchio],
+        ["curseforge", s.curseforge]
+      ],
+      false
+    );
+
+    if (contactGroup) groupsWrap.appendChild(contactGroup);
+    if (contactGroup && showcaseGroup) {
+      const sep = document.createElement("span");
+      sep.className = "cb-footer-groups__sep";
+      sep.setAttribute("aria-hidden", "true");
+      groupsWrap.appendChild(sep);
+    }
+    if (showcaseGroup) groupsWrap.appendChild(showcaseGroup);
+
+    commBand.appendChild(groupsWrap);
     footer.appendChild(commBand);
 
     // Tier 3: Pure Black Legal Bar (with 1 subtle hidden tactical tripwire Easter egg)
@@ -2245,24 +3003,8 @@
     const legalInner = document.createElement("div");
     legalInner.className = "cb-footer-legal__inner";
     legalInner.innerHTML =
-      `<span class="cb-footer-legal__brand">NLOOBNEON</span>` +
-      `<span>© ${year} ${escapeHtml(getProfileName(profile, "en"))} · ${escapeHtml(profile.email || "")}</span>`;
+      `<span>${escapeHtml(getProfileName(profile, "en"))} · ${escapeHtml(profile.email || "")}</span>`;
 
-    const trapBtn = document.createElement("button");
-    trapBtn.type = "button";
-    trapBtn.className = "cb-tripwire-dot";
-    trapBtn.setAttribute("aria-label", "EDD");
-    trapBtn.title = "·";
-    trapBtn.addEventListener("click", () => {
-      trapBtn.classList.add("is-triggered");
-      showToast(
-        currentLang === "en"
-          ? "TRIPWIRE TRIGGERED · Placed the system, stepped back, watched it work."
-          : "กับดักทำงานแล้ว · วางระบบทิ้งไว้ แล้วปล่อยให้มันทำงานเอง"
-      );
-      window.setTimeout(() => trapBtn.classList.remove("is-triggered"), 900);
-    });
-    legalInner.appendChild(trapBtn);
     legal.appendChild(legalInner);
     footer.appendChild(legal);
   }
@@ -2285,9 +3027,6 @@
     if (queryProject) {
       return { route: "project-detail", projectId: queryProject, canonicalHash: `#/projects/${encodeURIComponent(queryProject)}` };
     }
-    if (first === "works" || first === "all-works") {
-      return { route: "works", projectId: null, canonicalHash: "#/works" };
-    }
     if (first === "about") {
       return { route: "about", projectId: null, canonicalHash: "#/about" };
     }
@@ -2305,8 +3044,6 @@
 
     if (route === "projects") {
       renderProjects(document.getElementById("route-projects"), data);
-    } else if (route === "works") {
-      renderWorks(document.getElementById("route-works"), data);
     } else if (route === "project-detail") {
       renderProjectDetail(document.getElementById("route-project-detail"), projectId, data);
     }
@@ -2315,7 +3052,7 @@
       sec.hidden = sec.dataset.route !== route;
     });
 
-    const navKey = route === "project-detail" ? "works" : route;
+    const navKey = route === "project-detail" ? "projects" : route;
     document.querySelectorAll(".site-nav__link").forEach((link) => {
       if (link.dataset.nav === navKey) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -2323,8 +3060,7 @@
 
     const profileLabel = `${getProfileName(data.profile, "en")} (NloobNeon)`;
     let pageTitle = t("pagePortfolio");
-    if (route === "works") pageTitle = t("pageWorks");
-    else if (route === "about") pageTitle = !isTodo(data.profile.resume) ? t("pageAboutResume") : t("pageAbout");
+    if (route === "about") pageTitle = !isTodo(data.profile.resume) ? t("pageAboutResume") : t("pageAbout");
     else if (route === "project-detail") {
       const m = (data.projects || []).find((p) => String(p.id).toLowerCase() === String(projectId || "").toLowerCase());
       pageTitle = m ? m.title : t("pageNotFound");
