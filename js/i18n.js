@@ -22,13 +22,13 @@
       statusLabel: "Status",
       periodShort: "มี.ค.–มิ.ย.",
       heroAria: "หน้าแนะนำตัวและผลงานหลัก",
-      heroKicker: "Game Programmer & Game Tester",
+      heroKicker: "Game Programmer & Game QA",
       heroNameTh: "วีรภัทร เหลืองทอง",
       heroNicknameLabel: "Alias",
       heroNicknameValue: "NloobNeon",
       heroAliasLabel: "Alias",
       heroSubtitle:
-        "นักศึกษา Game Design ม.ศิลปากร · ถนัดระบบ Gameplay, AI / Behavior Tree และการทดสอบเกม (UE5 · Unity · Minecraft Forge)",
+        "นักศึกษา Game Design ม.ศิลปากร · ถนัดระบบ Gameplay, AI / Behavior Tree และงาน Game QA / ทดสอบเกม (UE5 · Unity · Minecraft Forge)",
       heroWatchAria: "เล่นวิดีโอเกมเพลย์ XOII",
       heroWatchCaption: "ดูเกมเพลย์ XOII",
       heroCtaXo2: "ดูผลงานหลัก XOII ▸",
@@ -169,13 +169,13 @@
       statusLabel: "Status",
       periodShort: "Mar–Jun",
       heroAria: "Introduction and featured work",
-      heroKicker: "Game Programmer & Game Tester",
+      heroKicker: "Game Programmer & Game QA",
       heroNameTh: "วีรภัทร เหลืองทอง",
       heroNicknameLabel: "Alias",
       heroNicknameValue: "NloobNeon",
       heroAliasLabel: "Alias",
       heroSubtitle:
-        "Game Design student at Silpakorn University · Focused on Gameplay, AI / Behavior Trees, and game testing (UE5 · Unity · Minecraft Forge)",
+        "Game Design student at Silpakorn University · Focused on Gameplay, AI / Behavior Trees, and Game QA (UE5 · Unity · Minecraft Forge)",
       heroWatchAria: "Watch XOII gameplay video",
       heroWatchCaption: "Watch XOII Gameplay",
       heroCtaXo2: "View XOII ▸",
@@ -308,12 +308,12 @@
   window.PORTFOLIO_DATA_EN = {
     profile: {
       nickname: "NloobNeon",
-      role: "Junior Game Developer / Game Programmer / Game Tester",
-      roleTag: "Junior Game Developer · Programmer · Tester",
+      role: "Junior Game Developer / Game Programmer / Game QA",
+      roleTag: "Junior Game Developer · Programmer · Game QA",
       pitch:
         "I build **Gameplay / AI** systems and like tracking down edge cases and bugs. Worked across Unreal Engine 5, Unity, and Minecraft Forge mods (32,000+ total downloads), plus **XOII**, a horror game I made solo in 48 hours.",
       bio: [
-        "I'm interested in game development in general and open to both Game Programmer and Game Tester internships. I'm comfortable writing code, building systems, and thinking ahead about how things might break during testing. I can design games and understand how artists work, even though modeling and drawing aren't my main strengths.",
+        "I'm interested in game development in general and open to both Game Programmer and Game QA internships. I'm comfortable writing code, building systems, and thinking ahead about how things might break during testing. I can design games and understand how artists work, even though modeling and drawing aren't my main strengths.",
         "When I'm bored, I like coming up with new game ideas and prototyping them. As soon as I start designing a system, I tend to think about what players will try to do, or try to break, so I can handle it or mess with them back. I'm especially into AI/NPC systems and army-style games where keeping performance under control actually matters.",
         "I got serious about making games after watching a tech YouTuber named Techcast back in high school. Seeing him go from small beginner experiments to a bigger project on Steam made me think, \"If he can do it, why can't I?\" That's basically where all of this started.",
         "At my core, I like setting up a system, letting it run on its own, and testing where it wins or breaks. Watching logic I built come alive in front of me, and stubbornly hunting down tough bugs until they're fixed, is the part where I lose track of time. Long term, I want to build a grand siege game of my own, see players talking about what I made, and watch them grow inside the systems I designed."
